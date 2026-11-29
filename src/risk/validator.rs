@@ -31,7 +31,7 @@ impl RateBucket {
             let added_tokens = (elapsed_ns as f64) * self.refill_rate_per_ns;
             self.tokens = (self.tokens + added_tokens).min(self.capacity);
         }
-        self.last_update_ns = timestamp_ns;
+        self.last_update_ns = self.last_update_ns.max(timestamp_ns);
 
         if self.tokens >= 1.0 {
             self.tokens -= 1.0;
@@ -61,14 +61,19 @@ impl Default for RiskValidator {
 
 impl RiskValidator {
     pub fn new(price_collar_pct: f64, max_orders_per_sec: f64) -> Self {
+        Self::with_rate_limit(price_collar_pct, max_orders_per_sec, max_orders_per_sec)
+    }
+
+    /// Configure burst capacity independently from the sustained refill rate.
+    pub fn with_rate_limit(price_collar_pct: f64, capacity: f64, rate_per_second: f64) -> Self {
         Self {
             accounts: HashMap::new(),
             credit_manager: CreditManager::new(),
             price_collar_pct,
             reference_prices: HashMap::new(),
             rate_limiters: HashMap::new(),
-            rate_limit_capacity: max_orders_per_sec,
-            rate_limit_per_second: max_orders_per_sec,
+            rate_limit_capacity: capacity,
+            rate_limit_per_second: rate_per_second,
         }
     }
 

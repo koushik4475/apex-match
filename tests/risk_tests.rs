@@ -148,7 +148,7 @@ fn test_credit_limits_rejection() {
 #[test]
 fn test_rate_limiter_throttling() {
     // Capacity 3 tokens, rate 1 token per second
-    let mut validator = RiskValidator::new(0.50, 1.0);
+    let mut validator = RiskValidator::with_rate_limit(0.50, 3.0, 1.0);
     let trader_id = 77;
 
     // Burst 3 orders in rapid succession at same timestamp
@@ -185,4 +185,33 @@ fn test_rate_limiter_throttling() {
         validator.validate_order(&throttled_order),
         Err(RejectOrCancelReason::RateLimitThrottled)
     );
+}
+
+#[test]
+fn test_rate_limiter_refill_and_out_of_order_timestamp() {
+    let mut validator = RiskValidator::with_rate_limit(0.50, 1.0, 1.0);
+    let order = |id, ts| {
+        Order::new(
+            id,
+            77,
+            1,
+            Side::Buy,
+            OrderType::Limit,
+            TimeInForce::GTC,
+            STPMode::None,
+            100,
+            1,
+            ts,
+        )
+    };
+    assert!(validator.validate_order(&order(1, 1_000_000_000)).is_ok());
+    assert_eq!(
+        validator.validate_order(&order(2, 0)),
+        Err(RejectOrCancelReason::RateLimitThrottled)
+    );
+    assert_eq!(
+        validator.validate_order(&order(3, 1_000_000_000)),
+        Err(RejectOrCancelReason::RateLimitThrottled)
+    );
+    assert!(validator.validate_order(&order(4, 2_000_000_000)).is_ok());
 }
