@@ -13,7 +13,7 @@ Status date: 2026-11-30. This is a **paper-trading simulator only**; no real-mon
 - [x] Reject invalid FFI enum discriminants (#3).
 - [x] Confirm Linux, macOS, Windows and C/C++ CI on merged matching fixes (#4).
 - [ ] Establish and commit a generated Cargo.lock, run `cargo test --locked` on all CI platforms, audit dependencies and document Rust toolchain.
-- [ ] Enable integer overflow checks in optimized release builds (PR #10 pending CI validation); unchecked financial arithmetic must not silently wrap.
+- [x] Enable integer overflow checks in optimized release builds (#10); continue auditing arithmetic and panic behavior.
 - [ ] Audit remaining unsafe/FFI boundaries, benchmarks and public API contracts.
 - [x] Remove unsupported latency, throughput, zero-allocation and regulatory-compliance claims from README (#8).
 
@@ -22,7 +22,7 @@ Status date: 2026-11-30. This is a **paper-trading simulator only**; no real-mon
 - [ ] Verify STP interactions with FOK/IOC, partial fills and cancellations using deterministic/property tests.
 - [ ] Implement authoritative order lifecycle, unique IDs, cancel/replace and replay-safe sequencing.
 - [ ] Add virtual-cash/position reservations and atomic fill settlement; prevent double spending.
-- [ ] Validate price bands, max exposure, overflow and order limits, including market orders.
+- [ ] Validate price bands, max exposure, overflow and order limits, including market orders. Credit-limit notional/turnover overflow regression fixed in #11.
 
 ## Phase 3 — Persistence and recovery
 - [ ] Versioned, checksummed append-only event log and replay determinism.
@@ -47,4 +47,4 @@ Status date: 2026-11-30. This is a **paper-trading simulator only**; no real-mon
 - [ ] Publish v1.0.0 only after verified deployment, release artifacts and acceptance sign-off.
 
 ## Current known limitations
-Release-profile integer overflow checks are enabled, but the arithmetic and panic-abort policy still require an adversarial review before service deployment. The repository is an in-memory Rust matching-engine library/CLI, not a deployed paper-trading platform. README performance measurements are not independently verified. An older PR #1 duplicates the merged FFI work and should be reviewed/closed separately. The lockfile is not yet committed; the ignore rule has been removed to allow tracking it. CI currently generates a temporary lockfile on each runner, so dependency resolution is not yet frozen. Download the Linux `cargo-lock-linux` CI artifact, inspect its exact contents, commit it as `Cargo.lock`, then remove the `cargo generate-lockfile` steps and require `--locked` for all CI jobs. Track blockers and actual PR links here as work proceeds.
+Release-profile integer overflow checks are enabled, but the arithmetic and panic-abort policy still require an adversarial review before service deployment. The repository is an in-memory Rust matching-engine library/CLI, not a deployed paper-trading platform. README performance measurements are not independently verified. Duplicate PR #1 was closed after the merged FFI work was verified. The lockfile is not yet committed; the ignore rule has been removed to allow tracking it. CI currently generates a temporary lockfile on each runner, so dependency resolution is not yet frozen. The Linux `cargo-lock-linux` CI artifact from run 46399421440 was downloaded and inspected (20,191-byte Cargo.lock, lockfile format v4), but has NOT been committed. Commit the unmodified Cargo-generated artifact as `Cargo.lock`, remove all `cargo generate-lockfile` steps, and require `--locked` on every CI build and test. Ensure the PR's exact-head checks pass on all platforms before merging. Track blockers and actual PR links here as work proceeds.
