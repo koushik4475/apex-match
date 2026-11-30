@@ -114,7 +114,7 @@ impl CreditManager {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::types::{OrderType, Side, STPMode, TimeInForce};
+    use crate::types::{OrderType, STPMode, Side, TimeInForce};
 
     fn order(price: Price, qty: Qty) -> Order {
         Order::new(
