@@ -38,6 +38,6 @@ opt-level = 3
 lto = "fat"
 codegen-units = 1
 panic = "abort"
-overflow-checks = false
+overflow-checks = true
 debug = false
 incremental = false
