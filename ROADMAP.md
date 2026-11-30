@@ -14,7 +14,7 @@ Status date: 2026-11-30. This is a **paper-trading simulator only**; no real-mon
 - [x] Confirm Linux, macOS, Windows and C/C++ CI on merged matching fixes (#4).
 - [ ] Establish and commit a generated Cargo.lock, run `cargo test --locked` on all CI platforms, audit dependencies and document Rust toolchain.
 - [ ] Audit remaining unsafe/FFI boundaries, benchmarks and public API contracts.
-- [x] Remove unsupported latency, throughput, zero-allocation and regulatory-compliance claims from README (PR pending validation).
+- [x] Remove unsupported latency, throughput, zero-allocation and regulatory-compliance claims from README (#8).
 
 ## Phase 2 — Matching correctness, accounting and risk
 - [x] Initial FOK/STP correctness fixes (#4).
@@ -46,4 +46,4 @@ Status date: 2026-11-30. This is a **paper-trading simulator only**; no real-mon
 - [ ] Publish v1.0.0 only after verified deployment, release artifacts and acceptance sign-off.
 
 ## Current known limitations
-The repository is an in-memory Rust matching-engine library/CLI, not a deployed paper-trading platform. README performance measurements are not independently verified. An older PR #1 duplicates the merged FFI work and should be reviewed/closed separately. The existing .gitignore excludes Cargo.lock; generate the lockfile with Cargo before changing the CI to locked builds. Track blockers and actual PR links here as work proceeds.
+The repository is an in-memory Rust matching-engine library/CLI, not a deployed paper-trading platform. README performance measurements are not independently verified. An older PR #1 duplicates the merged FFI work and should be reviewed/closed separately. The lockfile is not yet committed; the ignore rule has been removed to allow tracking it. CI currently generates a temporary lockfile on each runner, so dependency resolution is not yet frozen. Download the Linux `cargo-lock-linux` CI artifact, inspect its exact contents, commit it as `Cargo.lock`, then remove the `cargo generate-lockfile` steps and require `--locked` for all CI jobs. Track blockers and actual PR links here as work proceeds.
