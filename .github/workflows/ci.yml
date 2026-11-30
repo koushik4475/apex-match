@@ -71,6 +71,11 @@ jobs:
       - name: Run Test Suite (100k Order Benchmark, Risk, Matching)
         run: cargo test --locked --all --verbose
 
+      # Release-profile overflow checks must be exercised by tests, not only compiled.
+      - name: Run release-profile regression tests (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: cargo test --locked --release --all
+
       - name: Run Clippy Linter
         run: cargo clippy --locked --all-targets --all-features -- -D warnings
 
