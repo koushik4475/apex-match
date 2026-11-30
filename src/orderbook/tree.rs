@@ -77,8 +77,14 @@ impl OrderBook {
     pub fn match_order(&mut self, mut order: Order) -> Result<MatchResult, OrderBookError> {
         self.sequence += 1;
 
-        if order.original_qty == 0 {
-            return Err(OrderBookError::InvalidQuantity(0));
+        if order.original_qty == 0
+            || order.leaves_qty != order.original_qty
+            || order.filled_qty != 0
+        {
+            return Err(OrderBookError::InvalidQuantity(order.original_qty));
+        }
+        if order.price == 0 && order.order_type != OrderType::Market {
+            return Err(OrderBookError::InvalidPrice(0));
         }
         if self.tracker.contains(order.id) {
             return Err(OrderBookError::DuplicateOrderId(order.id));
@@ -134,6 +140,14 @@ impl OrderBook {
         match order.side {
             Side::Buy => self.match_buy(&mut order, &mut result),
             Side::Sell => self.match_sell(&mut order, &mut result),
+        }
+
+        // STP can terminate the taker without a trade. Do not emit a second
+        // contradictory Filled report for a cancelled order.
+        if result.reports.iter().any(|report| {
+            report.order_id == order.id && report.status == ExecutionStatus::Cancelled
+        }) {
+            return Ok(result);
         }
 
         // Post-matching handling based on order type
@@ -625,29 +639,49 @@ impl OrderBook {
 
     /// Pre-check if an order can be filled in its entirety (for FOK)
     fn can_fully_fill(&self, order: &Order) -> bool {
-        let mut accum_qty = 0;
+        let mut remaining = order.leaves_qty;
+        let is_market = order.order_type == OrderType::Market;
+        let mut check_level = |level: &PriceLevel| {
+            for maker in &level.orders {
+                if maker.trader_id == order.trader_id {
+                    let stp = if order.stp_mode != STPMode::None {
+                        order.stp_mode
+                    } else {
+                        maker.stp_mode
+                    };
+                    match stp {
+                        STPMode::CancelOldest => continue,
+                        STPMode::CancelNewest | STPMode::DecrementAndCancel => {
+                            return Some(false);
+                        }
+                        STPMode::None => {}
+                    }
+                }
+                remaining = remaining.saturating_sub(maker.leaves_qty);
+                if remaining == 0 {
+                    return Some(true);
+                }
+            }
+            None
+        };
         match order.side {
             Side::Buy => {
-                let is_market = order.order_type == OrderType::Market;
-                for (&ask_px, level) in self.asks.iter() {
-                    if !is_market && order.price < ask_px {
+                for (&price, level) in &self.asks {
+                    if !is_market && order.price < price {
                         break;
                     }
-                    accum_qty += level.total_qty;
-                    if accum_qty >= order.leaves_qty {
-                        return true;
+                    if let Some(result) = check_level(level) {
+                        return result;
                     }
                 }
             }
             Side::Sell => {
-                let is_market = order.order_type == OrderType::Market;
-                for (&bid_px, level) in self.bids.iter().rev() {
-                    if !is_market && order.price > bid_px {
+                for (&price, level) in self.bids.iter().rev() {
+                    if !is_market && order.price > price {
                         break;
                     }
-                    accum_qty += level.total_qty;
-                    if accum_qty >= order.leaves_qty {
-                        return true;
+                    if let Some(result) = check_level(level) {
+                        return result;
                     }
                 }
             }
