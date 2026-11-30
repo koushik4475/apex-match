@@ -14,7 +14,7 @@ Status date: 2026-11-30. This is a **paper-trading simulator only**; no real-mon
 - [x] Confirm Linux, macOS, Windows and C/C++ CI on merged matching fixes (#4).
 - [ ] Establish and commit a generated Cargo.lock, run `cargo test --locked` on all CI platforms, audit dependencies and document Rust toolchain.
 - [ ] Audit remaining unsafe/FFI boundaries, benchmarks and public API contracts.
-- [ ] Remove or substantiate unsupported performance claims in README.
+- [x] Remove unsupported latency, throughput, zero-allocation and regulatory-compliance claims from README (PR pending validation).
 
 ## Phase 2 — Matching correctness, accounting and risk
 - [x] Initial FOK/STP correctness fixes (#4).
