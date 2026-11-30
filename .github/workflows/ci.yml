@@ -72,8 +72,7 @@ jobs:
         run: cargo test --locked --all --verbose
 
       # Release-profile overflow checks must be exercised by tests, not only compiled.
-      - name: Run release-profile regression tests (Linux)
-        if: matrix.os == 'ubuntu-latest'
+      - name: Run release-profile regression tests
         run: cargo test --locked --release --all
 
       - name: Run Clippy Linter
