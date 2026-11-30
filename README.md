@@ -17,7 +17,7 @@ Apex Match is a Rust implementation of an in-memory trading order-matching engin
 ### **Ultra-Low-Latency In-Memory Matching Engine & L2/L3 Orderbook**
 *Sub-300ns Execution Latency • Lock-Free Ring Buffer • Pre-Trade Risk Checks • Price-Time Priority FIFO*
 
-[![CI](https://github.com/ER-brocode/apex-match/actions/workflows/ci.yml/badge.svg)](https://github.com/ER-brocode/apex-match/actions/workflows/ci.yml)
+[![CI](https://github.com/koushik4475/apex-match/actions/workflows/ci.yml/badge.svg)](https://github.com/koushik4475/apex-match/actions/workflows/ci.yml)
 [![License: MIT/Apache-2.0](https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-1.75%2B%20Stable-orange?logo=rust)](https://www.rust-lang.org)
 [![C/C++ FFI](https://img.shields.io/badge/C%2FC%2B%2B%20API-Ready-00599C?logo=c%2B%2B)](include/apex_match.h)
