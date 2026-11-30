@@ -73,7 +73,7 @@ jobs:
 
       # Release-profile overflow checks must be exercised by tests, not only compiled.
       - name: Run release-profile regression tests
-        run: cargo test --locked --release --all
+        run: cargo test --locked --release --all --all-features
 
       - name: Run Clippy Linter
         run: cargo clippy --locked --all-targets --all-features -- -D warnings
