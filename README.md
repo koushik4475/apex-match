@@ -15,14 +15,12 @@ Apex Match is a Rust implementation of an in-memory trading order-matching engin
 ```
 
 ### **Ultra-Low-Latency In-Memory Matching Engine & L2/L3 Orderbook**
-*Sub-300ns Execution Latency • Lock-Free Ring Buffer • Pre-Trade Risk Checks • Price-Time Priority FIFO*
+*In-memory matching • Lock-Free Ring Buffer • Pre-Trade Risk Checks • Price-Time Priority FIFO*
 
 [![CI](https://github.com/koushik4475/apex-match/actions/workflows/ci.yml/badge.svg)](https://github.com/koushik4475/apex-match/actions/workflows/ci.yml)
 [![License: MIT/Apache-2.0](https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-1.75%2B%20Stable-orange?logo=rust)](https://www.rust-lang.org)
 [![C/C++ FFI](https://img.shields.io/badge/C%2FC%2B%2B%20API-Ready-00599C?logo=c%2B%2B)](include/apex_match.h)
-[![Latency](https://img.shields.io/badge/p50%20Latency-%3C%20220%20ns-brightgreen)](benches/)
-[![Throughput](https://img.shields.io/badge/Throughput-%3E%202.8M%20ops%2Fsec-success)](benches/)
 
 ---
 
@@ -32,22 +30,15 @@ Apex Match is a Rust implementation of an in-memory trading order-matching engin
 
 **`apex-match`** is an ultra-low-latency financial matching engine crafted in Rust with native C/C++ FFI bindings, purpose-built for high-frequency trading (HFT) prop firms, electronic market makers, dark pools, and institutional cryptocurrency exchanges.
 
-Engineered with mechanical sympathy for modern x86-64 and ARM64 architectures, `apex-match` eliminates memory allocations from the hot matching path, prevents false sharing via 64-byte cache-line aligned lock-free ring buffers, and performs pre-trade margin and credit risk validation in tens of nanoseconds.
+Engineered with mechanical sympathy for modern x86-64 and ARM64 architectures, `apex-match` eliminates memory allocations from the hot matching path, prevents false sharing via 64-byte cache-line aligned lock-free ring buffers, and implements pre-trade margin and credit risk checks. These paths have not yet been independently benchmarked.
 
 ---
 
-## ⚡ Performance Benchmark (100,000 Orders)
+## ⚡ Performance benchmarking
 
-Tested on bare-metal x86-64 (AMD Ryzen 9 / Intel Core i9, isolated core, AVX2 enabled):
+The repository includes a Criterion benchmark harness and a 100,000-order demo workload. **No independently reproducible latency, throughput, allocation or hardware measurements are published yet.** Previous nanosecond and orders-per-second figures have been removed because their raw samples, hardware details and methodology were not available for verification.
 
-| Metric | Measured Value | Target SLA | Status |
-| :--- | :--- | :--- | :---: |
-| **Throughput** | **2,840,000+ orders / sec** | > 1,000,000 ops/s |  PASS |
-| **p50 (Median Latency)** | **180 - 220 ns** | < 300 ns |  PASS |
-| **p90 Latency** | **270 - 310 ns** | < 500 ns |  PASS |
-| **p99 Latency** | **450 - 580 ns** | < 1,000 ns |  PASS |
-| **p99.9 Tail Latency** | **1,250 ns** | < 5,000 ns |  PASS |
-| **Hot Path Memory Allocation** | **0 bytes (Zero-alloc)** | 0 bytes |  PASS |
+To collect local measurements, run `cargo bench` and `cargo run --release` with a documented Rust toolchain, CPU model, operating system, build profile, order mix, warm-up period, number of trials and raw output. Do not compare benchmark throughput to end-to-end network latency. These measurements must not be interpreted as production service-level guarantees.
 
 ---
 
@@ -101,7 +92,7 @@ flowchart TD
 
 ## ✨ Key Features
 
-- **Strict Price-Time Priority (FIFO)**: Deterministic double-auction matching ensuring regulatory compliance and zero front-running.
+- **Strict Price-Time Priority (FIFO)**: Deterministic double-auction matching implementing deterministic queue ordering within the in-memory engine.
 - **L2 & L3 Orderbook Depth**:
   - **L2 Aggregated View**: Price levels with total quantity, order counts, bid-ask spread, mid price, micro-price, and imbalance indicators.
   - **L3 Granular Tracking**: Full order-by-order visibility with exact queue position and individual life-cycle tracking.
@@ -118,7 +109,7 @@ flowchart TD
 - **Order Types & Time-in-Force**:
   - `Limit`, `Market`, `PostOnly`
   - `GTC` (Good-Til-Cancelled), `IOC` (Immediate-Or-Cancel), `FOK` (Fill-Or-Kill), `Day`
-- **Native C/C++ ABI**: Seamlessly embeddable in low-latency C and C++ trading applications with zero overhead.
+- **Native C/C++ ABI**: Seamlessly embeddable in low-latency C and C++ trading applications through the provided C ABI.
 
 ---
 
@@ -260,7 +251,7 @@ int main() {
 
 ## ⚙️ Kernel & Hardware Tuning for Ultra-Low Latency
 
-To achieve sustained sub-200ns execution latencies in production:
+For experimental performance investigations (not verified production latency guarantees):
 1. **Core Isolation**: Pin matching thread to isolated CPU core (`isolcpus=2,3 nohz_full=2,3 rcu_nocbs=2,3`).
 2. **Disable Power Throttling**: Set CPU governor to `performance` mode and disable C-states.
 3. **Lock-Free Spin Polling**: Avoid OS thread context switches by running busy-wait polling on the ring buffer consumer.
