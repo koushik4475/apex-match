@@ -40,12 +40,14 @@ impl TraderRiskLimits {
             return Err(RejectOrCancelReason::RiskLimitExceeded);
         }
 
-        let notional = order.price.saturating_mul(order.original_qty);
-        if notional > self.max_order_notional {
+        // Compare in u128: saturating u64 multiplication can incorrectly accept
+        // an overflowing order when the configured limit is u64::MAX.
+        let notional = (order.price as u128) * (order.original_qty as u128);
+        if notional > self.max_order_notional as u128 {
             return Err(RejectOrCancelReason::RiskLimitExceeded);
         }
 
-        if self.current_daily_turnover.saturating_add(notional) > self.max_daily_turnover {
+        if (self.current_daily_turnover as u128) + notional > self.max_daily_turnover as u128 {
             return Err(RejectOrCancelReason::RiskLimitExceeded);
         }
 
@@ -106,5 +108,52 @@ impl CreditManager {
         if let Some(l) = self.limits.get_mut(&trader_id) {
             l.current_open_orders = l.current_open_orders.saturating_sub(1);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::types::{OrderType, STPMode, Side, TimeInForce};
+
+    fn order(price: Price, qty: Qty) -> Order {
+        Order::new(
+            1,
+            7,
+            1,
+            Side::Buy,
+            OrderType::Limit,
+            TimeInForce::GTC,
+            STPMode::None,
+            price,
+            qty,
+            1,
+        )
+    }
+
+    #[test]
+    fn overflowing_notional_is_rejected_even_with_maximum_limits() {
+        let limits = TraderRiskLimits::new(7, u64::MAX, u64::MAX, u64::MAX, 10);
+        assert_eq!(
+            limits.validate_order(&order(u64::MAX, 2)),
+            Err(RejectOrCancelReason::RiskLimitExceeded)
+        );
+    }
+
+    #[test]
+    fn turnover_addition_cannot_wrap_or_saturate_to_pass() {
+        let mut limits = TraderRiskLimits::new(7, 100, u64::MAX, u64::MAX, 10);
+        limits.current_daily_turnover = u64::MAX - 1;
+        assert_eq!(
+            limits.validate_order(&order(2, 1)),
+            Err(RejectOrCancelReason::RiskLimitExceeded)
+        );
+    }
+
+    #[test]
+    fn exact_boundary_is_accepted() {
+        let mut limits = TraderRiskLimits::new(7, 10, 100, 100, 10);
+        limits.current_daily_turnover = 80;
+        assert!(limits.validate_order(&order(10, 2)).is_ok());
     }
 }
