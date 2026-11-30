@@ -371,3 +371,76 @@ fn test_100k_orders_matching_benchmark() {
         (num_orders as f64) / duration.as_secs_f64()
     );
 }
+
+#[test]
+fn test_fok_respects_self_trade_prevention_without_mutating_book() {
+    for side in [Side::Buy, Side::Sell] {
+        for mode in [
+            STPMode::CancelOldest,
+            STPMode::CancelNewest,
+            STPMode::DecrementAndCancel,
+        ] {
+            let mut book = OrderBook::new(1);
+            let maker = Order::new(
+                1,
+                42,
+                1,
+                side.opposite(),
+                OrderType::Limit,
+                TimeInForce::GTC,
+                STPMode::None,
+                100,
+                10,
+                1,
+            );
+            book.match_order(maker).unwrap();
+            let before = book.get_l3_snapshot(0);
+            let taker = Order::new(
+                2,
+                42,
+                1,
+                side,
+                OrderType::FillOrKill,
+                TimeInForce::FOK,
+                mode,
+                100,
+                10,
+                2,
+            );
+            let result = book.match_order(taker).unwrap();
+            assert!(result.fills.is_empty());
+            assert!(!result.order_placed);
+            assert_eq!(
+                result.reports[0].reason,
+                Some(RejectOrCancelReason::FOKCannotFill)
+            );
+            let after = book.get_l3_snapshot(0);
+            assert_eq!(before.bids, after.bids);
+            assert_eq!(before.asks, after.asks);
+        }
+    }
+}
+
+#[test]
+fn test_cancel_newest_emits_one_terminal_report() {
+    let mut book = OrderBook::new(1);
+    let order = |id, side| {
+        Order::new(
+            id,
+            42,
+            1,
+            side,
+            OrderType::Limit,
+            TimeInForce::GTC,
+            STPMode::CancelNewest,
+            100,
+            10,
+            id,
+        )
+    };
+    book.match_order(order(1, Side::Buy)).unwrap();
+    let result = book.match_order(order(2, Side::Sell)).unwrap();
+    assert_eq!(result.reports.len(), 1);
+    assert_eq!(result.reports[0].status, ExecutionStatus::Cancelled);
+    assert!(result.fills.is_empty());
+}
