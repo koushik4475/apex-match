@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [ main, master ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
@@ -14,6 +21,7 @@ jobs:
   test:
     name: Test & Validate (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -39,32 +47,49 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
+      # Until Cargo.lock is committed, make the resolved dependency graph
+      # available for inspection. This is not a substitute for a tracked lockfile.
+      - name: Generate dependency lockfile
+        run: cargo generate-lockfile
+
+      - name: Upload resolved lockfile (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cargo-lock-linux
+          path: Cargo.lock
+          retention-days: 7
+
       - name: Check code formatting
         run: cargo fmt --all -- --check
 
       - name: Cargo Check
-        run: cargo check --all-targets --all-features
+        run: cargo check --locked --all-targets --all-features
 
       - name: Run Test Suite (100k Order Benchmark, Risk, Matching)
-        run: cargo test --all --verbose
+        run: cargo test --locked --all --verbose
 
       - name: Run Clippy Linter
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
 
       - name: Build Benchmarks (No Run)
-        run: cargo bench --no-run
+        run: cargo bench --locked --no-run
 
   cmake-c-ffi:
     name: C/C++ FFI Header Verification
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Generate dependency lockfile
+        run: cargo generate-lockfile
+
       - name: Build Rust cdylib/staticlib
-        run: cargo build --release
+        run: cargo build --locked --release
 
       - name: Configure CMake
         run: cmake -B build -S .
