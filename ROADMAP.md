@@ -1,6 +1,6 @@
 # Apex Match paper-trading delivery roadmap
 
-Status date: 2026-11-30. This is a **paper-trading simulator only**; no real-money order routing, brokerage, or live custody.
+Status date: 2026-12-01. This is a **paper-trading simulator only**; no real-money order routing, brokerage, or live custody.
 
 ## Release policy
 - [ ] No release or deployment claim without verified evidence, tagged commit, reproducible build, and passing required CI on the exact SHA.
@@ -12,7 +12,7 @@ Status date: 2026-11-30. This is a **paper-trading simulator only**; no real-mon
 - [x] Repair rate-limiter baseline (#2).
 - [x] Reject invalid FFI enum discriminants (#3).
 - [x] Confirm Linux, macOS, Windows and C/C++ CI on merged matching fixes (#4).
-- [ ] Establish and commit a generated Cargo.lock, run `cargo test --locked` on all CI platforms, audit dependencies and document Rust toolchain.
+- [ ] Establish and commit a generated Cargo.lock, run `cargo test --locked` on all CI platforms, audit dependencies and document Rust toolchain. CI now records verbose Rust/Cargo version provenance in every job (PR pending); this does not pin a toolchain or freeze dependencies.
 - [x] Enable integer overflow checks in optimized release builds (#10); continue auditing arithmetic and panic behavior.
 - [ ] Audit remaining unsafe/FFI boundaries, benchmarks and public API contracts.
 - [x] Remove unsupported latency, throughput, zero-allocation and regulatory-compliance claims from README (#8).
@@ -22,7 +22,7 @@ Status date: 2026-11-30. This is a **paper-trading simulator only**; no real-mon
 - [ ] Verify STP interactions with FOK/IOC, partial fills and cancellations using deterministic/property tests.
 - [ ] Implement authoritative order lifecycle, unique IDs, cancel/replace and replay-safe sequencing.
 - [ ] Add virtual-cash/position reservations and atomic fill settlement; prevent double spending.
-- [ ] Validate price bands, max exposure, overflow and order limits, including market orders. Credit-limit notional/turnover overflow regression fixed in #11.
+- [ ] Validate price bands, max exposure, overflow and order limits, including market orders. Credit-limit notional/turnover overflow regression fixed in #11; market-order zero-price credit/margin bypass fixed in merged #13. Market-order exposure collars and atomic reservations remain outstanding.
 
 ## Phase 3 — Persistence and recovery
 - [ ] Versioned, checksummed append-only event log and replay determinism.

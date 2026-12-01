@@ -36,6 +36,11 @@ jobs:
         with:
           components: clippy, rustfmt
 
+      - name: Record Rust toolchain provenance
+        run: |
+          rustc --version --verbose
+          cargo --version --verbose
+
       - name: Cache Cargo dependencies
         uses: actions/cache@v4
         with:
@@ -93,6 +98,11 @@ jobs:
 
       - name: Generate dependency lockfile
         run: cargo generate-lockfile
+
+      - name: Record Rust toolchain provenance
+        run: |
+          rustc --version --verbose
+          cargo --version --verbose
 
       - name: Build Rust cdylib/staticlib
         run: cargo build --locked --release
