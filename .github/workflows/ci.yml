@@ -96,13 +96,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # Checkout must precede artifact download: checkout cleans untracked files,
+      # including previously downloaded lockfiles, by default.
+      - uses: actions/checkout@v4
+
       - name: Download platform lockfiles
         uses: actions/download-artifact@v4
         with:
           pattern: cargo-lock-*
           path: lockfiles
-
-      - uses: actions/checkout@v4
 
       - name: Test lockfile consistency checker
         run: python -m unittest discover -s scripts -p 'test_verify_lockfile_consistency.py'
