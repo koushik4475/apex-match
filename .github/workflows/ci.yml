@@ -60,12 +60,14 @@ jobs:
       - name: Generate dependency lockfile
         run: cargo generate-lockfile
 
-      - name: Upload resolved lockfile (Linux)
-        if: matrix.os == 'ubuntu-latest'
+      # Capture every runner's resolved dependency graph for cross-platform
+      # comparison before adopting a single committed Cargo.lock.
+      - name: Upload resolved lockfile (${{ matrix.os }})
         uses: actions/upload-artifact@v4
         with:
-          name: cargo-lock-linux
+          name: cargo-lock-${{ matrix.os }}
           path: Cargo.lock
+          if-no-files-found: error
           retention-days: 7
 
       - name: Check code formatting
