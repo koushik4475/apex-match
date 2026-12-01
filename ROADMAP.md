@@ -15,7 +15,7 @@ Status date: 2026-12-01. This is a **paper-trading simulator only**; no real-mon
 - [ ] Establish and commit a generated Cargo.lock, run `cargo test --locked` on all CI platforms, audit dependencies and document Rust toolchain. CI records verbose Rust/Cargo provenance (merged #14). Rust 1.100.1 is pinned in the Phase 1 toolchain PR; dependency resolution remains unfrozen until the generated Cargo.lock is tracked.
 - [x] Enable integer overflow checks in optimized release builds (#10); continue auditing arithmetic and panic behavior.
 - [ ] Audit remaining unsafe/FFI boundaries, benchmarks and public API contracts.
-- [x] Add deterministic regression tests for the CI lockfile artifact comparator (missing, divergent, malformed, identical); canonical Cargo.lock remains outstanding.
+- [ ] Validate and merge PR #19: deterministic regression tests for the CI lockfile artifact comparator (missing, divergent, malformed, identical); canonical Cargo.lock remains outstanding.
 - [x] Remove unsupported latency, throughput, zero-allocation and regulatory-compliance claims from README (#8).
 
 ## Phase 2 — Matching correctness, accounting and risk
