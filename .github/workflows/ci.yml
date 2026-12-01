@@ -34,6 +34,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
+          toolchain: '1.100.1'
           components: clippy, rustfmt
 
       - name: Record Rust toolchain provenance
@@ -95,6 +96,8 @@ jobs:
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.100.1'
 
       - name: Generate dependency lockfile
         run: cargo generate-lockfile

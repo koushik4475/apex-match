@@ -12,7 +12,7 @@ Status date: 2026-12-01. This is a **paper-trading simulator only**; no real-mon
 - [x] Repair rate-limiter baseline (#2).
 - [x] Reject invalid FFI enum discriminants (#3).
 - [x] Confirm Linux, macOS, Windows and C/C++ CI on merged matching fixes (#4).
-- [ ] Establish and commit a generated Cargo.lock, run `cargo test --locked` on all CI platforms, audit dependencies and document Rust toolchain. CI now records verbose Rust/Cargo version provenance in every job (PR pending); this does not pin a toolchain or freeze dependencies.
+- [ ] Establish and commit a generated Cargo.lock, run `cargo test --locked` on all CI platforms, audit dependencies and document Rust toolchain. CI records verbose Rust/Cargo provenance (merged #14). Rust 1.100.1 is pinned in the Phase 1 toolchain PR; dependency resolution remains unfrozen until the generated Cargo.lock is tracked.
 - [x] Enable integer overflow checks in optimized release builds (#10); continue auditing arithmetic and panic behavior.
 - [ ] Audit remaining unsafe/FFI boundaries, benchmarks and public API contracts.
 - [x] Remove unsupported latency, throughput, zero-allocation and regulatory-compliance claims from README (#8).
