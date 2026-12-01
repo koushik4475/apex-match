@@ -128,12 +128,30 @@ impl RiskValidator {
             }
         }
 
+        // Market orders commonly carry price=0. Never let that zero bypass
+        // notional/turnover and margin limits. Require a positive reference
+        // price for pre-trade estimates; settlement still uses actual fills.
+        let mut priced_market_order;
+        let risk_order = if order.order_type == crate::types::OrderType::Market {
+            let reference_price = self
+                .reference_prices
+                .get(&order.symbol_id)
+                .copied()
+                .filter(|&price| price > 0)
+                .ok_or(RejectOrCancelReason::InvalidPrice)?;
+            priced_market_order = order.clone();
+            priced_market_order.price = reference_price;
+            &priced_market_order
+        } else {
+            order
+        };
+
         // 4. Credit & Turnover validation
-        self.credit_manager.validate(order)?;
+        self.credit_manager.validate(risk_order)?;
 
         // 5. Margin validation (if account registered)
         if let Some(account) = self.accounts.get(&order.trader_id) {
-            account.validate_order_margin(order)?;
+            account.validate_order_margin(risk_order)?;
         }
 
         Ok(())
@@ -145,5 +163,55 @@ impl RiskValidator {
 
     pub fn record_order_closed(&mut self, trader_id: TraderId) {
         self.credit_manager.on_order_closed(trader_id);
+    }
+}
+
+#[cfg(test)]
+mod market_order_risk_tests {
+    use super::*;
+    use crate::risk::credit::TraderRiskLimits;
+    use crate::types::{OrderType, STPMode, TimeInForce};
+
+    fn market_order() -> Order {
+        Order::new(
+            1, 7, 42, Side::Buy, OrderType::Market, TimeInForce::IOC,
+            STPMode::None, 0, 10, 1,
+        )
+    }
+
+    #[test]
+    fn market_order_requires_reference_price_for_risk() {
+        let mut validator = RiskValidator::default();
+        assert_eq!(
+            validator.validate_order(&market_order()),
+            Err(RejectOrCancelReason::InvalidPrice)
+        );
+        validator.set_reference_price(42, 0);
+        assert_eq!(
+            validator.validate_order(&market_order()),
+            Err(RejectOrCancelReason::InvalidPrice)
+        );
+    }
+
+    #[test]
+    fn market_order_uses_reference_price_for_credit_notional() {
+        let mut validator = RiskValidator::default();
+        validator.set_reference_price(42, 100);
+        validator.credit_manager.register(TraderRiskLimits::new(7, 100, 999, 10_000, 10));
+        assert_eq!(
+            validator.validate_order(&market_order()),
+            Err(RejectOrCancelReason::RiskLimitExceeded)
+        );
+    }
+
+    #[test]
+    fn market_order_uses_reference_price_for_margin() {
+        let mut validator = RiskValidator::default();
+        validator.set_reference_price(42, 100);
+        validator.add_account(TraderAccount::new(7, 99, 0.1, 0.05));
+        assert_eq!(
+            validator.validate_order(&market_order()),
+            Err(RejectOrCancelReason::InsufficientMargin)
+        );
     }
 }
