@@ -131,7 +131,7 @@ impl RiskValidator {
         // Market orders commonly carry price=0. Never let that zero bypass
         // notional/turnover and margin limits. Require a positive reference
         // price for pre-trade estimates; settlement still uses actual fills.
-        let mut priced_market_order;
+        let priced_market_order;
         let risk_order = if order.order_type == crate::types::OrderType::Market {
             let reference_price = self
                 .reference_prices
