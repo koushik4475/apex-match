@@ -27,6 +27,11 @@ jobs:
           while read -r id; do
             result=$(gh api --method GET "repos/$REPO/actions/workflows/$id/runs" -f branch="$BRANCH" -f status=completed -F per_page=1 --jq '.workflow_runs[0] // {}')
             echo "$result" | jq -r 'if .id then "- [\(.name)](\(.html_url)): \(.conclusion)" else "- No completed default-branch run" end' >> "$GITHUB_STEP_SUMMARY"
-            if [ "$(echo "$result" | jq -r '.conclusion // ""')" = failure ]; then failed=1; fi
+            # A missing run or a cancelled/timed-out/action-required run is not healthy.
+            conclusion=$(echo "$result" | jq -r '.conclusion // "missing"')
+            if [ "$conclusion" != success ]; then
+              echo "::error::Workflow $id has no successful completed default-branch run (conclusion: $conclusion)"
+              failed=1
+            fi
           done < /tmp/workflows
           exit "$failed"
