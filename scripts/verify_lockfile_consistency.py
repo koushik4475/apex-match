@@ -24,6 +24,7 @@ def verify(root: Path) -> dict[str, str]:
             or parsed.get("version") != 4
             or type(parsed.get("version")) is not int
             or not isinstance(parsed.get("package"), list)
+            or not parsed["package"]
         ):
             raise ValueError(f"Unexpected Cargo.lock contents for {platform}: {path}")
         checksums[platform] = hashlib.sha256(data).hexdigest()
