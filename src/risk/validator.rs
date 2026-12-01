@@ -131,7 +131,7 @@ impl RiskValidator {
         // Market orders commonly carry price=0. Never let that zero bypass
         // notional/turnover and margin limits. Require a positive reference
         // price for pre-trade estimates; settlement still uses actual fills.
-        let priced_market_order;
+        let mut priced_market_order;
         let risk_order = if order.order_type == crate::types::OrderType::Market {
             let reference_price = self
                 .reference_prices
@@ -174,8 +174,16 @@ mod market_order_risk_tests {
 
     fn market_order() -> Order {
         Order::new(
-            1, 7, 42, Side::Buy, OrderType::Market, TimeInForce::IOC,
-            STPMode::None, 0, 10, 1,
+            1,
+            7,
+            42,
+            Side::Buy,
+            OrderType::Market,
+            TimeInForce::IOC,
+            STPMode::None,
+            0,
+            10,
+            1,
         )
     }
 
@@ -197,7 +205,9 @@ mod market_order_risk_tests {
     fn market_order_uses_reference_price_for_credit_notional() {
         let mut validator = RiskValidator::default();
         validator.set_reference_price(42, 100);
-        validator.credit_manager.register(TraderRiskLimits::new(7, 100, 999, 10_000, 10));
+        validator
+            .credit_manager
+            .register(TraderRiskLimits::new(7, 100, 999, 10_000, 10));
         assert_eq!(
             validator.validate_order(&market_order()),
             Err(RejectOrCancelReason::RiskLimitExceeded)
