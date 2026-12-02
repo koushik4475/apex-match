@@ -66,3 +66,8 @@ Release-profile integer overflow checks are enabled, but the arithmetic and pani
 ## Tracked-lockfile transition guard (2026-12-02)
 - [ ] Merge the focused CI fallback guard only after exact-head cross-platform checks pass: `cargo generate-lockfile` runs **only** when `Cargo.lock` is absent, so a future tracked file cannot be silently regenerated in matrix or FFI jobs. This is an interim guard, **not** completion of reproducibility.
 - [ ] Commit the authentic Cargo-generated lockfile, delete both legacy fallback generation steps entirely, and verify all `--locked` commands with the canonical file across all platforms before closing Phase 1.
+
+## Verified lockfile artifact provenance (2026-12-02)
+- [x] Retrieved unmodified `Cargo.lock` from exact-head PR #23 run 46850577091: Ubuntu artifact `15588976151` and Windows artifact `15589090919`. Both archives contain a 20,191-byte Cargo-generated v4 lockfile; the extracted bytes are identical (SHA-256 `4b859c3822ee85fe223ff52ef415bc45554c51e2af0896544d2f589fe33423ae`). Parsed successfully as TOML with 88 packages. The ZIP archive hashes differ because archive metadata differs; compare the extracted file, not the ZIP.
+- [ ] macOS job in run 46850577091 was cancelled; dependent comparison skipped. Do not merge PR #23 until fresh exact-head CI passes all five jobs, including macOS and comparison.
+- [ ] Commit the exact verified lockfile bytes, remove both legacy generation steps, then rerun all five jobs on the new exact head. The verified artifact bytes are not yet tracked in Git and Phase 1 remains incomplete.
