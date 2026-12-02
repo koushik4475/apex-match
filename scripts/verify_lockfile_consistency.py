@@ -49,7 +49,10 @@ def verify(root: Path, canonical: Path | None = None) -> dict[str, str]:
 
 if __name__ == "__main__":
     try:
-        for platform, digest in verify(\n            Path("lockfiles"),\n            Path("Cargo.lock") if Path("Cargo.lock").is_file() else None,\n        ).items():
+        for platform, digest in verify(
+            Path("lockfiles"),
+            Path("Cargo.lock") if Path("Cargo.lock").is_file() else None,
+        ).items():
             print(f"{platform}: {digest}")
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
