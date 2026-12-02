@@ -1,5 +1,7 @@
 """Regression tests for CI's Cargo.lock artifact verification."""
 import importlib.util
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -39,6 +41,30 @@ class LockfileConsistencyTests(unittest.TestCase):
     def test_missing_tracked_lockfile_fails(self):
         with self.assertRaisesRegex(ValueError, "Missing tracked Cargo.lock"):
             checker.verify(self.root, self.root / "Cargo.lock")
+
+    def test_entrypoint_rejects_missing_canonical_lockfile(self):
+        # The CLI must not silently revert to cross-platform-only checks.
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT)],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Missing tracked Cargo.lock", result.stderr)
+
+    def test_entrypoint_accepts_matching_canonical_lockfile(self):
+        (self.root / "Cargo.lock").write_bytes(LOCK)
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT)],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("All three Cargo.lock files", result.stdout)
 
     def test_missing_platform_fails(self):
         (self.root / "cargo-lock-macos-latest" / "Cargo.lock").unlink()
