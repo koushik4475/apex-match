@@ -42,6 +42,12 @@ jobs:
           rustc --version --verbose
           cargo --version --verbose
 
+      - name: Verify canonical Cargo.lock is tracked
+        shell: bash
+        run: |
+          git ls-files --error-unmatch Cargo.lock
+          test -s Cargo.lock
+
       - name: Cache Cargo dependencies
         uses: actions/cache@v4
         with:
@@ -122,6 +128,12 @@ jobs:
         run: |
           rustc --version --verbose
           cargo --version --verbose
+
+      - name: Verify canonical Cargo.lock is tracked
+        shell: bash
+        run: |
+          git ls-files --error-unmatch Cargo.lock
+          test -s Cargo.lock
 
       - name: Build Rust cdylib/staticlib
         run: cargo build --locked --release
