@@ -71,3 +71,9 @@ Release-profile integer overflow checks are enabled, but the arithmetic and pani
 - [x] Retrieved unmodified `Cargo.lock` from exact-head PR #23 run 46850577091: Ubuntu artifact `15588976151` and Windows artifact `15589090919`. Both archives contain a 20,191-byte Cargo-generated v4 lockfile; the extracted bytes are identical (SHA-256 `4b859c3822ee85fe223ff52ef415bc45554c51e2af0896544d2f589fe33423ae`). Parsed successfully as TOML with 88 packages. The ZIP archive hashes differ because archive metadata differs; compare the extracted file, not the ZIP.
 - [ ] macOS job in run 46850577091 was cancelled; dependent comparison skipped. Do not merge PR #23 until fresh exact-head CI passes all five jobs, including macOS and comparison.
 - [ ] Commit the exact verified lockfile bytes, remove both legacy generation steps, then rerun all five jobs on the new exact head. The verified artifact bytes are not yet tracked in Git and Phase 1 remains incomplete.
+
+## Canonical lockfile implementation (2026-12-02)
+- [x] Added the exact 20,191-byte Cargo-generated v4 lockfile from Ubuntu CI artifact 15588976151 (run 46850577091), independently checked against the Windows artifact and SHA-256 `4b859c3822ee85fe223ff52ef415bc45554c51e2af0896544d2f589fe33423ae`. Commit `3a49d7d2116efcf46a33674ba25a2bb0252a37fc` on PR #23's feature branch.
+- [x] Removed both temporary `cargo generate-lockfile` fallback steps from matrix and C/C++ FFI CI; retained all `--locked` checks, tracked-lockfile cache key and artifact comparison. Commit `82c71f6256b5814c84621f8c201dae4811945ad7`.
+- [ ] Verify exact-head CI for PR #23: Ubuntu, Windows, macOS, C/C++ FFI and lockfile comparison. Do not merge on cancelled, skipped or pending checks. Recheck the tracked file hash on GitHub and inspect the full PR diff.
+- [ ] Complete remaining Phase 1 unsafe/FFI/API audit and dependency audit before declaring Phase 1 complete.
