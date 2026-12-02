@@ -25,6 +25,21 @@ class LockfileConsistencyTests(unittest.TestCase):
     def test_identical_lockfiles(self):
         self.assertEqual(len(set(checker.verify(self.root).values())), 1)
 
+    def test_tracked_lockfile_matches_artifacts(self):
+        canonical = self.root / "Cargo.lock"
+        canonical.write_bytes(LOCK)
+        self.assertEqual(len(checker.verify(self.root, canonical)), 3)
+
+    def test_tracked_lockfile_mismatch_fails(self):
+        canonical = self.root / "Cargo.lock"
+        canonical.write_bytes(LOCK + b"# altered\n")
+        with self.assertRaisesRegex(ValueError, "Tracked Cargo.lock differs"):
+            checker.verify(self.root, canonical)
+
+    def test_missing_tracked_lockfile_fails(self):
+        with self.assertRaisesRegex(ValueError, "Missing tracked Cargo.lock"):
+            checker.verify(self.root, self.root / "Cargo.lock")
+
     def test_missing_platform_fails(self):
         (self.root / "cargo-lock-macos-latest" / "Cargo.lock").unlink()
         with self.assertRaisesRegex(ValueError, "Missing lockfile"):
