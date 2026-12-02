@@ -42,10 +42,11 @@ jobs:
           rustc --version --verbose
           cargo --version --verbose
 
-      # Generate before caching so hashFiles('**/Cargo.lock') resolves to the
-      # actual dependency graph rather than the empty-string cache key.
-      # Remove this generation step when the canonical lockfile is committed.
-      - name: Generate dependency lockfile
+      # Interim compatibility for the untracked lockfile. Once Cargo.lock is
+      # committed, never regenerate it: --locked must detect stale dependencies.
+      # Remove this fallback entirely after the canonical lockfile PR lands.
+      - name: Generate dependency lockfile (legacy fallback only)
+        if: ${{ hashFiles('Cargo.lock') == '' }}
         run: cargo generate-lockfile
 
       - name: Cache Cargo dependencies
@@ -125,7 +126,9 @@ jobs:
         with:
           toolchain: '1.100.1'
 
-      - name: Generate dependency lockfile
+      # Keep FFI on the same immutable lockfile once it is tracked.
+      - name: Generate dependency lockfile (legacy fallback only)
+        if: ${{ hashFiles('Cargo.lock') == '' }}
         run: cargo generate-lockfile
 
       - name: Record Rust toolchain provenance
