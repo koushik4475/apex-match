@@ -51,7 +51,7 @@ if __name__ == "__main__":
     try:
         for platform, digest in verify(
             Path("lockfiles"),
-            Path("Cargo.lock") if Path("Cargo.lock").is_file() else None,
+            Path("Cargo.lock"),
         ).items():
             print(f"{platform}: {digest}")
     except ValueError as exc:
