@@ -82,6 +82,13 @@ int main(void) {
     assert(second_book.bids[0].qty == order.qty);
     assert(apex_engine_cancel_order(first, order.symbol_id, order.order_id) == -2);
     assert(apex_engine_cancel_order(second, order.symbol_id, order.order_id) == 0);
+    /* The second cancellation must also remove its resting liquidity,
+     * without resurrecting any order in the first engine. */
+    assert(apex_engine_get_l2_snapshot(first, order.symbol_id, &first_book) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(first_book.bid_count == 0);
+    assert(second_book.bid_count == 0);
+    assert(apex_engine_cancel_order(second, order.symbol_id, order.order_id) == -2);
     assert(apex_engine_poll(first, 16) >= 0);
     assert(apex_engine_poll(second, 16) >= 0);
     apex_engine_destroy(first);
