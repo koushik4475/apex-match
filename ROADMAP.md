@@ -82,3 +82,10 @@ Release-profile integer overflow checks are enabled, but the arithmetic and pani
 - [x] PR #23 head `7c7d9bad4f24d6ceea740324cdbd44e6a1e36872` contains tracked lockfile and no generation steps; `main` remains `1202ec3c42379d25282cbb6b9977dac11dd42b3c` at inspection.
 - [ ] No GitHub Actions `pull_request` or `push` run was returned for that exact head at inspection. Do not interpret an absent run as a pass; inspect newly triggered checks and their logs on the new head before considering merge.
 - [ ] Finish dependency and FFI/API audit; do not declare Phase 1 complete merely from lockfile CI.
+
+## Phase 1 integration checkpoint (2026-12-03)
+- [x] PR #23 merged as commit `2be31fd5f7d067e27d238f216f7920d6667ce604` after all five exact-head CI jobs passed on `fcefb9a0e6b073cbc39df39bdb4654b6e8369c43` (Actions run 47018780110): Ubuntu, Windows, macOS, C/C++ FFI and canonical lockfile comparison.
+- [x] Canonical Cargo.lock is now tracked on main; CI checks it without regenerating it, uses locked builds, and enforces LF line endings on Windows.
+- [ ] Rebase/update PR #24 (FFI poll-count saturation) against the post-#23 main and revalidate the integrated tree. Its earlier five-job pass on `a311b2aca42a4b50152846d660384cfeb43c81f2` predates PR #23's merge and is not integration evidence.
+- [ ] Complete Phase 1 dependency, unsafe/FFI and public API contract audits; update historical pending notes above rather than interpreting them as current blockers.
+- [ ] Do not start Phase 2 integration until the Phase 1 exit criteria are reviewed and recorded.
