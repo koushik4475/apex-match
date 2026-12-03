@@ -24,6 +24,24 @@ int main(void) {
     apex_engine_t *engine = apex_engine_create(16);
     assert(engine != NULL);
     assert(apex_engine_submit_order(engine, NULL) == -1);
+
+    /* Invalid discriminants from native C must not be coerced into orders.
+     * Restore each field before testing the next one. */
+    order.side = UINT8_MAX;
+    assert(apex_engine_submit_order(engine, &order) == -1);
+    order.side = APEX_SIDE_BUY;
+
+    order.order_type = UINT8_MAX;
+    assert(apex_engine_submit_order(engine, &order) == -1);
+    order.order_type = APEX_ORDER_LIMIT;
+
+    order.tif = UINT8_MAX;
+    assert(apex_engine_submit_order(engine, &order) == -1);
+    order.tif = APEX_TIF_GTC;
+
+    order.stp_mode = UINT8_MAX;
+    assert(apex_engine_submit_order(engine, &order) == -1);
+    order.stp_mode = APEX_STP_NONE;
     assert(apex_engine_submit_order(engine, &order) == 0);
     assert(apex_engine_cancel_order(engine, order.symbol_id, order.order_id) == 0);
     assert(apex_engine_poll(engine, 16) >= 0);
