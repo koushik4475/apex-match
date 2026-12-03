@@ -57,5 +57,23 @@ int main(void) {
     assert(apex_engine_cancel_order(engine, order.symbol_id, order.order_id) == 0);
     assert(apex_engine_poll(engine, 16) >= 0);
     apex_engine_destroy(engine);
+
+    /* Independent engine handles must not share order state. The documented
+     * zero-capacity constructor uses the default ring-buffer capacity. */
+    apex_engine_t *first = apex_engine_create(0);
+    apex_engine_t *second = apex_engine_create(16);
+    assert(first != NULL);
+    assert(second != NULL);
+    assert(first != second);
+
+    order.order_id = 202;
+    assert(apex_engine_submit_order(first, &order) == 0);
+    assert(apex_engine_submit_order(second, &order) == 0);
+    assert(apex_engine_cancel_order(first, order.symbol_id, order.order_id) == 0);
+    assert(apex_engine_cancel_order(second, order.symbol_id, order.order_id) == 0);
+    assert(apex_engine_poll(first, 16) >= 0);
+    assert(apex_engine_poll(second, 16) >= 0);
+    apex_engine_destroy(first);
+    apex_engine_destroy(second);
     return 0;
 }
