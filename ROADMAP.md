@@ -95,3 +95,9 @@ Release-profile integer overflow checks are enabled, but the arithmetic and pani
 - [ ] PR #27 corrects a discovered public C header ABI mismatch: `apex_order_t` used C enum fields where Rust `ApexOrderC` uses `u8`. Require C/C++ compile-time layout assertions, exact-head CI, review and merge before closing this finding.
 - [ ] Continue auditing C/Rust ABI for other public structs and functions, including pointer ownership, panic behavior and layout; verify real C-to-Rust submit-order integration tests.
 - [ ] Complete dependency/license audit and reconcile older historical pending notes before marking Phase 1 complete.
+
+## Phase 1 ABI compile verification (2026-12-03)
+- [x] PR #27 merged as `6f05e0e696ff671b18dbe5639fabd52766651747` after all five checks passed on `b57f9a8f1c9eb78fc8889eadad458469e1d45e15` (run 47057276259).
+- [ ] Compile public C header under C11 and C++20 in CI, asserting order and L2 struct sizes/offsets; this PR adds dedicated CMake object targets. Require exact-head CI before merging.
+- [ ] Add real linked C-to-Rust submit/cancel/poll integration tests; compilation alone cannot verify runtime FFI semantics.
+- [ ] Audit public fill/execution-report enum layout, panic boundaries, dependency licenses, and reconcile historical stale checklist entries.
