@@ -212,6 +212,55 @@ mod tests {
         }
     }
 
+
+    #[test]
+    fn ffi_rejects_null_pointers_without_dereferencing_them() {
+        let order = valid_order();
+        let mut snapshot = ApexL2SnapshotC {
+            symbol_id: 0,
+            sequence: 0,
+            timestamp_ns: 0,
+            bid_count: 0,
+            ask_count: 0,
+            bids: std::array::from_fn(|_| ApexL2LevelC { price: 0, qty: 0, order_count: 0 }),
+            asks: std::array::from_fn(|_| ApexL2LevelC { price: 0, qty: 0, order_count: 0 }),
+        };
+        unsafe {
+            assert_eq!(apex_engine_submit_order(std::ptr::null_mut(), &order), -1);
+            assert_eq!(apex_engine_cancel_order(std::ptr::null_mut(), 1, 1), -1);
+            assert_eq!(apex_engine_poll(std::ptr::null_mut(), 1), -1);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(std::ptr::null_mut(), 1, &mut snapshot),
+                -1
+            );
+            apex_engine_destroy(std::ptr::null_mut());
+        }
+
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, std::ptr::null()), -1);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, 1, std::ptr::null_mut()),
+                -1
+            );
+            apex_engine_destroy(engine);
+        }
+    }
+
+    #[test]
+    fn ffi_create_submit_cancel_poll_smoke_test() {
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let order = valid_order();
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            assert_eq!(apex_engine_cancel_order(engine, order.symbol_id, order.order_id), 0);
+            assert!(apex_engine_poll(engine, 16) >= 0);
+            apex_engine_destroy(engine);
+        }
+    }
+
     #[test]
     fn poll_count_saturates_at_c_abi_limit() {
         assert_eq!(ffi_event_count(0), 0);
