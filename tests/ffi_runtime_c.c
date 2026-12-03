@@ -1,0 +1,32 @@
+/* Linked C-to-Rust smoke test: exercises the actual exported cdylib ABI. */
+#include "apex_match.h"
+#include <assert.h>
+#include <stdint.h>
+
+int main(void) {
+    apex_order_t order = {0};
+    order.order_id = 101;
+    order.trader_id = 7;
+    order.symbol_id = 1;
+    order.side = APEX_SIDE_BUY;
+    order.order_type = APEX_ORDER_LIMIT;
+    order.tif = APEX_TIF_GTC;
+    order.stp_mode = APEX_STP_NONE;
+    order.price = 10000;
+    order.qty = 1;
+    order.timestamp_ns = 1;
+
+    assert(apex_engine_submit_order(NULL, &order) == -1);
+    assert(apex_engine_cancel_order(NULL, 1, 101) == -1);
+    assert(apex_engine_poll(NULL, 1) == -1);
+    apex_engine_destroy(NULL);
+
+    apex_engine_t *engine = apex_engine_create(16);
+    assert(engine != NULL);
+    assert(apex_engine_submit_order(engine, NULL) == -1);
+    assert(apex_engine_submit_order(engine, &order) == 0);
+    assert(apex_engine_cancel_order(engine, order.symbol_id, order.order_id) == 0);
+    assert(apex_engine_poll(engine, 16) >= 0);
+    apex_engine_destroy(engine);
+    return 0;
+}
