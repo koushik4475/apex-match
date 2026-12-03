@@ -62,14 +62,27 @@ typedef struct {
     apex_order_id_t   order_id;
     apex_trader_id_t  trader_id;
     apex_symbol_id_t  symbol_id;
-    apex_side_t       side;
-    apex_order_type_t order_type;
-    apex_tif_t        tif;
-    apex_stp_mode_t   stp_mode;
+    uint8_t           side;       /* APEX_SIDE_*; fixed-width C/Rust ABI */
+    uint8_t           order_type; /* APEX_ORDER_* */
+    uint8_t           tif;        /* APEX_TIF_* */
+    uint8_t           stp_mode;   /* APEX_STP_* */
     apex_price_t      price;
     apex_qty_t        qty;
     uint64_t          timestamp_ns;
 } apex_order_t;
+
+/* Rust ApexOrderC uses four u8 discriminants. C enum storage is normally
+ * int-sized and must not be embedded in this shared struct. Keep the public
+ * enum constants for call-site readability while fixing the wire layout. */
+#if defined(__cplusplus)
+static_assert(sizeof(apex_order_t) == 48, "apex_order_t ABI size mismatch");
+static_assert(offsetof(apex_order_t, side) == 16, "apex_order_t side offset mismatch");
+static_assert(offsetof(apex_order_t, price) == 24, "apex_order_t price offset mismatch");
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(apex_order_t) == 48, "apex_order_t ABI size mismatch");
+_Static_assert(offsetof(apex_order_t, side) == 16, "apex_order_t side offset mismatch");
+_Static_assert(offsetof(apex_order_t, price) == 24, "apex_order_t price offset mismatch");
+#endif
 
 typedef struct {
     uint64_t          match_id;
