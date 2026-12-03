@@ -11,9 +11,10 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  # PR runs may supersede one another, but every main commit must retain
-  # a complete cross-platform result for release and regression verification.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Keep complete results for each exact commit, including slower macOS jobs.
+  # Cancelling superseded PR runs repeatedly skips the lockfile comparison,
+  # leaving no auditable five-job result for the reviewed commit.
+  cancel-in-progress: false
 
 env:
   CARGO_TERM_COLOR: always
@@ -42,11 +43,11 @@ jobs:
           rustc --version --verbose
           cargo --version --verbose
 
-      # Generate before caching so hashFiles('**/Cargo.lock') resolves to the
-      # actual dependency graph rather than the empty-string cache key.
-      # Remove this generation step when the canonical lockfile is committed.
-      - name: Generate dependency lockfile
-        run: cargo generate-lockfile
+      - name: Verify canonical Cargo.lock is tracked
+        shell: bash
+        run: |
+          git ls-files --error-unmatch Cargo.lock
+          test -s Cargo.lock
 
       - name: Cache Cargo dependencies
         uses: actions/cache@v4
@@ -61,8 +62,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
-      # Capture every runner's resolved dependency graph for cross-platform
-      # comparison before adopting a single committed Cargo.lock.
+      # Verify each runner uses the tracked canonical dependency graph.
       - name: Upload resolved lockfile (${{ matrix.os }})
         uses: actions/upload-artifact@v4
         with:
@@ -92,7 +92,7 @@ jobs:
 
 
   verify-lockfile-consistency:
-    name: Compare generated Cargo.lock across platforms
+    name: Compare Cargo.lock against canonical tracked file
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -125,13 +125,16 @@ jobs:
         with:
           toolchain: '1.100.1'
 
-      - name: Generate dependency lockfile
-        run: cargo generate-lockfile
-
       - name: Record Rust toolchain provenance
         run: |
           rustc --version --verbose
           cargo --version --verbose
+
+      - name: Verify canonical Cargo.lock is tracked
+        shell: bash
+        run: |
+          git ls-files --error-unmatch Cargo.lock
+          test -s Cargo.lock
 
       - name: Build Rust cdylib/staticlib
         run: cargo build --locked --release
