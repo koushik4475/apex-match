@@ -145,7 +145,12 @@ pub unsafe extern "C" fn apex_engine_poll(engine_ptr: *mut c_void, max_events: u
         return -1;
     }
     let engine = &mut *(engine_ptr as *mut MatchingEngine);
-    engine.poll_ring_buffer(max_events) as i32
+    // C ABI returns i32: never wrap a large processed-event count negative.
+    ffi_event_count(engine.poll_ring_buffer(max_events))
+}
+
+fn ffi_event_count(count: usize) -> i32 {
+    count.min(i32::MAX as usize) as i32
 }
 
 /// # Safety
@@ -205,6 +210,15 @@ mod tests {
             qty: 1,
             timestamp_ns: 1,
         }
+    }
+
+    #[test]
+    fn poll_count_saturates_at_c_abi_limit() {
+        assert_eq!(ffi_event_count(0), 0);
+        assert_eq!(ffi_event_count(1), 1);
+        assert_eq!(ffi_event_count(i32::MAX as usize), i32::MAX);
+        assert_eq!(ffi_event_count(i32::MAX as usize + 1), i32::MAX);
+        assert_eq!(ffi_event_count(usize::MAX), i32::MAX);
     }
 
     #[test]
