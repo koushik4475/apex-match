@@ -1,0 +1,3 @@
+# Cargo.lock is compared byte-for-byte across CI operating systems.
+# Windows Git checkout must not rewrite LF to CRLF.
+Cargo.lock text eol=lf
