@@ -91,7 +91,18 @@ int main(void) {
     assert(apex_engine_cancel_order(second, order.symbol_id, order.order_id) == -2);
     assert(apex_engine_poll(first, 16) >= 0);
     assert(apex_engine_poll(second, 16) >= 0);
+
+    /* Destroying one engine must not invalidate the other handle. Reusing
+     * the cancelled ID also checks that terminal orders release ID state. */
     apex_engine_destroy(first);
+    order.timestamp_ns += 1;
+    assert(apex_engine_submit_order(second, &order) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(second_book.bid_count == 1);
+    assert(second_book.bids[0].qty == order.qty);
+    assert(apex_engine_cancel_order(second, order.symbol_id, order.order_id) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(second_book.bid_count == 0);
     apex_engine_destroy(second);
     return 0;
 }
