@@ -19,11 +19,14 @@ int main(void) {
     assert(apex_engine_submit_order(NULL, &order) == -1);
     assert(apex_engine_cancel_order(NULL, 1, 101) == -1);
     assert(apex_engine_poll(NULL, 1) == -1);
+    apex_l2_snapshot_t snapshot = {0};
+    assert(apex_engine_get_l2_snapshot(NULL, 1, &snapshot) == -1);
     apex_engine_destroy(NULL);
 
     apex_engine_t *engine = apex_engine_create(16);
     assert(engine != NULL);
     assert(apex_engine_submit_order(engine, NULL) == -1);
+    assert(apex_engine_get_l2_snapshot(engine, 1, NULL) == -1);
 
     /* Invalid discriminants from native C must not be coerced into orders.
      * Restore each field before testing the next one. */
