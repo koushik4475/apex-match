@@ -29,4 +29,11 @@ target_include_directories(apex_match_interface INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+# Compile the public header as both C11 and C++20 on every FFI CI run.
+# OBJECT libraries do not require a native linker or a running exchange.
+add_library(apex_abi_header_c OBJECT tests/abi_header_c.c)
+target_link_libraries(apex_abi_header_c PRIVATE apex_match_interface)
+add_library(apex_abi_header_cpp OBJECT tests/abi_header_cpp.cpp)
+target_link_libraries(apex_abi_header_cpp PRIVATE apex_match_interface)
+
 message(STATUS "Configured apex-match CMake build system for C/C++ interop")
