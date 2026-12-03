@@ -70,6 +70,17 @@ int main(void) {
     assert(apex_engine_submit_order(first, &order) == 0);
     assert(apex_engine_submit_order(second, &order) == 0);
     assert(apex_engine_cancel_order(first, order.symbol_id, order.order_id) == 0);
+    /* Cancelling in the first engine must leave the second engine's
+     * resting bid untouched, even when both use the same order ID. */
+    apex_l2_snapshot_t first_book = {0};
+    apex_l2_snapshot_t second_book = {0};
+    assert(apex_engine_get_l2_snapshot(first, order.symbol_id, &first_book) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(first_book.bid_count == 0);
+    assert(second_book.bid_count == 1);
+    assert(second_book.bids[0].price == order.price);
+    assert(second_book.bids[0].qty == order.qty);
+    assert(apex_engine_cancel_order(first, order.symbol_id, order.order_id) == -2);
     assert(apex_engine_cancel_order(second, order.symbol_id, order.order_id) == 0);
     assert(apex_engine_poll(first, 16) >= 0);
     assert(apex_engine_poll(second, 16) >= 0);
