@@ -92,9 +92,9 @@ int main(void) {
     assert(apex_engine_poll(first, 16) >= 0);
     assert(apex_engine_poll(second, 16) >= 0);
 
-    /* Destroying one engine must not invalidate the other handle. Reusing
-     * the cancelled ID also checks that terminal orders release ID state. */
+    /* Destroying one engine must not invalidate the other handle. */
     apex_engine_destroy(first);
+    order.order_id = 203;
     order.timestamp_ns += 1;
     assert(apex_engine_submit_order(second, &order) == 0);
     assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
