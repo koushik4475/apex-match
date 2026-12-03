@@ -89,3 +89,9 @@ Release-profile integer overflow checks are enabled, but the arithmetic and pani
 - [ ] Rebase/update PR #24 (FFI poll-count saturation) against the post-#23 main and revalidate the integrated tree. Its earlier five-job pass on `a311b2aca42a4b50152846d660384cfeb43c81f2` predates PR #23's merge and is not integration evidence.
 - [ ] Complete Phase 1 dependency, unsafe/FFI and public API contract audits; update historical pending notes above rather than interpreting them as current blockers.
 - [ ] Do not start Phase 2 integration until the Phase 1 exit criteria are reviewed and recorded.
+
+## Phase 1 FFI audit checkpoint (2026-12-03)
+- [x] PR #26 merged as `715b20ac1dded88a11427096fc1c22b17b2889a8` after all five exact-head checks passed on `35aeea89200f77c47d19c1adec1937266f33feb4` (Actions run 47049906283); event-count saturation is now on main.
+- [ ] PR #27 corrects a discovered public C header ABI mismatch: `apex_order_t` used C enum fields where Rust `ApexOrderC` uses `u8`. Require C/C++ compile-time layout assertions, exact-head CI, review and merge before closing this finding.
+- [ ] Continue auditing C/Rust ABI for other public structs and functions, including pointer ownership, panic behavior and layout; verify real C-to-Rust submit-order integration tests.
+- [ ] Complete dependency/license audit and reconcile older historical pending notes before marking Phase 1 complete.
