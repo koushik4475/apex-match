@@ -101,3 +101,9 @@ Release-profile integer overflow checks are enabled, but the arithmetic and pani
 - [ ] Compile public C header under C11 and C++20 in CI, asserting order and L2 struct sizes/offsets; this PR adds dedicated CMake object targets. Require exact-head CI before merging.
 - [ ] Add real linked C-to-Rust submit/cancel/poll integration tests; compilation alone cannot verify runtime FFI semantics.
 - [ ] Audit public fill/execution-report enum layout, panic boundaries, dependency licenses, and reconcile historical stale checklist entries.
+
+## Phase 1 ABI follow-up (2026-12-03)
+- [x] PR #28 merged as `0d27123505fbdfc7ac0f5269c50c2478f763bb90` after all five jobs passed on head `74ce4fbfc151921f8745257c9d37eba4b55311d7` (Actions run 47065893810); C11/C++20 header assertions now compile in CI.
+- [ ] Verify FFI lifecycle smoke tests and null-pointer regressions on the current PR's exact head; Rust tests call exported C ABI functions but are **not** yet a separately linked native C executable.
+- [ ] Add a linked native C executable that calls Rust submit/cancel/poll and validates returned status and memory ownership.
+- [ ] Finish dependency/license and panic-safety audit, reconcile stale historical notes, and review Phase 1 exit criteria before starting Phase 2.
