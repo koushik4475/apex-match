@@ -1,6 +1,6 @@
 # Apex Match paper-trading delivery roadmap
 
-Status date: 2026-12-02. This is a **paper-trading simulator only**; no real-money order routing, brokerage, or live custody.
+Status date: 2026-12-04. This is a **paper-trading simulator only**; no real-money order routing, brokerage, or live custody.
 
 ## Release policy
 - [ ] No release or deployment claim without verified evidence, tagged commit, reproducible build, and passing required CI on the exact SHA.
@@ -101,3 +101,17 @@ Release-profile integer overflow checks are enabled, but the arithmetic and pani
 - [ ] Compile public C header under C11 and C++20 in CI, asserting order and L2 struct sizes/offsets; this PR adds dedicated CMake object targets. Require exact-head CI before merging.
 - [ ] Add real linked C-to-Rust submit/cancel/poll integration tests; compilation alone cannot verify runtime FFI semantics.
 - [ ] Audit public fill/execution-report enum layout, panic boundaries, dependency licenses, and reconcile historical stale checklist entries.
+
+## Phase 1 current integration gate (2026-12-04)
+
+This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28, #30, and #31; retain historical entries above as an audit trail.
+
+- [x] PR #23 merged at `2be31fd5f7d067e27d238f216f7920d6667ce604`; tracked Cargo.lock and locked cross-platform checks are on main.
+- [x] PR #27 merged at `6f05e0e696ff671b18dbe5639fabd52766651747`; public C order ABI mismatch addressed.
+- [x] PR #28 merged at `0d27123505fbdfc7ac0f5269c50c2478f763bb90`; C11/C++20 public-header compile checks are on main.
+- [x] PR #30 merged at `230027c72d684aca2884229365fa71785a0f1c36`; independently linked native C-to-Rust runtime smoke test is in CI.
+- [x] PR #31 merged at `24368e79794a412217e7bbe75a1469aa2c89cc96`; native C invalid-discriminant and null L2 pointer checks are on main.
+- [ ] PR #29 remains open/draft at `7cc05dc76b66f4cc26b574532e123071d71e6b36`; Rust-side exported ABI lifecycle/null-pointer regression tests require integration with current main, review, and passing exact-head CI. Run 47085292588: Ubuntu/Windows/C/C++ passed, macOS cancelled, lockfile comparison skipped.
+- [ ] PR #32 remains open/draft at `0b4947a72278982772be1ed94c56ffc5e36eaf87`; independently linked native C engine-isolation tests require review and passing exact-head CI. Run 47196000469: Ubuntu/Windows/C/C++ passed, macOS cancelled, lockfile comparison skipped. A targeted macOS rerun was requested on 2026-12-04; do not count it as passing until its outcome and dependent comparison are verified.
+- [ ] Audit panic propagation across exported C ABI functions, ownership and lifetime contracts, public fill/execution-report layouts, dependencies and licenses. Add executable tests for each confirmed risk rather than assuming header compilation establishes runtime safety.
+- [ ] Verify all required Phase 1 exit criteria against integrated main, with exact commit/run evidence, before starting Phase 2. No deployment or v1.0.0 claim is justified.
