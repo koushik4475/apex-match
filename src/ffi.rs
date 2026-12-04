@@ -299,9 +299,7 @@ mod tests {
                 order_count: 23,
             }),
         };
-        let result = unsafe {
-            apex_engine_get_l2_snapshot(std::ptr::null_mut(), 1, &mut snapshot)
-        };
+        let result = unsafe { apex_engine_get_l2_snapshot(std::ptr::null_mut(), 1, &mut snapshot) };
         assert_eq!(result, -1);
         assert_eq!(snapshot.symbol_id, 42);
         assert_eq!(snapshot.sequence, 99);
