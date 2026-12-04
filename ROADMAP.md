@@ -139,3 +139,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #36 merged as `d6ce74f7c489ceb50ee8d62a757b19f25d548023` after all five checks passed on exact head `b59acd7d0b2b1752f59210be4995e1ca887e1379` (Actions run 47296725759); the release panic-abort limitation is documented, **not fixed**.
 - [ ] Validate the new FFI snapshot unused-level zeroing regression on Linux, Windows, macOS and native C/C++ checks, then review and merge only after exact-head CI passes.
 - [ ] Complete FFI pointer ownership/aliasing audit, dependency/license audit and release panic strategy before Phase 1 exit.
+
+## Phase 1 ABI layout regression checkpoint (2026-12-04)
+- [x] PR #37 merged as `01f5883919b56bc23406ccc1ef9b6390cb5f31ff` after all five jobs passed on exact head `ab86090dc2871363e38a4397fac13d759fc18b88` (Actions run 47315750498); unused L2 levels are cleared on successful snapshots.
+- [ ] Validate Rust-side `repr(C)` size, alignment and offset assertions against the existing C11/C++20 header checks on all CI platforms; merge only after exact-head CI and review.
+- [ ] Resolve remaining pointer ownership/aliasing, release panic-abort policy, and dependency/license audit before Phase 1 exit.
