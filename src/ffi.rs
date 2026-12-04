@@ -210,6 +210,21 @@ pub unsafe extern "C" fn apex_engine_get_l2_snapshot(
                     order_count: a.order_count,
                 };
             }
+            // Never expose stale caller-buffer levels beyond the advertised counts.
+            for level in &mut out.bids[out.bid_count as usize..] {
+                *level = ApexL2LevelC {
+                    price: 0,
+                    qty: 0,
+                    order_count: 0,
+                };
+            }
+            for level in &mut out.asks[out.ask_count as usize..] {
+                *level = ApexL2LevelC {
+                    price: 0,
+                    qty: 0,
+                    order_count: 0,
+                };
+            }
             0
         } else {
             -2
@@ -308,6 +323,47 @@ mod tests {
         assert_eq!(snapshot.ask_count, 8);
         assert_eq!(snapshot.bids[0].price, 11);
         assert_eq!(snapshot.asks[49].order_count, 23);
+    }
+
+    #[test]
+    fn ffi_snapshot_clears_unused_levels_in_reused_c_buffer() {
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let order = valid_order();
+        let mut snapshot = ApexL2SnapshotC {
+            symbol_id: 99,
+            sequence: 99,
+            timestamp_ns: 99,
+            bid_count: 50,
+            ask_count: 50,
+            bids: std::array::from_fn(|_| ApexL2LevelC {
+                price: 999,
+                qty: 999,
+                order_count: 999,
+            }),
+            asks: std::array::from_fn(|_| ApexL2LevelC {
+                price: 999,
+                qty: 999,
+                order_count: 999,
+            }),
+        };
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, &mut snapshot),
+                0
+            );
+            assert_eq!(snapshot.bid_count, 1);
+            assert_eq!(snapshot.ask_count, 0);
+            assert_eq!(snapshot.bids[0].price, order.price);
+            for level in &snapshot.bids[1..] {
+                assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
+            }
+            for level in &snapshot.asks {
+                assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
+            }
+            apex_engine_destroy(engine);
+        }
     }
 
     #[test]
