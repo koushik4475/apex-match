@@ -134,3 +134,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #35 merged as `4b0d6f37f73136c846471e1dfceee269f8ee5c57` after all five exact-head jobs passed on `f95d42d12952adbca3a54a6d75adc61c472c8c73` (Actions run 47289102051); snapshot null-engine output preservation is covered.
 - [ ] Resolve a critical production-contract mismatch: `src/ffi.rs` catches unwind panics, but `Cargo.toml` configures `[profile.release] panic = "abort"`, so release panics terminate the process and cannot return `-3`. The public header now explicitly warns of this. Evaluate a deliberate release panic strategy and fault-injection tests before declaring FFI panic safety or deployment readiness; do not change panic strategy without reviewing performance, invariants and error recovery.
 - [ ] Complete dependency/license audit and pointer aliasing/lifetime review before Phase 1 exit.
+
+## Phase 1 snapshot buffer hygiene (2026-12-04)
+- [x] PR #36 merged as `d6ce74f7c489ceb50ee8d62a757b19f25d548023` after all five checks passed on exact head `b59acd7d0b2b1752f59210be4995e1ca887e1379` (Actions run 47296725759); the release panic-abort limitation is documented, **not fixed**.
+- [ ] Validate the new FFI snapshot unused-level zeroing regression on Linux, Windows, macOS and native C/C++ checks, then review and merge only after exact-head CI passes.
+- [ ] Complete FFI pointer ownership/aliasing audit, dependency/license audit and release panic strategy before Phase 1 exit.
