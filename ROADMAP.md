@@ -144,3 +144,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #37 merged as `01f5883919b56bc23406ccc1ef9b6390cb5f31ff` after all five jobs passed on exact head `ab86090dc2871363e38a4397fac13d759fc18b88` (Actions run 47315750498); unused L2 levels are cleared on successful snapshots.
 - [ ] Validate Rust-side `repr(C)` size, alignment and offset assertions against the existing C11/C++20 header checks on all CI platforms; merge only after exact-head CI and review.
 - [ ] Resolve remaining pointer ownership/aliasing, release panic-abort policy, and dependency/license audit before Phase 1 exit.
+
+## Phase 1 ABI and snapshot regression checkpoint (2026-12-04)
+- [x] PR #38 merged as `1be78ee06557ecbf485b8b58c565fb42f0366e08` after five exact-head CI checks passed on `d0c479d886fd06affe81bcfff93f763df23b5664` (Actions run 47333271748); Rust-side ABI layout assertions are on main.
+- [ ] Validate missing-symbol snapshot failure leaves the entire caller buffer unchanged, on Linux, Windows, macOS and native C/C++ CI before merging the follow-up regression PR.
+- [ ] Finish FFI pointer ownership/aliasing audit, dependency/license audit and release panic-abort strategy; Phase 1 exit remains blocked.
