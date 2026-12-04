@@ -1,0 +1,117 @@
+/* Linked C-to-Rust smoke test: exercises the actual exported cdylib ABI. */
+#include "apex_match.h"
+#include <assert.h>
+#include <stdint.h>
+
+int main(void) {
+    apex_order_t order = {0};
+    order.order_id = 101;
+    order.trader_id = 7;
+    order.symbol_id = 1;
+    order.side = APEX_SIDE_BUY;
+    order.order_type = APEX_ORDER_LIMIT;
+    order.tif = APEX_TIF_GTC;
+    order.stp_mode = APEX_STP_NONE;
+    order.price = 10000;
+    order.qty = 1;
+    order.timestamp_ns = 1;
+
+    assert(apex_engine_submit_order(NULL, &order) == -1);
+    assert(apex_engine_cancel_order(NULL, 1, 101) == -1);
+    assert(apex_engine_poll(NULL, 1) == -1);
+    apex_l2_snapshot_t snapshot = {0};
+    assert(apex_engine_get_l2_snapshot(NULL, 1, &snapshot) == -1);
+    apex_engine_destroy(NULL);
+
+    apex_engine_t *engine = apex_engine_create(16);
+    assert(engine != NULL);
+    assert(apex_engine_submit_order(engine, NULL) == -1);
+    assert(apex_engine_get_l2_snapshot(engine, 1, NULL) == -1);
+
+    /* Invalid discriminants from native C must not be coerced into orders.
+     * Restore each field before testing the next one. */
+    order.side = 2; /* first value outside the valid side range */
+    assert(apex_engine_submit_order(engine, &order) == -1);
+    order.side = UINT8_MAX;
+    assert(apex_engine_submit_order(engine, &order) == -1);
+    order.side = APEX_SIDE_BUY;
+
+    order.order_type = 5; /* first value outside the valid type range */
+    assert(apex_engine_submit_order(engine, &order) == -1);
+    order.order_type = UINT8_MAX;
+    assert(apex_engine_submit_order(engine, &order) == -1);
+    order.order_type = APEX_ORDER_LIMIT;
+
+    order.tif = 4; /* first value outside the valid TIF range */
+    assert(apex_engine_submit_order(engine, &order) == -1);
+    order.tif = UINT8_MAX;
+    assert(apex_engine_submit_order(engine, &order) == -1);
+    order.tif = APEX_TIF_GTC;
+
+    order.stp_mode = 4; /* first value outside the valid STP range */
+    assert(apex_engine_submit_order(engine, &order) == -1);
+    order.stp_mode = UINT8_MAX;
+    assert(apex_engine_submit_order(engine, &order) == -1);
+    order.stp_mode = APEX_STP_NONE;
+    assert(apex_engine_submit_order(engine, &order) == 0);
+    assert(apex_engine_cancel_order(engine, order.symbol_id, order.order_id) == 0);
+    assert(apex_engine_poll(engine, 16) >= 0);
+    apex_engine_destroy(engine);
+
+    /* Independent engine handles must not share order state. The documented
+     * zero-capacity constructor uses the default ring-buffer capacity. */
+    apex_engine_t *first = apex_engine_create(0);
+    apex_engine_t *second = apex_engine_create(16);
+    assert(first != NULL);
+    assert(second != NULL);
+    assert(first != second);
+
+    order.order_id = 202;
+    assert(apex_engine_submit_order(first, &order) == 0);
+    assert(apex_engine_submit_order(second, &order) == 0);
+    /* Both books must independently contain the order before either cancel. */
+    apex_l2_snapshot_t first_book = {0};
+    apex_l2_snapshot_t second_book = {0};
+    assert(apex_engine_get_l2_snapshot(first, order.symbol_id, &first_book) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(first_book.bid_count == 1);
+    assert(second_book.bid_count == 1);
+    assert(first_book.bids[0].price == order.price);
+    assert(first_book.bids[0].qty == order.qty);
+    assert(second_book.bids[0].price == order.price);
+    assert(second_book.bids[0].qty == order.qty);
+    assert(apex_engine_cancel_order(first, order.symbol_id, order.order_id) == 0);
+    /* Cancelling in the first engine must leave the second engine's
+     * resting bid untouched, even when both use the same order ID. */
+    assert(apex_engine_get_l2_snapshot(first, order.symbol_id, &first_book) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(first_book.bid_count == 0);
+    assert(second_book.bid_count == 1);
+    assert(second_book.bids[0].price == order.price);
+    assert(second_book.bids[0].qty == order.qty);
+    assert(apex_engine_cancel_order(first, order.symbol_id, order.order_id) == -2);
+    assert(apex_engine_cancel_order(second, order.symbol_id, order.order_id) == 0);
+    /* The second cancellation must also remove its resting liquidity,
+     * without resurrecting any order in the first engine. */
+    assert(apex_engine_get_l2_snapshot(first, order.symbol_id, &first_book) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(first_book.bid_count == 0);
+    assert(second_book.bid_count == 0);
+    assert(apex_engine_cancel_order(second, order.symbol_id, order.order_id) == -2);
+    assert(apex_engine_poll(first, 16) >= 0);
+    assert(apex_engine_poll(second, 16) >= 0);
+
+    /* Destroying one engine must not invalidate the other handle. */
+    apex_engine_destroy(first);
+    order.order_id = 203;
+    order.timestamp_ns += 1;
+    assert(apex_engine_submit_order(second, &order) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(second_book.bid_count == 1);
+    assert(second_book.bids[0].qty == order.qty);
+    assert(apex_engine_cancel_order(second, order.symbol_id, order.order_id) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(second_book.bid_count == 0);
+    apex_engine_destroy(second);
+    return 0;
+}

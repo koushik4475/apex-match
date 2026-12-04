@@ -139,6 +139,14 @@ jobs:
       - name: Build Rust cdylib/staticlib
         run: cargo build --locked --release
 
+      - name: Link and run native C-to-Rust ABI smoke test
+        shell: bash
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -Iinclude tests/ffi_runtime_c.c \
+            -Ltarget/release -lapex_match \
+            -Wl,-rpath,"$PWD/target/release" -o ffi_runtime_c
+          ./ffi_runtime_c
+
       - name: Configure CMake
         run: cmake -B build -S .
 
