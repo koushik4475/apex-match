@@ -28,6 +28,37 @@ int main(void) {
     assert(apex_engine_submit_order(engine, NULL) == -1);
     assert(apex_engine_get_l2_snapshot(engine, 1, NULL) == -1);
 
+    /* A failed lookup must preserve every byte of the caller-owned C output.
+     * Test through the linked shared library, not only Rust's FFI unit tests. */
+    apex_l2_snapshot_t missing = {0};
+    missing.symbol_id = 42;
+    missing.sequence = 99;
+    missing.timestamp_ns = 123;
+    missing.bid_count = 7;
+    missing.ask_count = 8;
+    for (size_t i = 0; i < 50; ++i) {
+        missing.bids[i].price = 11;
+        missing.bids[i].qty = 12;
+        missing.bids[i].order_count = 13;
+        missing.asks[i].price = 21;
+        missing.asks[i].qty = 22;
+        missing.asks[i].order_count = 23;
+    }
+    assert(apex_engine_get_l2_snapshot(engine, 999, &missing) == -2);
+    assert(missing.symbol_id == 42);
+    assert(missing.sequence == 99);
+    assert(missing.timestamp_ns == 123);
+    assert(missing.bid_count == 7);
+    assert(missing.ask_count == 8);
+    for (size_t i = 0; i < 50; ++i) {
+        assert(missing.bids[i].price == 11);
+        assert(missing.bids[i].qty == 12);
+        assert(missing.bids[i].order_count == 13);
+        assert(missing.asks[i].price == 21);
+        assert(missing.asks[i].qty == 22);
+        assert(missing.asks[i].order_count == 23);
+    }
+
     /* Invalid discriminants from native C must not be coerced into orders.
      * Restore each field before testing the next one. */
     order.side = 2; /* first value outside the valid side range */
