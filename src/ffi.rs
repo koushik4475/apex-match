@@ -41,15 +41,13 @@ pub struct ApexL2SnapshotC {
 pub extern "C" fn apex_engine_create(ring_buffer_capacity: usize) -> *mut c_void {
     // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
     catch_unwind(AssertUnwindSafe(|| {
-
-    let cap = if ring_buffer_capacity == 0 {
-        65536
-    } else {
-        ring_buffer_capacity
-    };
-    let engine = Box::new(MatchingEngine::new(cap));
-    Box::into_raw(engine) as *mut c_void
-
+        let cap = if ring_buffer_capacity == 0 {
+            65536
+        } else {
+            ring_buffer_capacity
+        };
+        let engine = Box::new(MatchingEngine::new(cap));
+        Box::into_raw(engine) as *mut c_void
     })).unwrap_or(std::ptr::null_mut())
 }
 
@@ -59,11 +57,9 @@ pub extern "C" fn apex_engine_create(ring_buffer_capacity: usize) -> *mut c_void
 pub unsafe extern "C" fn apex_engine_destroy(engine_ptr: *mut c_void) {
     // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
     catch_unwind(AssertUnwindSafe(|| {
-
-    if !engine_ptr.is_null() {
-        let _ = Box::from_raw(engine_ptr as *mut MatchingEngine);
-    }
-
+        if !engine_ptr.is_null() {
+            let _ = Box::from_raw(engine_ptr as *mut MatchingEngine);
+        }
     })).unwrap_or(())
 }
 
@@ -76,62 +72,60 @@ pub unsafe extern "C" fn apex_engine_submit_order(
 ) -> i32 {
     // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
     catch_unwind(AssertUnwindSafe(|| {
+        if engine_ptr.is_null() || order.is_null() {
+            return -1;
+        }
+        let engine = &mut *(engine_ptr as *mut MatchingEngine);
+        let o = &*order;
 
-    if engine_ptr.is_null() || order.is_null() {
-        return -1;
-    }
-    let engine = &mut *(engine_ptr as *mut MatchingEngine);
-    let o = &*order;
+        // C callers can pass arbitrary integer discriminants. Reject unknown values
+        // instead of silently translating malformed input into a valid order.
+        if o.side > 1 || o.order_type > 4 || o.tif > 3 || o.stp_mode > 3 {
+            return -1;
+        }
 
-    // C callers can pass arbitrary integer discriminants. Reject unknown values
-    // instead of silently translating malformed input into a valid order.
-    if o.side > 1 || o.order_type > 4 || o.tif > 3 || o.stp_mode > 3 {
-        return -1;
-    }
+        let side = match o.side {
+            0 => Side::Buy,
+            _ => Side::Sell,
+        };
+        let order_type = match o.order_type {
+            0 => OrderType::Limit,
+            1 => OrderType::Market,
+            2 => OrderType::PostOnly,
+            3 => OrderType::ImmediateOrCancel,
+            4 => OrderType::FillOrKill,
+            _ => OrderType::Limit,
+        };
+        let tif = match o.tif {
+            0 => TimeInForce::GTC,
+            1 => TimeInForce::IOC,
+            2 => TimeInForce::FOK,
+            _ => TimeInForce::Day,
+        };
+        let stp = match o.stp_mode {
+            1 => STPMode::CancelOldest,
+            2 => STPMode::CancelNewest,
+            3 => STPMode::DecrementAndCancel,
+            _ => STPMode::None,
+        };
 
-    let side = match o.side {
-        0 => Side::Buy,
-        _ => Side::Sell,
-    };
-    let order_type = match o.order_type {
-        0 => OrderType::Limit,
-        1 => OrderType::Market,
-        2 => OrderType::PostOnly,
-        3 => OrderType::ImmediateOrCancel,
-        4 => OrderType::FillOrKill,
-        _ => OrderType::Limit,
-    };
-    let tif = match o.tif {
-        0 => TimeInForce::GTC,
-        1 => TimeInForce::IOC,
-        2 => TimeInForce::FOK,
-        _ => TimeInForce::Day,
-    };
-    let stp = match o.stp_mode {
-        1 => STPMode::CancelOldest,
-        2 => STPMode::CancelNewest,
-        3 => STPMode::DecrementAndCancel,
-        _ => STPMode::None,
-    };
+        let rust_order = Order::new(
+            o.order_id,
+            o.trader_id,
+            o.symbol_id,
+            side,
+            order_type,
+            tif,
+            stp,
+            o.price,
+            o.qty,
+            o.timestamp_ns,
+        );
 
-    let rust_order = Order::new(
-        o.order_id,
-        o.trader_id,
-        o.symbol_id,
-        side,
-        order_type,
-        tif,
-        stp,
-        o.price,
-        o.qty,
-        o.timestamp_ns,
-    );
-
-    match engine.submit_order_direct(rust_order) {
-        Ok(_) => 0,
-        Err(_) => -2,
-    }
-
+        match engine.submit_order_direct(rust_order) {
+            Ok(_) => 0,
+            Err(_) => -2,
+        }
     })).unwrap_or(-3)
 }
 
@@ -145,16 +139,14 @@ pub unsafe extern "C" fn apex_engine_cancel_order(
 ) -> i32 {
     // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
     catch_unwind(AssertUnwindSafe(|| {
-
-    if engine_ptr.is_null() {
-        return -1;
-    }
-    let engine = &mut *(engine_ptr as *mut MatchingEngine);
-    match engine.cancel_order_direct(symbol_id, order_id, 0) {
-        Ok(_) => 0,
-        Err(_) => -2,
-    }
-
+        if engine_ptr.is_null() {
+            return -1;
+        }
+        let engine = &mut *(engine_ptr as *mut MatchingEngine);
+        match engine.cancel_order_direct(symbol_id, order_id, 0) {
+            Ok(_) => 0,
+            Err(_) => -2,
+        }
     })).unwrap_or(-3)
 }
 
@@ -164,14 +156,12 @@ pub unsafe extern "C" fn apex_engine_cancel_order(
 pub unsafe extern "C" fn apex_engine_poll(engine_ptr: *mut c_void, max_events: usize) -> i32 {
     // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
     catch_unwind(AssertUnwindSafe(|| {
-
-    if engine_ptr.is_null() {
-        return -1;
-    }
-    let engine = &mut *(engine_ptr as *mut MatchingEngine);
-    // C ABI returns i32: never wrap a large processed-event count negative.
-    ffi_event_count(engine.poll_ring_buffer(max_events))
-
+        if engine_ptr.is_null() {
+            return -1;
+        }
+        let engine = &mut *(engine_ptr as *mut MatchingEngine);
+        // C ABI returns i32: never wrap a large processed-event count negative.
+        ffi_event_count(engine.poll_ring_buffer(max_events))
     })).unwrap_or(-3)
 }
 
@@ -189,38 +179,36 @@ pub unsafe extern "C" fn apex_engine_get_l2_snapshot(
 ) -> i32 {
     // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
     catch_unwind(AssertUnwindSafe(|| {
-
-    if engine_ptr.is_null() || out_snapshot.is_null() {
-        return -1;
-    }
-    let engine = &*(engine_ptr as *mut MatchingEngine);
-    if let Some(snap) = engine.get_l2_snapshot(symbol_id, 50, 0) {
-        let out = &mut *out_snapshot;
-        out.symbol_id = snap.symbol_id;
-        out.sequence = snap.sequence;
-        out.timestamp_ns = snap.timestamp_ns;
-        out.bid_count = snap.bids.len().min(50) as u32;
-        out.ask_count = snap.asks.len().min(50) as u32;
-
-        for (i, b) in snap.bids.iter().take(50).enumerate() {
-            out.bids[i] = ApexL2LevelC {
-                price: b.price,
-                qty: b.qty,
-                order_count: b.order_count,
-            };
+        if engine_ptr.is_null() || out_snapshot.is_null() {
+            return -1;
         }
-        for (i, a) in snap.asks.iter().take(50).enumerate() {
-            out.asks[i] = ApexL2LevelC {
-                price: a.price,
-                qty: a.qty,
-                order_count: a.order_count,
-            };
-        }
-        0
-    } else {
-        -2
-    }
+        let engine = &*(engine_ptr as *mut MatchingEngine);
+        if let Some(snap) = engine.get_l2_snapshot(symbol_id, 50, 0) {
+            let out = &mut *out_snapshot;
+            out.symbol_id = snap.symbol_id;
+            out.sequence = snap.sequence;
+            out.timestamp_ns = snap.timestamp_ns;
+            out.bid_count = snap.bids.len().min(50) as u32;
+            out.ask_count = snap.asks.len().min(50) as u32;
 
+            for (i, b) in snap.bids.iter().take(50).enumerate() {
+                out.bids[i] = ApexL2LevelC {
+                    price: b.price,
+                    qty: b.qty,
+                    order_count: b.order_count,
+                };
+            }
+            for (i, a) in snap.asks.iter().take(50).enumerate() {
+                out.asks[i] = ApexL2LevelC {
+                    price: a.price,
+                    qty: a.qty,
+                    order_count: a.order_count,
+                };
+            }
+            0
+        } else {
+            -2
+        }
     })).unwrap_or(-3)
 }
 
