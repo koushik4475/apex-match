@@ -3,6 +3,7 @@
 use crate::engine::matching_engine::MatchingEngine;
 use crate::types::{Order, OrderType, STPMode, Side, TimeInForce};
 use std::ffi::c_void;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 
 #[repr(C)]
 pub struct ApexOrderC {
@@ -38,6 +39,9 @@ pub struct ApexL2SnapshotC {
 
 #[no_mangle]
 pub extern "C" fn apex_engine_create(ring_buffer_capacity: usize) -> *mut c_void {
+    // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
+    catch_unwind(AssertUnwindSafe(|| {
+
     let cap = if ring_buffer_capacity == 0 {
         65536
     } else {
@@ -45,15 +49,22 @@ pub extern "C" fn apex_engine_create(ring_buffer_capacity: usize) -> *mut c_void
     };
     let engine = Box::new(MatchingEngine::new(cap));
     Box::into_raw(engine) as *mut c_void
+
+    })).unwrap_or(std::ptr::null_mut())
 }
 
 /// # Safety
 /// Caller must ensure `engine_ptr` is either null or a valid pointer returned by `apex_engine_create`.
 #[no_mangle]
 pub unsafe extern "C" fn apex_engine_destroy(engine_ptr: *mut c_void) {
+    // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
+    catch_unwind(AssertUnwindSafe(|| {
+
     if !engine_ptr.is_null() {
         let _ = Box::from_raw(engine_ptr as *mut MatchingEngine);
     }
+
+    })).unwrap_or(())
 }
 
 /// # Safety
@@ -63,6 +74,9 @@ pub unsafe extern "C" fn apex_engine_submit_order(
     engine_ptr: *mut c_void,
     order: *const ApexOrderC,
 ) -> i32 {
+    // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
+    catch_unwind(AssertUnwindSafe(|| {
+
     if engine_ptr.is_null() || order.is_null() {
         return -1;
     }
@@ -117,6 +131,8 @@ pub unsafe extern "C" fn apex_engine_submit_order(
         Ok(_) => 0,
         Err(_) => -2,
     }
+
+    })).unwrap_or(-3)
 }
 
 /// # Safety
@@ -127,6 +143,9 @@ pub unsafe extern "C" fn apex_engine_cancel_order(
     symbol_id: u32,
     order_id: u64,
 ) -> i32 {
+    // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
+    catch_unwind(AssertUnwindSafe(|| {
+
     if engine_ptr.is_null() {
         return -1;
     }
@@ -135,18 +154,25 @@ pub unsafe extern "C" fn apex_engine_cancel_order(
         Ok(_) => 0,
         Err(_) => -2,
     }
+
+    })).unwrap_or(-3)
 }
 
 /// # Safety
 /// Caller must ensure `engine_ptr` is a valid pointer to a `MatchingEngine` instance.
 #[no_mangle]
 pub unsafe extern "C" fn apex_engine_poll(engine_ptr: *mut c_void, max_events: usize) -> i32 {
+    // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
+    catch_unwind(AssertUnwindSafe(|| {
+
     if engine_ptr.is_null() {
         return -1;
     }
     let engine = &mut *(engine_ptr as *mut MatchingEngine);
     // C ABI returns i32: never wrap a large processed-event count negative.
     ffi_event_count(engine.poll_ring_buffer(max_events))
+
+    })).unwrap_or(-3)
 }
 
 fn ffi_event_count(count: usize) -> i32 {
@@ -161,6 +187,9 @@ pub unsafe extern "C" fn apex_engine_get_l2_snapshot(
     symbol_id: u32,
     out_snapshot: *mut ApexL2SnapshotC,
 ) -> i32 {
+    // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
+    catch_unwind(AssertUnwindSafe(|| {
+
     if engine_ptr.is_null() || out_snapshot.is_null() {
         return -1;
     }
@@ -191,6 +220,8 @@ pub unsafe extern "C" fn apex_engine_get_l2_snapshot(
     } else {
         -2
     }
+
+    })).unwrap_or(-3)
 }
 
 #[cfg(test)]
