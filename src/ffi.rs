@@ -345,6 +345,44 @@ mod tests {
     }
 
     #[test]
+    fn ffi_missing_symbol_snapshot_preserves_caller_output() {
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let mut snapshot = ApexL2SnapshotC {
+            symbol_id: 42,
+            sequence: 99,
+            timestamp_ns: 123,
+            bid_count: 7,
+            ask_count: 8,
+            bids: std::array::from_fn(|_| ApexL2LevelC {
+                price: 11,
+                qty: 12,
+                order_count: 13,
+            }),
+            asks: std::array::from_fn(|_| ApexL2LevelC {
+                price: 21,
+                qty: 22,
+                order_count: 23,
+            }),
+        };
+        unsafe {
+            assert_eq!(apex_engine_get_l2_snapshot(engine, 999, &mut snapshot), -2);
+            assert_eq!(snapshot.symbol_id, 42);
+            assert_eq!(snapshot.sequence, 99);
+            assert_eq!(snapshot.timestamp_ns, 123);
+            assert_eq!(snapshot.bid_count, 7);
+            assert_eq!(snapshot.ask_count, 8);
+            for level in &snapshot.bids {
+                assert_eq!((level.price, level.qty, level.order_count), (11, 12, 13));
+            }
+            for level in &snapshot.asks {
+                assert_eq!((level.price, level.qty, level.order_count), (21, 22, 23));
+            }
+            apex_engine_destroy(engine);
+        }
+    }
+
+    #[test]
     fn ffi_snapshot_clears_unused_levels_in_reused_c_buffer() {
         let engine = apex_engine_create(16);
         assert!(!engine.is_null());
