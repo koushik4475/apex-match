@@ -132,6 +132,10 @@ typedef struct apex_engine_s apex_engine_t;
  * Integer functions: -1 = invalid/null input, -2 = engine operation failure
  * or unavailable snapshot, -3 = caught Rust panic (not recoverable).
  * poll: nonnegative processed count, saturated at INT32_MAX.
+ * IMPORTANT: Cargo.toml sets [profile.release] panic = "abort". In release
+ * builds a Rust panic aborts the entire process; catch_unwind cannot convert
+ * it to -3 or NULL. The -3/NULL panic fallback only applies to builds using
+ * panic = "unwind". Do not treat this API as crash-isolated in production.
  * After -3, stop using the affected engine; its internal state may be
  * inconsistent. Destroy the handle; do not attempt to resume trading.
  * A caught panic does not cover aborting panics, invalid non-NULL pointers,

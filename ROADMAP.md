@@ -129,3 +129,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #34 merged at `39a6c1553ea25cafe7e1bf8f4ad8d10602c8f593` after all five checks passed on exact head `6ec527f565bf203641003f57b6e5c80d2b7fdab3` (Actions run 47280970067). Ordinary Rust panics are caught at exported C ABI entry points; this does **not** establish safe recovery after a panic or protection against invalid non-null pointers.
 - [ ] Verify the separate snapshot-output regression on its exact head and merge only after review and all five CI jobs pass.
 - [ ] Audit FFI pointer aliasing/lifetimes and panic recovery policy; complete dependency/license audit before closing Phase 1.
+
+## Phase 1 release panic-policy audit (2026-12-04)
+- [x] PR #35 merged as `4b0d6f37f73136c846471e1dfceee269f8ee5c57` after all five exact-head jobs passed on `f95d42d12952adbca3a54a6d75adc61c472c8c73` (Actions run 47289102051); snapshot null-engine output preservation is covered.
+- [ ] Resolve a critical production-contract mismatch: `src/ffi.rs` catches unwind panics, but `Cargo.toml` configures `[profile.release] panic = "abort"`, so release panics terminate the process and cannot return `-3`. The public header now explicitly warns of this. Evaluate a deliberate release panic strategy and fault-injection tests before declaring FFI panic safety or deployment readiness; do not change panic strategy without reviewing performance, invariants and error recovery.
+- [ ] Complete dependency/license audit and pointer aliasing/lifetime review before Phase 1 exit.
