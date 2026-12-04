@@ -124,3 +124,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #32 merged as `60901eb22726598f07ea1e70d5d79e478c9036bc`; native C engine-isolation tests are on main.
 - [ ] PR #29 branch reconciled with the above main by a two-parent integration commit preserving Rust-side FFI null-pointer and lifecycle regression tests. Require five passing exact-head CI jobs, code review, and mergeability before merge.
 - [ ] Panic containment, pointer ownership/lifetime and dependency/license audits remain open; do not interpret smoke tests as proof of general FFI safety.
+
+## Phase 1 checkpoint — 2026-12-04 (FFI panic boundaries)
+- [x] PR #34 merged at `39a6c1553ea25cafe7e1bf8f4ad8d10602c8f593` after all five checks passed on exact head `6ec527f565bf203641003f57b6e5c80d2b7fdab3` (Actions run 47280970067). Ordinary Rust panics are caught at exported C ABI entry points; this does **not** establish safe recovery after a panic or protection against invalid non-null pointers.
+- [ ] Verify the separate snapshot-output regression on its exact head and merge only after review and all five CI jobs pass.
+- [ ] Audit FFI pointer aliasing/lifetimes and panic recovery policy; complete dependency/license audit before closing Phase 1.

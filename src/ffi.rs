@@ -281,6 +281,36 @@ mod tests {
     }
 
     #[test]
+    fn ffi_snapshot_null_engine_preserves_caller_output() {
+        let mut snapshot = ApexL2SnapshotC {
+            symbol_id: 42,
+            sequence: 99,
+            timestamp_ns: 123,
+            bid_count: 7,
+            ask_count: 8,
+            bids: std::array::from_fn(|_| ApexL2LevelC {
+                price: 11,
+                qty: 12,
+                order_count: 13,
+            }),
+            asks: std::array::from_fn(|_| ApexL2LevelC {
+                price: 21,
+                qty: 22,
+                order_count: 23,
+            }),
+        };
+        let result = unsafe { apex_engine_get_l2_snapshot(std::ptr::null_mut(), 1, &mut snapshot) };
+        assert_eq!(result, -1);
+        assert_eq!(snapshot.symbol_id, 42);
+        assert_eq!(snapshot.sequence, 99);
+        assert_eq!(snapshot.timestamp_ns, 123);
+        assert_eq!(snapshot.bid_count, 7);
+        assert_eq!(snapshot.ask_count, 8);
+        assert_eq!(snapshot.bids[0].price, 11);
+        assert_eq!(snapshot.asks[49].order_count, 23);
+    }
+
+    #[test]
     fn ffi_create_submit_cancel_poll_smoke_test() {
         let engine = apex_engine_create(16);
         assert!(!engine.is_null());
