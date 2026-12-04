@@ -48,7 +48,8 @@ pub extern "C" fn apex_engine_create(ring_buffer_capacity: usize) -> *mut c_void
         };
         let engine = Box::new(MatchingEngine::new(cap));
         Box::into_raw(engine) as *mut c_void
-    })).unwrap_or(std::ptr::null_mut())
+    }))
+    .unwrap_or(std::ptr::null_mut())
 }
 
 /// # Safety
@@ -60,7 +61,8 @@ pub unsafe extern "C" fn apex_engine_destroy(engine_ptr: *mut c_void) {
         if !engine_ptr.is_null() {
             let _ = Box::from_raw(engine_ptr as *mut MatchingEngine);
         }
-    })).unwrap_or(())
+    }))
+    .unwrap_or(())
 }
 
 /// # Safety
@@ -126,7 +128,8 @@ pub unsafe extern "C" fn apex_engine_submit_order(
             Ok(_) => 0,
             Err(_) => -2,
         }
-    })).unwrap_or(-3)
+    }))
+    .unwrap_or(-3)
 }
 
 /// # Safety
@@ -147,7 +150,8 @@ pub unsafe extern "C" fn apex_engine_cancel_order(
             Ok(_) => 0,
             Err(_) => -2,
         }
-    })).unwrap_or(-3)
+    }))
+    .unwrap_or(-3)
 }
 
 /// # Safety
@@ -162,7 +166,8 @@ pub unsafe extern "C" fn apex_engine_poll(engine_ptr: *mut c_void, max_events: u
         let engine = &mut *(engine_ptr as *mut MatchingEngine);
         // C ABI returns i32: never wrap a large processed-event count negative.
         ffi_event_count(engine.poll_ring_buffer(max_events))
-    })).unwrap_or(-3)
+    }))
+    .unwrap_or(-3)
 }
 
 fn ffi_event_count(count: usize) -> i32 {
@@ -209,7 +214,8 @@ pub unsafe extern "C" fn apex_engine_get_l2_snapshot(
         } else {
             -2
         }
-    })).unwrap_or(-3)
+    }))
+    .unwrap_or(-3)
 }
 
 #[cfg(test)]
