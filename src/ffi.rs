@@ -349,7 +349,10 @@ mod tests {
         };
         unsafe {
             assert_eq!(apex_engine_submit_order(engine, &order), 0);
-            assert_eq!(apex_engine_get_l2_snapshot(engine, order.symbol_id, &mut snapshot), 0);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, &mut snapshot),
+                0
+            );
             assert_eq!(snapshot.bid_count, 1);
             assert_eq!(snapshot.ask_count, 0);
             assert_eq!(snapshot.bids[0].price, order.price);
