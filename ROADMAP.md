@@ -149,3 +149,10 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #38 merged as `1be78ee06557ecbf485b8b58c565fb42f0366e08` after five exact-head CI checks passed on `d0c479d886fd06affe81bcfff93f763df23b5664` (Actions run 47333271748); Rust-side ABI layout assertions are on main.
 - [ ] Validate missing-symbol snapshot failure leaves the entire caller buffer unchanged, on Linux, Windows, macOS and native C/C++ CI before merging the follow-up regression PR.
 - [ ] Finish FFI pointer ownership/aliasing audit, dependency/license audit and release panic-abort strategy; Phase 1 exit remains blocked.
+
+## Phase 1 FFI pointer-contract audit (2026-12-05)
+- [x] Reviewed public C header and Rust FFI entry points for raw-pointer preconditions. Clarified live-handle identity, alignment, initialization, output/engine non-overlap, and serialized access in `include/apex_match.h` (this PR).
+- [ ] Validate the revised contract against C/C++ header builds and cross-platform CI on the exact PR head before merging.
+- [ ] Review remaining FFI aliasing and handle-lifetime risks; documentation cannot make forged or concurrently accessed raw pointers safe. Consider a synchronized opaque-handle API only as a separately reviewed design change.
+- [ ] Audit locked dependencies/licenses and release panic-abort behavior before closing Phase 1.
+- [ ] Main push CI after PR #39 merge: run 47407477222 had Ubuntu, Windows and native C passing, macOS cancelled, lockfile comparison skipped; targeted macOS rerun requested on 2026-12-05. Do not treat this main run as green until all five checks pass.
