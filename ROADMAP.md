@@ -119,3 +119,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 ## Phase 1 CI investigation (2026-12-04)
 - [ ] PR #33 exact head `a6c8d93a4ab77b2c9db2cdb53643793bae7c9fb5` run 47227021479: Ubuntu, Windows and C/C++ FFI passed; macOS cancelled; lockfile comparison skipped. Requested targeted macOS rerun; do not treat the prior partial result as a passing gate. Updating this roadmap creates a new head that must itself pass fresh CI.
 - [ ] PR #29 run 47085292588 remains incomplete for exact head `7cc05dc76b66f4cc26b574532e123071d71e6b36`: macOS cancelled and comparison skipped. Reconcile its tests with merged native C coverage before deciding whether to update or close it.
+
+## Phase 1 PR #29 integration refresh (2026-12-04)
+- [x] PR #32 merged as `60901eb22726598f07ea1e70d5d79e478c9036bc`; native C engine-isolation tests are on main.
+- [ ] PR #29 branch reconciled with the above main by a two-parent integration commit preserving Rust-side FFI null-pointer and lifecycle regression tests. Require five passing exact-head CI jobs, code review, and mergeability before merge.
+- [ ] Panic containment, pointer ownership/lifetime and dependency/license audits remain open; do not interpret smoke tests as proof of general FFI safety.
