@@ -57,5 +57,61 @@ int main(void) {
     assert(apex_engine_cancel_order(engine, order.symbol_id, order.order_id) == 0);
     assert(apex_engine_poll(engine, 16) >= 0);
     apex_engine_destroy(engine);
+
+    /* Independent engine handles must not share order state. The documented
+     * zero-capacity constructor uses the default ring-buffer capacity. */
+    apex_engine_t *first = apex_engine_create(0);
+    apex_engine_t *second = apex_engine_create(16);
+    assert(first != NULL);
+    assert(second != NULL);
+    assert(first != second);
+
+    order.order_id = 202;
+    assert(apex_engine_submit_order(first, &order) == 0);
+    assert(apex_engine_submit_order(second, &order) == 0);
+    /* Both books must independently contain the order before either cancel. */
+    apex_l2_snapshot_t first_book = {0};
+    apex_l2_snapshot_t second_book = {0};
+    assert(apex_engine_get_l2_snapshot(first, order.symbol_id, &first_book) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(first_book.bid_count == 1);
+    assert(second_book.bid_count == 1);
+    assert(first_book.bids[0].price == order.price);
+    assert(first_book.bids[0].qty == order.qty);
+    assert(second_book.bids[0].price == order.price);
+    assert(second_book.bids[0].qty == order.qty);
+    assert(apex_engine_cancel_order(first, order.symbol_id, order.order_id) == 0);
+    /* Cancelling in the first engine must leave the second engine's
+     * resting bid untouched, even when both use the same order ID. */
+    assert(apex_engine_get_l2_snapshot(first, order.symbol_id, &first_book) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(first_book.bid_count == 0);
+    assert(second_book.bid_count == 1);
+    assert(second_book.bids[0].price == order.price);
+    assert(second_book.bids[0].qty == order.qty);
+    assert(apex_engine_cancel_order(first, order.symbol_id, order.order_id) == -2);
+    assert(apex_engine_cancel_order(second, order.symbol_id, order.order_id) == 0);
+    /* The second cancellation must also remove its resting liquidity,
+     * without resurrecting any order in the first engine. */
+    assert(apex_engine_get_l2_snapshot(first, order.symbol_id, &first_book) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(first_book.bid_count == 0);
+    assert(second_book.bid_count == 0);
+    assert(apex_engine_cancel_order(second, order.symbol_id, order.order_id) == -2);
+    assert(apex_engine_poll(first, 16) >= 0);
+    assert(apex_engine_poll(second, 16) >= 0);
+
+    /* Destroying one engine must not invalidate the other handle. */
+    apex_engine_destroy(first);
+    order.order_id = 203;
+    order.timestamp_ns += 1;
+    assert(apex_engine_submit_order(second, &order) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(second_book.bid_count == 1);
+    assert(second_book.bids[0].qty == order.qty);
+    assert(apex_engine_cancel_order(second, order.symbol_id, order.order_id) == 0);
+    assert(apex_engine_get_l2_snapshot(second, order.symbol_id, &second_book) == 0);
+    assert(second_book.bid_count == 0);
+    apex_engine_destroy(second);
     return 0;
 }
