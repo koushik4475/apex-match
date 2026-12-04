@@ -237,6 +237,25 @@ pub unsafe extern "C" fn apex_engine_get_l2_snapshot(
 mod tests {
     use super::*;
 
+    #[test]
+    fn rust_ffi_layout_matches_public_c_header() {
+        use std::mem::{align_of, offset_of, size_of};
+
+        // C11/C++20 assertions in tests/abi_header_{c,cpp} independently
+        // enforce the corresponding public header layout.
+        assert_eq!(size_of::<ApexOrderC>(), 48);
+        assert_eq!(align_of::<ApexOrderC>(), 8);
+        assert_eq!(offset_of!(ApexOrderC, side), 16);
+        assert_eq!(offset_of!(ApexOrderC, price), 24);
+        assert_eq!(offset_of!(ApexOrderC, timestamp_ns), 40);
+
+        assert_eq!(size_of::<ApexL2LevelC>(), 24);
+        assert_eq!(offset_of!(ApexL2LevelC, order_count), 16);
+        assert_eq!(size_of::<ApexL2SnapshotC>(), 2432);
+        assert_eq!(offset_of!(ApexL2SnapshotC, bids), 32);
+        assert_eq!(offset_of!(ApexL2SnapshotC, asks), 1232);
+    }
+
     fn valid_order() -> ApexOrderC {
         ApexOrderC {
             order_id: 1,
