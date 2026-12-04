@@ -127,7 +127,9 @@ typedef struct {
 typedef struct apex_engine_s apex_engine_t;
 
 /* Matching Engine C Interface (paper trading only).
- * create: NULL on allocation failure or a caught Rust panic.
+ * create: returns an owned handle on success; NULL may indicate a caught
+ * Rust panic in unwind builds. Allocation failure is not guaranteed to
+ * return NULL: Rust's default allocation-error handler aborts the process.
  * destroy: accepts NULL; other pointers must be live handles from create.
  * Integer functions: -1 = invalid/null input, -2 = engine operation failure
  * or unavailable snapshot, -3 = caught Rust panic (not recoverable).
