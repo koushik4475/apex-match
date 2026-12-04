@@ -141,7 +141,17 @@ typedef struct apex_engine_s apex_engine_t;
  * A caught panic does not cover aborting panics, invalid non-NULL pointers,
  * concurrent use of a handle, or calling destroy twice.
  * Callers own handles until exactly one destroy; output pointers must be
- * valid and writable for the full call. No API is thread-safe by contract.
+ * valid, correctly aligned, initialized where read, and writable for the
+ * full call. An order pointer must reference a live, initialized apex_order_t.
+ * A snapshot output pointer must reference a distinct live apex_l2_snapshot_t;
+ * it must not overlap the engine allocation or any other live Rust object.
+ * A non-NULL engine pointer must be the exact unmodified handle returned by
+ * create, and must not be used after destroy. Never call any function on the
+ * same handle concurrently, including read-only snapshot calls: Rust obtains
+ * exclusive references for mutations and assumes no overlapping access.
+ * Passing forged, dangling, misaligned, overlapping or concurrently accessed
+ * non-NULL pointers is undefined behavior, not a recoverable -1/-3 error.
+ * The API is not thread-safe by contract; external serialization is required.
  */
 apex_engine_t* apex_engine_create(size_t ring_buffer_capacity);
 void           apex_engine_destroy(apex_engine_t* engine);
