@@ -126,7 +126,19 @@ typedef struct {
 /* Opaque pointer types */
 typedef struct apex_engine_s apex_engine_t;
 
-/* Matching Engine C Interface */
+/* Matching Engine C Interface (paper trading only).
+ * create: NULL on allocation failure or a caught Rust panic.
+ * destroy: accepts NULL; other pointers must be live handles from create.
+ * Integer functions: -1 = invalid/null input, -2 = engine operation failure
+ * or unavailable snapshot, -3 = caught Rust panic (not recoverable).
+ * poll: nonnegative processed count, saturated at INT32_MAX.
+ * After -3, stop using the affected engine; its internal state may be
+ * inconsistent. Destroy the handle; do not attempt to resume trading.
+ * A caught panic does not cover aborting panics, invalid non-NULL pointers,
+ * concurrent use of a handle, or calling destroy twice.
+ * Callers own handles until exactly one destroy; output pointers must be
+ * valid and writable for the full call. No API is thread-safe by contract.
+ */
 apex_engine_t* apex_engine_create(size_t ring_buffer_capacity);
 void           apex_engine_destroy(apex_engine_t* engine);
 
