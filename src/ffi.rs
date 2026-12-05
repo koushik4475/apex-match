@@ -532,8 +532,7 @@ mod tests {
                 0
             );
             let initial_sequence = snapshot.sequence;
-            let initial_processed =
-                (*(engine as *mut MatchingEngine)).metrics.orders_processed;
+            let initial_processed = (*(engine as *mut MatchingEngine)).metrics.orders_processed;
 
             for field in 0..4 {
                 let mut invalid = valid_order();
