@@ -433,6 +433,19 @@ mod tests {
             for level in &snapshot.asks {
                 assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
             }
+
+            // Reuse the same caller-owned buffer after removing the last bid.
+            // A successful snapshot must clear the previously populated level.
+            assert_eq!(apex_engine_cancel_order(engine, order.symbol_id, order.order_id), 0);
+            assert_eq!(apex_engine_get_l2_snapshot(engine, order.symbol_id, &mut snapshot), 0);
+            assert_eq!(snapshot.bid_count, 0);
+            assert_eq!(snapshot.ask_count, 0);
+            for level in &snapshot.bids {
+                assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
+            }
+            for level in &snapshot.asks {
+                assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
+            }
             apex_engine_destroy(engine);
         }
     }
