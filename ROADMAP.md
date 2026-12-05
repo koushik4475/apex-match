@@ -203,3 +203,9 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #48 merged at `a4be114c303720d0bc3d0699094892fc29794f52` after all five jobs passed for exact head `d05d5e085ecc937ac92348d7f75d17d21d2b7d09` (Actions run 47503943806). Lockfile format version must be exactly an integer 4.
 - [ ] Exhaustively test every invalid `u8` discriminant in the four C order fields, verifying `-1` and no engine order processing; merge only after exact-head CI and review.
 - [ ] Phase 1 exit remains blocked on transitive license/advisory review, unsafe FFI pointer/lifetime audit and runtime panic-boundary verification. No Phase 2+ or v1.0.0 completion claim.
+
+
+## Phase 1 FFI live-book rejection checkpoint (2026-12-05)
+- [x] PR #49 merged at `cfbb9de7eccd0b8a7c6237ef634a42e090960418` after all five exact-head checks passed for `1c35a024837cd26763ec117d78425d02360ce7a1` (Actions run 47509416454). Invalid discriminants are exhaustively tested on an empty engine.
+- [ ] Verify invalid C order discriminants also preserve a populated resting book, sequence and processed-order metrics; run all five exact-head CI jobs before merging.
+- [ ] Phase 1 exit still requires dependency license/advisory review, unsafe FFI pointer/lifetime audit and runtime panic-boundary verification. No live trading or deployment is authorized.
