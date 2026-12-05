@@ -452,6 +452,38 @@ mod tests {
             for level in &snapshot.asks {
                 assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
             }
+
+            // Exercise the opposite side using the same caller-owned buffer.
+            // Cancelling the final ask must clear its previously populated slot.
+            let mut ask = valid_order();
+            ask.order_id = 2;
+            ask.side = 1;
+            assert_eq!(apex_engine_submit_order(engine, &ask), 0);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, ask.symbol_id, &mut snapshot),
+                0
+            );
+            assert_eq!(snapshot.bid_count, 0);
+            assert_eq!(snapshot.ask_count, 1);
+            assert_eq!(snapshot.asks[0].price, ask.price);
+            assert_eq!(snapshot.asks[0].qty, ask.qty);
+            assert_eq!(snapshot.asks[0].order_count, 1);
+            assert_eq!(
+                apex_engine_cancel_order(engine, ask.symbol_id, ask.order_id),
+                0
+            );
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, ask.symbol_id, &mut snapshot),
+                0
+            );
+            assert_eq!(snapshot.bid_count, 0);
+            assert_eq!(snapshot.ask_count, 0);
+            for level in &snapshot.bids {
+                assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
+            }
+            for level in &snapshot.asks {
+                assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
+            }
             apex_engine_destroy(engine);
         }
     }

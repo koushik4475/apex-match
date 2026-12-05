@@ -214,3 +214,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #50 merged at `4f6a7a1187ca53092155c9f931a1b72608293377`; post-merge `main` CI run [47524981898](https://github.com/koushik4475/apex-match/actions/runs/47524981898) passed all five jobs on that exact SHA.
 - [ ] Validate the new regression that reuses an L2 caller buffer after canceling its final resting order. It must clear previously populated bid levels and preserve zero counts. Require five passing exact-head CI jobs before merging this follow-up.
 - [ ] Complete transitive dependency-license/advisory audit, remaining unsafe pointer/lifetime and panic-boundary review, and public API contract audit before closing Phase 1. Earlier pending PR references are historical; use current GitHub state for merge decisions.
+
+## Phase 1 two-sided L2 buffer regression checkpoint (2026-12-05)
+- [x] PR #51 merged as `6bbd6e64eb09aab599a04c3629df7daac52dffa3` after all five exact-head jobs passed for `69321dcecbaf39a93152841ef1a2814659a82bb7` (Actions run [47530611857](https://github.com/koushik4475/apex-match/actions/runs/47530611857)); lockfile tests passed (15) and all three platform lockfiles matched.
+- [ ] Validate the follow-up FFI regression for a reused caller-owned L2 snapshot buffer when the final *ask* is cancelled, complementing the merged bid-side regression. Require all five exact-head CI jobs and code review before merge.
+- [ ] Phase 1 remains open pending transitive dependency-license and advisory auditing, unsafe FFI pointer/lifetime and panic-boundary review, and API contract validation. Never infer memory safety from tests using valid pointers; forged/dangling handles remain outside the safe C ABI contract.
