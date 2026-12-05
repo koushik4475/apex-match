@@ -201,6 +201,9 @@ int main(void) {
     assert(second != NULL);
     assert(first != second);
 
+    /* The independent-engine assertions below inspect bid liquidity. Restore
+     * the buy side after the preceding ask-side aggregation regression. */
+    order.side = APEX_SIDE_BUY;
     order.order_id = 202;
     assert(apex_engine_submit_order(first, &order) == 0);
     assert(apex_engine_submit_order(second, &order) == 0);
