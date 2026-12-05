@@ -156,3 +156,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [ ] Review remaining FFI aliasing and handle-lifetime risks; documentation cannot make forged or concurrently accessed raw pointers safe. Consider a synchronized opaque-handle API only as a separately reviewed design change.
 - [ ] Audit locked dependencies/licenses and release panic-abort behavior before closing Phase 1.
 - [ ] Main push CI after PR #39 merge: run 47407477222 had Ubuntu, Windows and native C passing, macOS cancelled, lockfile comparison skipped; targeted macOS rerun requested on 2026-12-05. Do not treat this main run as green until all five checks pass.
+
+## Phase 1 FFI contract follow-up (2026-12-05)
+- [x] PR #40 merged at `a898f6f1cc1758a950bd5c2bc392024b636633b5` after five exact-head checks passed for `154489bbb32c9e5cfac251fed551b543b5a0d39e` (Actions run 47446291238); C ABI pointer and allocation-failure contract clarified.
+- [ ] PR #41 aligns Rust `# Safety` documentation with the merged C header; merge only after exact-head cross-platform and native ABI CI passes.
+- [ ] Audit actual raw-pointer safety and lifecycle, dependency licenses and advisories, and release panic-abort behavior before Phase 1 exit. Documentation alone does not eliminate UB from invalid caller pointers.
