@@ -192,3 +192,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #46 merged at `539f64e5cbb8693a6e1e430bbbd8d4ab957cd712` after all five checks passed for exact head `e5c2f98a4dc36d4ba4b4108f293580a4b71fc197` (Actions run 47493785572). Residual Node.js 20 deprecation warnings still appear for artifact actions despite v5; investigate upstream runtime metadata before declaring warning eliminated.
 - [ ] Validate malformed top-level Cargo.lock table rejection and its regression test on all five CI jobs before merge.
 - [ ] Complete dependency-license/advisory, unsafe FFI, and runtime panic-boundary audits before Phase 1 exit.
+
+## Phase 1 lockfile version-type checkpoint (2026-12-05)
+- [x] PR #47 merged at `d7306d6d7cb873469b06aef27a87a3042536ca35` after all five jobs passed on exact head `3758b109bb61d861065ebbb647fafa19b144cb37` (Actions run 47498885136); the lockfile root-type regression is on main.
+- [ ] Require an exact integer Cargo.lock version of 4: Python equality previously accepted a floating-point `4.0` as version 4. Validate new regression cases and merge only after all five exact-head checks pass.
+- [ ] Complete transitive dependency license/advisory audit, unsafe FFI review and runtime panic-boundary verification before Phase 1 exit. Historical pending items above are not current merge gates.

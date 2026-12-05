@@ -15,7 +15,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 def validate_lockfile(data):
     if not isinstance(data, dict):
         raise ValueError("Cargo.lock root must be a table")
-    if data.get("version") != 4:
+    if type(data.get("version")) is not int or data["version"] != 4:
         raise ValueError("Cargo.lock must use lockfile version 4")
     packages = data.get("package")
     if not isinstance(packages, list) or not packages:
@@ -100,6 +100,13 @@ class LockfileSourceIntegrityTests(unittest.TestCase):
         self.valid["package"].append(dict(self.valid["package"][1]))
         with self.assertRaisesRegex(ValueError, "duplicate"):
             validate_lockfile(self.valid)
+
+    def test_reject_non_integer_lockfile_version(self):
+        for version in (4.0, "4", True, None):
+            with self.subTest(version=version):
+                self.valid["version"] = version
+                with self.assertRaisesRegex(ValueError, "version 4"):
+                    validate_lockfile(self.valid)
 
     def test_reject_lockfile_version_change(self):
         self.valid["version"] = 3
