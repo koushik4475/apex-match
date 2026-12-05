@@ -245,3 +245,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [ ] Execute the inventory on all resolved dependencies, review SPDX expressions and license files against an explicit approved policy, and archive evidence; missing metadata must be investigated rather than silently approved.
 - [ ] Perform vulnerability advisory scanning separately; license metadata is not an advisory or security audit.
 - [ ] Verify exact-head CI and merge only after required checks pass.
+
+## License metadata correctness follow-up (2026-12-06)
+- [x] PR #57 merged as `2fb1e28f698a04cec4f13db4dbf851c2268c3471` after five exact-head jobs passed on `1707e5a51aa05ca100356eda268c176a980b1710` (Actions [47577120407](https://github.com/koushik4475/apex-match/actions/runs/47577120407)). The generator is tested in CI, but the actual resolved license inventory is not yet generated or approved.
+- [ ] Validate license-file-only third-party crates and malformed metadata on this follow-up PR; merge only after fresh exact-head CI.
+- [ ] Execute locked metadata inventory, archive results, review SPDX and license files, and run independent advisory audit. No approval or security clearance is implied.
