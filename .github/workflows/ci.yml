@@ -30,7 +30,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -50,7 +50,7 @@ jobs:
           test -s Cargo.lock
 
       - name: Cache Cargo dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.cargo/bin/
@@ -64,7 +64,7 @@ jobs:
 
       # Verify each runner uses the tracked canonical dependency graph.
       - name: Upload resolved lockfile (${{ matrix.os }})
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: cargo-lock-${{ matrix.os }}
           path: Cargo.lock
@@ -105,10 +105,10 @@ jobs:
     steps:
       # Checkout must precede artifact download: checkout cleans untracked files,
       # including previously downloaded lockfiles, by default.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Download platform lockfiles
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           pattern: cargo-lock-*
           path: lockfiles
@@ -124,7 +124,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
