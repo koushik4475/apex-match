@@ -53,7 +53,9 @@ pub extern "C" fn apex_engine_create(ring_buffer_capacity: usize) -> *mut c_void
 }
 
 /// # Safety
-/// Caller must ensure `engine_ptr` is either null or a valid pointer returned by `apex_engine_create`.
+/// `engine_ptr` must be null or the exact live, uniquely owned handle returned by
+/// `apex_engine_create`. A non-null handle must be destroyed exactly once and
+/// must not be accessed concurrently, including by other FFI entry points.
 #[no_mangle]
 pub unsafe extern "C" fn apex_engine_destroy(engine_ptr: *mut c_void) {
     // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
@@ -66,7 +68,11 @@ pub unsafe extern "C" fn apex_engine_destroy(engine_ptr: *mut c_void) {
 }
 
 /// # Safety
-/// Caller must ensure `engine_ptr` points to a valid `MatchingEngine` instance and `order` is a valid pointer.
+/// `engine_ptr` must be a live handle returned by `apex_engine_create`, with
+/// exclusive access for the entire call (no concurrent or reentrant access).
+/// `order` must point to an initialized, properly aligned `ApexOrderC` that
+/// remains readable for the call and does not alias the engine allocation.
+/// Null pointers return -1; invalid non-null pointers are undefined behavior.
 #[no_mangle]
 pub unsafe extern "C" fn apex_engine_submit_order(
     engine_ptr: *mut c_void,
@@ -133,7 +139,9 @@ pub unsafe extern "C" fn apex_engine_submit_order(
 }
 
 /// # Safety
-/// Caller must ensure `engine_ptr` is a valid pointer to a `MatchingEngine` instance.
+/// `engine_ptr` must be a live, correctly aligned handle from
+/// `apex_engine_create`, exclusively accessible for this entire call.
+/// Null returns -1; forged, dangling, or concurrently used handles are UB.
 #[no_mangle]
 pub unsafe extern "C" fn apex_engine_cancel_order(
     engine_ptr: *mut c_void,
@@ -155,7 +163,9 @@ pub unsafe extern "C" fn apex_engine_cancel_order(
 }
 
 /// # Safety
-/// Caller must ensure `engine_ptr` is a valid pointer to a `MatchingEngine` instance.
+/// `engine_ptr` must be a live, correctly aligned handle from
+/// `apex_engine_create`, exclusively accessible for this entire call.
+/// Null returns -1; forged, dangling, or concurrently used handles are UB.
 #[no_mangle]
 pub unsafe extern "C" fn apex_engine_poll(engine_ptr: *mut c_void, max_events: usize) -> i32 {
     // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
@@ -175,7 +185,11 @@ fn ffi_event_count(count: usize) -> i32 {
 }
 
 /// # Safety
-/// Caller must ensure `engine_ptr` is a valid pointer and `out_snapshot` points to writable allocated memory.
+/// `engine_ptr` must be a live handle from `apex_engine_create`, with no
+/// concurrent or reentrant access for this call. `out_snapshot` must be a
+/// properly aligned, initialized, writable `ApexL2SnapshotC` for the full
+/// call, disjoint from the engine allocation and all other live Rust objects.
+/// Null returns -1; invalid non-null pointers or aliasing are UB.
 #[no_mangle]
 pub unsafe extern "C" fn apex_engine_get_l2_snapshot(
     engine_ptr: *mut c_void,
