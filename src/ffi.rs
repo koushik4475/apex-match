@@ -501,6 +501,7 @@ mod tests {
             apex_engine_destroy(engine_ptr);
         }
     }
+
     #[test]
     fn invalid_c_discriminants_preserve_existing_resting_order() {
         let engine = apex_engine_create(16);
@@ -569,5 +570,4 @@ mod tests {
             apex_engine_destroy(engine);
         }
     }
-
 }
