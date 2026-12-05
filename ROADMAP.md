@@ -239,3 +239,9 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #55 merged as `d912a8a3f567b677d17ad0ccef25c66503e5136a` after five successful checks on exact head `6e8860ee6d56d3e2c0a80ccae0fa19430235664f` (Actions [47553578681](https://github.com/koushik4475/apex-match/actions/runs/47553578681)); native C ABI job passed, lockfile checker ran 15 tests and three platform hashes matched.
 - [ ] Validate the linked C ABI ask-side same-price aggregation regression: two sells aggregate quantity and count, successive cancellations decrement then clear the reused snapshot buffer. Require all five exact-head checks and patch review before merge.
 - [ ] Phase 1 remains blocked on transitive dependency-license and advisory audit, unsafe FFI pointer/lifetime and panic-abort review, and public API contract audit. No Phase 2+ or release/deployment completion is asserted.
+
+## Dependency-license inventory checkpoint (2026-12-06)
+- [x] Add deterministic locked Cargo metadata license inventory generator and unit tests (Phase 1 feature branch).
+- [ ] Execute the inventory on all resolved dependencies, review SPDX expressions and license files against an explicit approved policy, and archive evidence; missing metadata must be investigated rather than silently approved.
+- [ ] Perform vulnerability advisory scanning separately; license metadata is not an advisory or security audit.
+- [ ] Verify exact-head CI and merge only after required checks pass.
