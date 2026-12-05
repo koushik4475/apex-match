@@ -229,3 +229,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #53 merged at `a6dfa7bb3f1142efb2d9d47788a0259e12633397` after all five jobs passed on exact head `6f61e04f589583cc850c2f0303a6f186a3db25a3` (Actions [47542069744](https://github.com/koushik4475/apex-match/actions/runs/47542069744)); native C ABI smoke test and three-platform lockfile comparison succeeded.
 - [ ] Validate linked C L2 snapshot symbol ID and resting-order counts for bid/ask, including metadata after cancellation, on the exact final head before merging.
 - [ ] Phase 1 remains incomplete: transitive dependency-license/advisory audit, unsafe FFI pointer and lifetime review, panic-abort behavior, and API contract validation. CI success is not evidence that arbitrary invalid pointers are safe.
+
+## Phase 1 native C L2 aggregate-count regression (2026-12-05)
+- [x] PR #54 merged as `ee8e0bc74da29ec1089a7ffb66b1a60fc9e48a29` after all five exact-head jobs passed on `562e6c9d386549c89939305461e1ecfbd0cf0bcc` (Actions [47547246887](https://github.com/koushik4475/apex-match/actions/runs/47547246887)). Native C ABI and lockfile job logs inspected; 15 verifier tests passed and three platform hashes matched.
+- [ ] Validate native C L2 same-price aggregation: two resting bids must report order_count 2 and summed quantity; cancelling each order must decrement count and quantity, then clear the level. Require exact-head CI and review before merge.
+- [ ] Phase 1 exit still blocked on transitive dependency license/advisory audit, unsafe FFI pointer/lifetime and panic-abort review, and public API contract audit. Historical pending entries above are superseded by verified GitHub state.
