@@ -146,7 +146,27 @@ int main(void) {
         assert(reused.asks[i].qty == 0);
         assert(reused.asks[i].order_count == 0);
     }
+    /* Aggregated same-price liquidity must expose a live resting-order count,
+     * not a stale count after one of two orders is cancelled. */
     order.side = APEX_SIDE_BUY;
+    order.order_id = 103;
+    assert(apex_engine_submit_order(engine, &order) == 0);
+    order.order_id = 104;
+    assert(apex_engine_submit_order(engine, &order) == 0);
+    assert(apex_engine_get_l2_snapshot(engine, order.symbol_id, &reused) == 0);
+    assert(reused.bid_count == 1);
+    assert(reused.bids[0].order_count == 2);
+    assert(reused.bids[0].qty == order.qty * 2);
+    assert(apex_engine_cancel_order(engine, order.symbol_id, 103) == 0);
+    assert(apex_engine_get_l2_snapshot(engine, order.symbol_id, &reused) == 0);
+    assert(reused.bid_count == 1);
+    assert(reused.bids[0].order_count == 1);
+    assert(reused.bids[0].qty == order.qty);
+    assert(apex_engine_cancel_order(engine, order.symbol_id, 104) == 0);
+    assert(apex_engine_get_l2_snapshot(engine, order.symbol_id, &reused) == 0);
+    assert(reused.bid_count == 0);
+    assert(reused.bids[0].order_count == 0);
+    assert(reused.bids[0].qty == 0);
     assert(apex_engine_poll(engine, 16) >= 0);
     apex_engine_destroy(engine);
 
