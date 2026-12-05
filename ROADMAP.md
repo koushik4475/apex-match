@@ -161,3 +161,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #40 merged at `a898f6f1cc1758a950bd5c2bc392024b636633b5` after five exact-head checks passed for `154489bbb32c9e5cfac251fed551b543b5a0d39e` (Actions run 47446291238); C ABI pointer and allocation-failure contract clarified.
 - [ ] PR #41 aligns Rust `# Safety` documentation with the merged C header; merge only after exact-head cross-platform and native ABI CI passes.
 - [ ] Audit actual raw-pointer safety and lifecycle, dependency licenses and advisories, and release panic-abort behavior before Phase 1 exit. Documentation alone does not eliminate UB from invalid caller pointers.
+
+## Phase 1 release-profile policy guard (2026-12-05)
+- [x] PR #41 merged as `ca11c641e38f7516fc0d1db08bbd4e4db7641703`; post-merge push run 47460605206 passed all five jobs (Ubuntu, Windows, macOS, native C/C++ FFI, canonical lockfile).
+- [ ] Integrate the release-profile regression guard after exact-head CI and review. `scripts/test_release_profile_policy.py` verifies Cargo release `panic = "abort"`, `overflow-checks = true`, and absence of an unreviewed inherited release profile; CI runs it on each OS before optimized regression tests.
+- [ ] These configuration tests do not prove FFI unwind safety, memory safety, dependency-license compliance, or recovery after abort. Audit those separately, including locked transitive dependencies and advisory findings, before Phase 1 exit.
