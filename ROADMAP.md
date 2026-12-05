@@ -197,3 +197,9 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #47 merged at `d7306d6d7cb873469b06aef27a87a3042536ca35` after all five jobs passed on exact head `3758b109bb61d861065ebbb647fafa19b144cb37` (Actions run 47498885136); the lockfile root-type regression is on main.
 - [ ] Require an exact integer Cargo.lock version of 4: Python equality previously accepted a floating-point `4.0` as version 4. Validate new regression cases and merge only after all five exact-head checks pass.
 - [ ] Complete transitive dependency license/advisory audit, unsafe FFI review and runtime panic-boundary verification before Phase 1 exit. Historical pending items above are not current merge gates.
+
+
+## Phase 1 FFI discriminant audit checkpoint (2026-12-05)
+- [x] PR #48 merged at `a4be114c303720d0bc3d0699094892fc29794f52` after all five jobs passed for exact head `d05d5e085ecc937ac92348d7f75d17d21d2b7d09` (Actions run 47503943806). Lockfile format version must be exactly an integer 4.
+- [ ] Exhaustively test every invalid `u8` discriminant in the four C order fields, verifying `-1` and no engine order processing; merge only after exact-head CI and review.
+- [ ] Phase 1 exit remains blocked on transitive license/advisory review, unsafe FFI pointer/lifetime audit and runtime panic-boundary verification. No Phase 2+ or v1.0.0 completion claim.
