@@ -467,29 +467,31 @@ mod tests {
         let engine_ptr = apex_engine_create(16);
         let mut order = valid_order();
 
-        for (field, invalid_value) in [
-            (0, 2), // side
-            (1, 5), // order_type
-            (2, 4), // time in force
-            (3, 4), // self-trade prevention
-        ] {
-            match field {
-                0 => order.side = invalid_value,
-                1 => order.order_type = invalid_value,
-                2 => order.tif = invalid_value,
-                3 => order.stp_mode = invalid_value,
-                _ => unreachable!(),
-            }
+        // Exhaust the entire C u8 input space, not just the first invalid
+        // discriminant. Every malformed value must fail before mutating state.
+        for (field, first_invalid) in [(0, 2u8), (1, 5), (2, 4), (3, 4)] {
+            for invalid_value in first_invalid..=u8::MAX {
+                match field {
+                    0 => order.side = invalid_value,
+                    1 => order.order_type = invalid_value,
+                    2 => order.tif = invalid_value,
+                    3 => order.stp_mode = invalid_value,
+                    _ => unreachable!(),
+                }
 
-            let result = unsafe { apex_engine_submit_order(engine_ptr, &order) };
-            assert_eq!(result, -1, "field {field} should be rejected");
+                let result = unsafe { apex_engine_submit_order(engine_ptr, &order) };
+                assert_eq!(
+                    result, -1,
+                    "field {field} value {invalid_value} should be rejected"
+                );
 
-            match field {
-                0 => order.side = 0,
-                1 => order.order_type = 0,
-                2 => order.tif = 0,
-                3 => order.stp_mode = 0,
-                _ => unreachable!(),
+                match field {
+                    0 => order.side = 0,
+                    1 => order.order_type = 0,
+                    2 => order.tif = 0,
+                    3 => order.stp_mode = 0,
+                    _ => unreachable!(),
+                }
             }
         }
 
