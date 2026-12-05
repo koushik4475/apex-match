@@ -21,6 +21,8 @@ def validate_lockfile(data):
     seen = set()
     local = []
     for package in packages:
+        if not isinstance(package, dict):
+            raise ValueError("locked package entry must be a table")
         name, version = package.get("name"), package.get("version")
         if not isinstance(name, str) or not name or not isinstance(version, str) or not version:
             raise ValueError("package missing name/version")
@@ -51,6 +53,13 @@ class LockfileSourceIntegrityTests(unittest.TestCase):
     def test_repository_lockfile(self):
         with (ROOT / "Cargo.lock").open("rb") as f:
             validate_lockfile(tomllib.load(f))
+
+    def test_reject_malformed_package_entry(self):
+        for entry in (None, "invalid", 42, []):
+            with self.subTest(entry=entry):
+                self.valid["package"][1] = entry
+                with self.assertRaisesRegex(ValueError, "must be a table"):
+                    validate_lockfile(self.valid)
 
     def test_reject_git_dependency(self):
         self.valid["package"][1]["source"] = "git+https://example.invalid/repo"
