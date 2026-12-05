@@ -13,6 +13,8 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
 
 def validate_lockfile(data):
+    if not isinstance(data, dict):
+        raise ValueError("Cargo.lock root must be a table")
     if data.get("version") != 4:
         raise ValueError("Cargo.lock must use lockfile version 4")
     packages = data.get("package")
@@ -49,6 +51,12 @@ class LockfileSourceIntegrityTests(unittest.TestCase):
             {"name": "apex-match", "version": "0.1.0"},
             {"name": "sample", "version": "1.0.0", "source": REGISTRY, "checksum": "a" * 64},
         ]}
+
+    def test_reject_malformed_root(self):
+        for root in (None, [], "invalid", 42):
+            with self.subTest(root=root):
+                with self.assertRaisesRegex(ValueError, "root must be a table"):
+                    validate_lockfile(root)
 
     def test_repository_lockfile(self):
         with (ROOT / "Cargo.lock").open("rb") as f:
