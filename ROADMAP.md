@@ -219,3 +219,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #51 merged as `6bbd6e64eb09aab599a04c3629df7daac52dffa3` after all five exact-head jobs passed for `69321dcecbaf39a93152841ef1a2814659a82bb7` (Actions run [47530611857](https://github.com/koushik4475/apex-match/actions/runs/47530611857)); lockfile tests passed (15) and all three platform lockfiles matched.
 - [ ] Validate the follow-up FFI regression for a reused caller-owned L2 snapshot buffer when the final *ask* is cancelled, complementing the merged bid-side regression. Require all five exact-head CI jobs and code review before merge.
 - [ ] Phase 1 remains open pending transitive dependency-license and advisory auditing, unsafe FFI pointer/lifetime and panic-boundary review, and API contract validation. Never infer memory safety from tests using valid pointers; forged/dangling handles remain outside the safe C ABI contract.
+
+## Phase 1 native C ABI follow-up (2026-12-05)
+- [x] PR #52 merged at `19ea3f5ef891630fa72fa99387707fc7f2029ad9` after all five jobs passed on exact head `226f9225f072fa127984a428f27936303b72c85f` (Actions [47535963788](https://github.com/koushik4475/apex-match/actions/runs/47535963788)).
+- [ ] Validate the linked native C ABI regression for reusing one L2 snapshot buffer through bid and ask cancellation; require all five exact-head CI jobs before merging.
+- [ ] Complete transitive dependency-license and advisory audit, unsafe pointer/lifetime and panic-abort review, and public API contract audit. Earlier pending statements about canonical Cargo.lock and old PRs are historical; current GitHub state is authoritative.
