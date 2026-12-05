@@ -166,3 +166,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #41 merged as `ca11c641e38f7516fc0d1db08bbd4e4db7641703`; post-merge push run 47460605206 passed all five jobs (Ubuntu, Windows, macOS, native C/C++ FFI, canonical lockfile).
 - [ ] Integrate the release-profile regression guard after exact-head CI and review. `scripts/test_release_profile_policy.py` verifies Cargo release `panic = "abort"`, `overflow-checks = true`, and absence of an unreviewed inherited release profile; CI runs it on each OS before optimized regression tests.
 - [ ] These configuration tests do not prove FFI unwind safety, memory safety, dependency-license compliance, or recovery after abort. Audit those separately, including locked transitive dependencies and advisory findings, before Phase 1 exit.
+
+## Phase 1 dependency source integrity (2026-12-05)
+- [x] PR #42 merged at `66334ec6adb8785551440d53ce90656f0a944754`; post-merge Actions run 47473091810 passed Ubuntu, Windows, macOS, native C/C++ FFI, and canonical lockfile comparison.
+- [ ] Integrate `scripts/test_lockfile_source_integrity.py` after exact-head CI. It rejects unexpected local packages, non-crates.io sources, duplicate package identities, invalid checksums and lockfile version drift; CI executes it on all three OSes.
+- [ ] Run a separate complete dependency-license and vulnerability-advisory audit (including transitive crates). A pinned checksum is **not** a security or license approval. Audit FFI pointer safety and runtime panic boundaries before Phase 1 exit.
