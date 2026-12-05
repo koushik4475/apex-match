@@ -85,7 +85,63 @@ int main(void) {
     assert(apex_engine_submit_order(engine, &order) == -1);
     order.stp_mode = APEX_STP_NONE;
     assert(apex_engine_submit_order(engine, &order) == 0);
+    /* Reuse one native C snapshot buffer across both sides and cancellations.
+     * A successful snapshot must clear all slots beyond the reported counts. */
+    apex_l2_snapshot_t reused = {0};
+    for (size_t i = 0; i < 50; ++i) {
+        reused.bids[i].price = 999;
+        reused.bids[i].qty = 999;
+        reused.bids[i].order_count = 999;
+        reused.asks[i].price = 999;
+        reused.asks[i].qty = 999;
+        reused.asks[i].order_count = 999;
+    }
+    assert(apex_engine_get_l2_snapshot(engine, order.symbol_id, &reused) == 0);
+    assert(reused.bid_count == 1);
+    assert(reused.ask_count == 0);
+    assert(reused.bids[0].price == order.price);
+    assert(reused.bids[0].qty == order.qty);
+    for (size_t i = 1; i < 50; ++i) {
+        assert(reused.bids[i].price == 0);
+        assert(reused.bids[i].qty == 0);
+        assert(reused.bids[i].order_count == 0);
+    }
+    for (size_t i = 0; i < 50; ++i) {
+        assert(reused.asks[i].price == 0);
+        assert(reused.asks[i].qty == 0);
+        assert(reused.asks[i].order_count == 0);
+    }
     assert(apex_engine_cancel_order(engine, order.symbol_id, order.order_id) == 0);
+    assert(apex_engine_get_l2_snapshot(engine, order.symbol_id, &reused) == 0);
+    assert(reused.bid_count == 0);
+    assert(reused.ask_count == 0);
+    for (size_t i = 0; i < 50; ++i) {
+        assert(reused.bids[i].price == 0);
+        assert(reused.bids[i].qty == 0);
+        assert(reused.bids[i].order_count == 0);
+    }
+
+    order.order_id = 102;
+    order.side = APEX_SIDE_SELL;
+    assert(apex_engine_submit_order(engine, &order) == 0);
+    assert(apex_engine_get_l2_snapshot(engine, order.symbol_id, &reused) == 0);
+    assert(reused.bid_count == 0);
+    assert(reused.ask_count == 1);
+    assert(reused.asks[0].price == order.price);
+    assert(reused.asks[0].qty == order.qty);
+    assert(apex_engine_cancel_order(engine, order.symbol_id, order.order_id) == 0);
+    assert(apex_engine_get_l2_snapshot(engine, order.symbol_id, &reused) == 0);
+    assert(reused.bid_count == 0);
+    assert(reused.ask_count == 0);
+    for (size_t i = 0; i < 50; ++i) {
+        assert(reused.bids[i].price == 0);
+        assert(reused.bids[i].qty == 0);
+        assert(reused.bids[i].order_count == 0);
+        assert(reused.asks[i].price == 0);
+        assert(reused.asks[i].qty == 0);
+        assert(reused.asks[i].order_count == 0);
+    }
+    order.side = APEX_SIDE_BUY;
     assert(apex_engine_poll(engine, 16) >= 0);
     apex_engine_destroy(engine);
 
