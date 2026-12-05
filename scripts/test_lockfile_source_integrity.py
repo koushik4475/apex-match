@@ -27,6 +27,8 @@ def validate_lockfile(data):
         if not isinstance(name, str) or not name or not isinstance(version, str) or not version:
             raise ValueError("package missing name/version")
         source = package.get("source")
+        if source is not None and (not isinstance(source, str) or source != REGISTRY):
+            raise ValueError(f"unapproved dependency source: {name} {source}")
         key = (name, version, source)
         if key in seen:
             raise ValueError(f"duplicate locked package: {name} {version}")
@@ -35,8 +37,6 @@ def validate_lockfile(data):
             if "checksum" in package:
                 raise ValueError(f"local package has checksum: {name}")
             local.append((name, version))
-        elif source != REGISTRY:
-            raise ValueError(f"unapproved dependency source: {name} {source}")
         elif not isinstance(package.get("checksum"), str) or not SHA256.fullmatch(package["checksum"]):
             raise ValueError(f"missing or invalid registry checksum: {name}")
     if local != [("apex-match", "0.1.0")]:
@@ -65,6 +65,13 @@ class LockfileSourceIntegrityTests(unittest.TestCase):
         self.valid["package"][1]["source"] = "git+https://example.invalid/repo"
         with self.assertRaisesRegex(ValueError, "unapproved"):
             validate_lockfile(self.valid)
+
+    def test_reject_non_string_source(self):
+        for source in ([], {}, 42, False):
+            with self.subTest(source=source):
+                self.valid["package"][1]["source"] = source
+                with self.assertRaisesRegex(ValueError, "unapproved dependency source"):
+                    validate_lockfile(self.valid)
 
     def test_reject_missing_checksum(self):
         del self.valid["package"][1]["checksum"]
