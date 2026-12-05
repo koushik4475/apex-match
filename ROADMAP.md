@@ -176,3 +176,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #43 merged as `3b4bebe1e22fa400be3ba7e99385217e0cd6cce9` after all five jobs passed for exact head `74cdee6f70413baf61a164833e2d77bb7869b9de` (Actions run 47478674855); seven lockfile-source tests passed on Ubuntu.
 - [ ] Validate the follow-up regression for non-table Cargo.lock package entries across all required CI jobs before merging. This makes malformed input fail with a stable validation error rather than an accidental AttributeError.
 - [ ] Complete transitive dependency license/advisory audit, FFI pointer safety review and runtime panic-boundary verification before Phase 1 exit.
+
+## Phase 1 malformed dependency source hardening (2026-12-05)
+- [x] PR #44 merged at `194d01510ed58f66523299cb7a2285f3faa5fd62` after all five checks passed on head `bfe10593e6b71610c30e842030ec4cd54a3fe8f8` (Actions run 47484031209). Ubuntu ran eight lockfile-integrity tests; platform lockfiles were byte-identical.
+- [ ] Validate and merge non-string `source` rejection regression. Previously list/map source values could cause an incidental unhashable-type TypeError while forming the duplicate-detection key; reject explicitly before hashing.
+- [ ] Finish transitive license/advisory audit, FFI safety and panic-boundary audit before Phase 1 exit.
