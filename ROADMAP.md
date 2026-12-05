@@ -187,3 +187,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #45 merged at `335922236d4ab5c264e1540a8f871119cea5a63d` after all five checks passed on exact head `c918c4f43bc5163bfc4d8427fa7d907f64d8e406` (Actions run 47488586149). The lockfile validator rejects non-string source values deterministically.
 - [ ] Validate Node.js 24-compatible GitHub Actions major-version upgrades (checkout/cache/upload-artifact/download-artifact to v5) on Ubuntu, Windows, macOS, C FFI and lockfile comparison before merging. Existing CI logs warn that Node.js 20 actions are deprecated.
 - [ ] Finish transitive dependency license/advisory audit, deeper FFI pointer safety and runtime panic-boundary verification before Phase 1 exit.
+
+## Phase 1 CI checkpoint (2026-12-05)
+- [x] PR #46 merged at `539f64e5cbb8693a6e1e430bbbd8d4ab957cd712` after all five checks passed for exact head `e5c2f98a4dc36d4ba4b4108f293580a4b71fc197` (Actions run 47493785572). Residual Node.js 20 deprecation warnings still appear for artifact actions despite v5; investigate upstream runtime metadata before declaring warning eliminated.
+- [ ] Validate malformed top-level Cargo.lock table rejection and its regression test on all five CI jobs before merge.
+- [ ] Complete dependency-license/advisory, unsafe FFI, and runtime panic-boundary audits before Phase 1 exit.
