@@ -501,4 +501,73 @@ mod tests {
             apex_engine_destroy(engine_ptr);
         }
     }
+    #[test]
+    fn invalid_c_discriminants_preserve_existing_resting_order() {
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let resting = valid_order();
+        let mut snapshot = ApexL2SnapshotC {
+            symbol_id: 0,
+            sequence: 0,
+            timestamp_ns: 0,
+            bid_count: 0,
+            ask_count: 0,
+            bids: std::array::from_fn(|_| ApexL2LevelC {
+                price: 0,
+                qty: 0,
+                order_count: 0,
+            }),
+            asks: std::array::from_fn(|_| ApexL2LevelC {
+                price: 0,
+                qty: 0,
+                order_count: 0,
+            }),
+        };
+
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &resting), 0);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, resting.symbol_id, &mut snapshot),
+                0
+            );
+            let initial_sequence = snapshot.sequence;
+            let initial_processed =
+                (*(engine as *mut MatchingEngine)).metrics.orders_processed;
+
+            for field in 0..4 {
+                let mut invalid = valid_order();
+                invalid.order_id = 100 + field;
+                invalid.side = 1;
+                match field {
+                    0 => invalid.side = u8::MAX,
+                    1 => invalid.order_type = u8::MAX,
+                    2 => invalid.tif = u8::MAX,
+                    3 => invalid.stp_mode = u8::MAX,
+                    _ => unreachable!(),
+                }
+                assert_eq!(apex_engine_submit_order(engine, &invalid), -1);
+                assert_eq!(
+                    apex_engine_get_l2_snapshot(engine, resting.symbol_id, &mut snapshot),
+                    0
+                );
+                assert_eq!(snapshot.sequence, initial_sequence);
+                assert_eq!(snapshot.bid_count, 1);
+                assert_eq!(snapshot.ask_count, 0);
+                assert_eq!(snapshot.bids[0].price, resting.price);
+                assert_eq!(snapshot.bids[0].qty, resting.qty);
+                assert_eq!(snapshot.bids[0].order_count, 1);
+                assert_eq!(
+                    (*(engine as *mut MatchingEngine)).metrics.orders_processed,
+                    initial_processed
+                );
+            }
+
+            assert_eq!(
+                apex_engine_cancel_order(engine, resting.symbol_id, resting.order_id),
+                0
+            );
+            apex_engine_destroy(engine);
+        }
+    }
+
 }
