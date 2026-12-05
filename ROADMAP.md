@@ -209,3 +209,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #49 merged at `cfbb9de7eccd0b8a7c6237ef634a42e090960418` after all five exact-head checks passed for `1c35a024837cd26763ec117d78425d02360ce7a1` (Actions run 47509416454). Invalid discriminants are exhaustively tested on an empty engine.
 - [ ] Verify invalid C order discriminants also preserve a populated resting book, sequence and processed-order metrics; run all five exact-head CI jobs before merging.
 - [ ] Phase 1 exit still requires dependency license/advisory review, unsafe FFI pointer/lifetime audit and runtime panic-boundary verification. No live trading or deployment is authorized.
+
+## Phase 1 snapshot-buffer regression checkpoint (2026-12-05)
+- [x] PR #50 merged at `4f6a7a1187ca53092155c9f931a1b72608293377`; post-merge `main` CI run [47524981898](https://github.com/koushik4475/apex-match/actions/runs/47524981898) passed all five jobs on that exact SHA.
+- [ ] Validate the new regression that reuses an L2 caller buffer after canceling its final resting order. It must clear previously populated bid levels and preserve zero counts. Require five passing exact-head CI jobs before merging this follow-up.
+- [ ] Complete transitive dependency-license/advisory audit, remaining unsafe pointer/lifetime and panic-boundary review, and public API contract audit before closing Phase 1. Earlier pending PR references are historical; use current GitHub state for merge decisions.
