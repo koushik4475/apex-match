@@ -171,3 +171,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #42 merged at `66334ec6adb8785551440d53ce90656f0a944754`; post-merge Actions run 47473091810 passed Ubuntu, Windows, macOS, native C/C++ FFI, and canonical lockfile comparison.
 - [ ] Integrate `scripts/test_lockfile_source_integrity.py` after exact-head CI. It rejects unexpected local packages, non-crates.io sources, duplicate package identities, invalid checksums and lockfile version drift; CI executes it on all three OSes.
 - [ ] Run a separate complete dependency-license and vulnerability-advisory audit (including transitive crates). A pinned checksum is **not** a security or license approval. Audit FFI pointer safety and runtime panic boundaries before Phase 1 exit.
+
+## Phase 1 lockfile malformed-entry hardening (2026-12-05)
+- [x] PR #43 merged as `3b4bebe1e22fa400be3ba7e99385217e0cd6cce9` after all five jobs passed for exact head `74cdee6f70413baf61a164833e2d77bb7869b9de` (Actions run 47478674855); seven lockfile-source tests passed on Ubuntu.
+- [ ] Validate the follow-up regression for non-table Cargo.lock package entries across all required CI jobs before merging. This makes malformed input fail with a stable validation error rather than an accidental AttributeError.
+- [ ] Complete transitive dependency license/advisory audit, FFI pointer safety review and runtime panic-boundary verification before Phase 1 exit.
