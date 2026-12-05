@@ -101,6 +101,8 @@ int main(void) {
     assert(reused.ask_count == 0);
     assert(reused.bids[0].price == order.price);
     assert(reused.bids[0].qty == order.qty);
+    assert(reused.symbol_id == order.symbol_id);
+    assert(reused.bids[0].order_count == 1);
     for (size_t i = 1; i < 50; ++i) {
         assert(reused.bids[i].price == 0);
         assert(reused.bids[i].qty == 0);
@@ -115,6 +117,7 @@ int main(void) {
     assert(apex_engine_get_l2_snapshot(engine, order.symbol_id, &reused) == 0);
     assert(reused.bid_count == 0);
     assert(reused.ask_count == 0);
+    assert(reused.symbol_id == order.symbol_id);
     for (size_t i = 0; i < 50; ++i) {
         assert(reused.bids[i].price == 0);
         assert(reused.bids[i].qty == 0);
@@ -129,6 +132,8 @@ int main(void) {
     assert(reused.ask_count == 1);
     assert(reused.asks[0].price == order.price);
     assert(reused.asks[0].qty == order.qty);
+    assert(reused.symbol_id == order.symbol_id);
+    assert(reused.asks[0].order_count == 1);
     assert(apex_engine_cancel_order(engine, order.symbol_id, order.order_id) == 0);
     assert(apex_engine_get_l2_snapshot(engine, order.symbol_id, &reused) == 0);
     assert(reused.bid_count == 0);
