@@ -181,3 +181,9 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #44 merged at `194d01510ed58f66523299cb7a2285f3faa5fd62` after all five checks passed on head `bfe10593e6b71610c30e842030ec4cd54a3fe8f8` (Actions run 47484031209). Ubuntu ran eight lockfile-integrity tests; platform lockfiles were byte-identical.
 - [ ] Validate and merge non-string `source` rejection regression. Previously list/map source values could cause an incidental unhashable-type TypeError while forming the duplicate-detection key; reject explicitly before hashing.
 - [ ] Finish transitive license/advisory audit, FFI safety and panic-boundary audit before Phase 1 exit.
+
+
+## Phase 1 GitHub Actions runtime maintenance (2026-12-05)
+- [x] PR #45 merged at `335922236d4ab5c264e1540a8f871119cea5a63d` after all five checks passed on exact head `c918c4f43bc5163bfc4d8427fa7d907f64d8e406` (Actions run 47488586149). The lockfile validator rejects non-string source values deterministically.
+- [ ] Validate Node.js 24-compatible GitHub Actions major-version upgrades (checkout/cache/upload-artifact/download-artifact to v5) on Ubuntu, Windows, macOS, C FFI and lockfile comparison before merging. Existing CI logs warn that Node.js 20 actions are deprecated.
+- [ ] Finish transitive dependency license/advisory audit, deeper FFI pointer safety and runtime panic-boundary verification before Phase 1 exit.
