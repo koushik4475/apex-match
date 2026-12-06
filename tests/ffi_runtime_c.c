@@ -23,6 +23,11 @@ int main(void) {
     assert(apex_engine_get_l2_snapshot(NULL, 1, &snapshot) == -1);
     apex_engine_destroy(NULL);
 
+    /* Malicious C capacities must fail before power-of-two rounding or
+     * attempting an unbounded allocation in panic=abort release builds. */
+    assert(apex_engine_create(SIZE_MAX) == NULL);
+    assert(apex_engine_create(((size_t)1 << 20) + 1) == NULL);
+
     apex_engine_t *engine = apex_engine_create(16);
     assert(engine != NULL);
     assert(apex_engine_submit_order(engine, NULL) == -1);
