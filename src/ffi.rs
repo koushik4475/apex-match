@@ -584,6 +584,22 @@ mod tests {
     }
 
     #[test]
+    fn ffi_cancel_missing_order_reports_failure_without_poisoning_engine() {
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let order = valid_order();
+        unsafe {
+            // A missing order is an engine-level rejection, not a pointer error.
+            assert_eq!(apex_engine_cancel_order(engine, order.symbol_id, order.order_id), -2);
+            // The rejected cancellation must not prevent the normal lifecycle.
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            assert_eq!(apex_engine_cancel_order(engine, order.symbol_id, order.order_id), 0);
+            assert_eq!(apex_engine_cancel_order(engine, order.symbol_id, order.order_id), -2);
+            apex_engine_destroy(engine);
+        }
+    }
+
+    #[test]
     fn ffi_create_submit_cancel_poll_smoke_test() {
         let engine = apex_engine_create(16);
         assert!(!engine.is_null());
