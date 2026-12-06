@@ -54,6 +54,18 @@ class ReviewTests(unittest.TestCase):
         )
         self.assertFalse(result["approved"])
 
+    def test_non_spdx_placeholders_require_review(self):
+        for license_text in ("UNKNOWN", "unlicensed", "Proprietary", "SEE LICENSE IN LICENSE", "  unknown  "):
+            with self.subTest(license=license_text):
+                result = review([{"name": "placeholder", "version": "1", "license": license_text}])
+                self.assertIn("non-spdx-license-placeholder", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_standard_spdx_expression_remains_unflagged(self):
+        result = review([{"name": "standard", "version": "1", "license": "Apache-2.0 OR MIT"}])
+        self.assertEqual(result["flagged"], [])
+        self.assertFalse(result["approved"])
+
     def test_invalid_inventory_fails_closed(self):
         for data in ({}, [None], [{"name": "bad", "version": 1}], [{"name": "bad", "version": "1", "license": 4}]):
             with self.subTest(data=data), self.assertRaises(ValueError):
