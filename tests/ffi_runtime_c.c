@@ -26,7 +26,9 @@ int main(void) {
     /* Malicious C capacities must fail before power-of-two rounding or
      * attempting an unbounded allocation in panic=abort release builds. */
     assert(apex_engine_create(SIZE_MAX) == NULL);
-    assert(apex_engine_create(((size_t)1 << 20) + 1) == NULL);
+    assert(apex_engine_create(APEX_MAX_RING_BUFFER_CAPACITY + 1) == NULL);
+    assert(APEX_DEFAULT_RING_BUFFER_CAPACITY == (size_t)65536);
+    assert(APEX_MAX_RING_BUFFER_CAPACITY == (size_t)1048576);
 
     apex_engine_t *engine = apex_engine_create(16);
     assert(engine != NULL);
