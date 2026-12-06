@@ -293,6 +293,23 @@ mod tests {
     }
 
     #[test]
+    fn ffi_create_accepts_zero_as_documented_default_capacity() {
+        // Zero is a supported request for the default capacity, not an
+        // invalid handle or an attempt to create a zero-sized ring.
+        let engine = apex_engine_create(0);
+        assert!(!engine.is_null());
+        let order = valid_order();
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                0
+            );
+            apex_engine_destroy(engine);
+        }
+    }
+
+    #[test]
     fn ffi_create_rejects_oversized_capacities_without_panicking() {
         assert!(apex_engine_create(usize::MAX).is_null());
         assert!(apex_engine_create((1 << 20) + 1).is_null());
