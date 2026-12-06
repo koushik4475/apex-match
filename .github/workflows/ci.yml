@@ -95,13 +95,18 @@ jobs:
           mkdir -p audit-artifacts
           python scripts/dependency_license_inventory.py > audit-artifacts/cargo-license-inventory.json
           python -m json.tool audit-artifacts/cargo-license-inventory.json > /dev/null
+          python -m unittest discover -s scripts -p 'test_license_review_report.py'
+          python scripts/license_review_report.py audit-artifacts/cargo-license-inventory.json > audit-artifacts/cargo-license-review.json
+          python -m json.tool audit-artifacts/cargo-license-review.json > /dev/null
 
       - name: Archive locked dependency license inventory (Ubuntu)
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v5
         with:
           name: cargo-license-inventory
-          path: audit-artifacts/cargo-license-inventory.json
+          path: |
+            audit-artifacts/cargo-license-inventory.json
+            audit-artifacts/cargo-license-review.json
           if-no-files-found: error
           retention-days: 30
 
