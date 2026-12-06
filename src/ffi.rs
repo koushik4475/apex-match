@@ -548,20 +548,28 @@ mod tests {
         // value and the maximum byte value.
         for invalid in [2_u8, u8::MAX] {
             order.side = invalid;
-            unsafe { assert_eq!(apex_engine_submit_order(engine, &order), -1); }
+            unsafe {
+                assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            }
             order.side = 0;
         }
         for invalid in [5_u8, u8::MAX] {
             order.order_type = invalid;
-            unsafe { assert_eq!(apex_engine_submit_order(engine, &order), -1); }
+            unsafe {
+                assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            }
             order.order_type = 0;
         }
         for invalid in [4_u8, u8::MAX] {
             order.tif = invalid;
-            unsafe { assert_eq!(apex_engine_submit_order(engine, &order), -1); }
+            unsafe {
+                assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            }
             order.tif = 0;
             order.stp_mode = invalid;
-            unsafe { assert_eq!(apex_engine_submit_order(engine, &order), -1); }
+            unsafe {
+                assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            }
             order.stp_mode = 0;
         }
         // No rejected submission may have inserted the order or consumed its ID.
