@@ -323,3 +323,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #71 merged at `9acf7e0a8cd7765528ed3d2e924d3b59d9b6ec9b` after all five jobs passed for exact head `bdcb0dc5d2db2ebc74b77c72d32be46e8f6f9483` (Actions run 47679366803); invalid C order discriminants are checked before mutable engine access.
 - [ ] Independently validate every invalid C order discriminant (side, order type, TIF, STP) and subsequent valid lifecycle via the new regression PR; require exact-head five-job CI before merge.
 - [ ] Finish FFI ownership, aliasing, concurrent-access and panic-abort audit, public API contract validation, independent vulnerability advisory scan and human license approval before Phase 1 exit.
+
+## Phase 1 public constructor capacity contract (2026-12-07)
+- [x] Verified `main` `839c5846d647c661ee4e07178d01f034fba2b474`, no open PRs, and five successful jobs in [push run 47697439563](https://github.com/koushik4475/apex-match/actions/runs/47697439563).
+- [ ] Publish the existing FFI constructor default and upper capacity bounds in the C header; linked C regression uses the public limit rather than a duplicated magic number. This change requires exact-head five-job CI and review before merge.
+- [ ] Independently audit RustSec advisories and license text, FFI ownership/concurrency/abort and public API contracts before Phase 1 signoff. No release/deployment claim.
