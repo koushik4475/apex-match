@@ -540,6 +540,50 @@ mod tests {
     }
 
     #[test]
+    fn ffi_rejects_every_invalid_discriminant_without_mutating_book() {
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let mut order = valid_order();
+        // Check each C enum independently, including the first out-of-range
+        // value and the maximum byte value.
+        for invalid in [2_u8, u8::MAX] {
+            order.side = invalid;
+            unsafe {
+                assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            }
+            order.side = 0;
+        }
+        for invalid in [5_u8, u8::MAX] {
+            order.order_type = invalid;
+            unsafe {
+                assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            }
+            order.order_type = 0;
+        }
+        for invalid in [4_u8, u8::MAX] {
+            order.tif = invalid;
+            unsafe {
+                assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            }
+            order.tif = 0;
+            order.stp_mode = invalid;
+            unsafe {
+                assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            }
+            order.stp_mode = 0;
+        }
+        // No rejected submission may have inserted the order or consumed its ID.
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                0
+            );
+            apex_engine_destroy(engine);
+        }
+    }
+
+    #[test]
     fn ffi_create_submit_cancel_poll_smoke_test() {
         let engine = apex_engine_create(16);
         assert!(!engine.is_null());
