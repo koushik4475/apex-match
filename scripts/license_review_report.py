@@ -7,6 +7,8 @@ import sys
 def review(inventory):
     if not isinstance(inventory, list):
         raise ValueError("inventory must be a list")
+    if not inventory:
+        raise ValueError("inventory must not be empty")
     flagged = []
     seen = set()
     for item in inventory:
