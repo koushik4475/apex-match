@@ -90,14 +90,13 @@ pub unsafe extern "C" fn apex_engine_submit_order(
         if engine_ptr.is_null() || order.is_null() {
             return -1;
         }
-        let engine = &mut *(engine_ptr as *mut MatchingEngine);
+        // Validate the caller-owned order before borrowing the engine mutably.
+        // Malformed discriminants must never enter the matching engine.
         let o = &*order;
-
-        // C callers can pass arbitrary integer discriminants. Reject unknown values
-        // instead of silently translating malformed input into a valid order.
         if o.side > 1 || o.order_type > 4 || o.tif > 3 || o.stp_mode > 3 {
             return -1;
         }
+        let engine = &mut *(engine_ptr as *mut MatchingEngine);
 
         let side = match o.side {
             0 => Side::Buy,
@@ -518,6 +517,24 @@ mod tests {
             for level in &snapshot.asks {
                 assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
             }
+            apex_engine_destroy(engine);
+        }
+    }
+
+    #[test]
+    fn ffi_rejected_order_does_not_poison_following_valid_submission() {
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let mut order = valid_order();
+        order.order_type = u8::MAX;
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            order.order_type = 0;
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                0
+            );
             apex_engine_destroy(engine);
         }
     }
