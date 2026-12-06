@@ -1,0 +1,43 @@
+"""Summarize Cargo license inventory for human review; never grant license approval."""
+import json
+import sys
+
+
+def review(inventory):
+    if not isinstance(inventory, list):
+        raise ValueError("inventory must be a list")
+    flagged = []
+    for item in inventory:
+        if not isinstance(item, dict):
+            raise ValueError("inventory entry must be an object")
+        name, version = item.get("name"), item.get("version")
+        if not isinstance(name, str) or not name or not isinstance(version, str) or not version:
+            raise ValueError("inventory entry requires name and version")
+        license_text, license_file = item.get("license"), item.get("license_file")
+        if license_text is not None and not isinstance(license_text, str):
+            raise ValueError("license must be text or null")
+        if license_file is not None and not isinstance(license_file, str):
+            raise ValueError("license_file must be text or null")
+        reasons = []
+        if not (license_text or "").strip() and not (license_file or "").strip():
+            reasons.append("missing-license-metadata")
+        if "/" in (license_text or ""):
+            reasons.append("legacy-slash-license-expression")
+        if (license_file or "").strip():
+            reasons.append("license-file-requires-review")
+        if reasons:
+            flagged.append({"name": name, "version": version, "reasons": reasons})
+    return {"package_count": len(inventory), "flagged": sorted(flagged, key=lambda x: (x["name"], x["version"])), "approved": False}
+
+
+def main():
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: python scripts/license_review_report.py inventory.json")
+    with open(sys.argv[1], encoding="utf-8") as file:
+        report = review(json.load(file))
+    json.dump(report, sys.stdout, indent=2, sort_keys=True)
+    sys.stdout.write("\n")
+
+
+if __name__ == "__main__":
+    main()

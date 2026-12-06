@@ -256,3 +256,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [ ] Execute the *actual* `cargo metadata --locked` inventory in Ubuntu CI and archive the JSON as a 30-day workflow artifact. This PR introduces the job; its result must be verified before merging.
 - [ ] Download and review the complete archived inventory against an approved SPDX/license-file policy. A successful artifact upload is **not** license approval; artifact retention is time-limited.
 - [ ] Perform independent vulnerability advisory scanning, unsafe FFI pointer/lifetime and panic-abort review, and public API contract review. Phase 1 and later phases remain incomplete.
+
+## Phase 1 dependency inventory review report (2026-12-06)
+- [x] PR #59 merged as `8b7267d084504f58561753b1e4d2c56e9dda155b` after five exact-head CI jobs passed on `c6b253950952a776b594ddfd24f4ccc72f2e93a8` (Actions [47587700128](https://github.com/koushik4475/apex-match/actions/runs/47587700128)). Downloaded and inspected artifact 15961341497: 88 packages (87 third-party), zero missing license metadata, no duplicate package identities. Some crates use legacy slash-separated license expressions, so this is not SPDX approval.
+- [ ] Validate and merge conservative review-report generator: flags legacy slash syntax, missing metadata, and license-file entries; always records `approved: false`. Archive report with inventory after exact-head CI passes.
+- [ ] Independently verify license texts and expressions against an approved policy, run vulnerability-advisory scan, audit FFI lifetimes/panic-abort and public API contracts. Phase 1 and subsequent phases remain incomplete.
