@@ -87,6 +87,24 @@ jobs:
       - name: Test dependency license inventory generator
         run: python -m unittest discover -s scripts -p 'test_dependency_license_inventory.py'
 
+      # Generate the actual locked dependency inventory, not only unit-test the parser.
+      - name: Generate locked dependency license inventory (Ubuntu)
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          mkdir -p audit-artifacts
+          python scripts/dependency_license_inventory.py > audit-artifacts/cargo-license-inventory.json
+          python -m json.tool audit-artifacts/cargo-license-inventory.json > /dev/null
+
+      - name: Archive locked dependency license inventory (Ubuntu)
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v5
+        with:
+          name: cargo-license-inventory
+          path: audit-artifacts/cargo-license-inventory.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Guard release panic and overflow policy
         run: python -m unittest discover -s scripts -p 'test_release_profile_policy.py'
 
