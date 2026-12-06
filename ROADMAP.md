@@ -296,3 +296,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #66 merged at `bec2c668094f2d8549ed2e1117e0c807389e30fe` after exact-head `9859df34d54e022b2c8f40ecdd31ff28df52eba6` passed all five jobs (run 47627741094).
 - [ ] Review SPDX `NONE` and bare `SEE LICENSE` / `SEE LICENCE` metadata as non-approval placeholders; regression coverage proposed on `phase1-license-none-placeholder-review`, subject to exact-head CI and review.
 - [ ] Complete independent RustSec advisory scan, human license-policy signoff, unsafe FFI/panic audit and API contract validation before Phase 1 exit.
+
+## Phase 1 inventory completeness checkpoint (2026-12-06)
+- [x] PR #67 merged at `6c841c2bf2a7994a13ab360a2cc5a135a481469c` after all five CI jobs passed for `b132320b88f59edf7a06e3f5e38d05bef18813d2` (Actions run 47638254793).
+- [ ] Reject empty license inventories so a broken upstream inventory generator cannot produce a misleading empty review report; regression test proposed in this branch, pending exact-head CI and review.
+- [ ] Complete independent vulnerability-advisory scan, human license-policy signoff, FFI lifetime/panic audit and public API contract review. Phases 1–6 and v1.0.0 release/deployment remain unverified.
