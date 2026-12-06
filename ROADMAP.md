@@ -266,3 +266,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #60 merged as `57775917b3318c7ad69549806bb54daea6785d1f` after five exact-head checks passed on `80251034e0ba5a1170921c8a3d3c5db3937cff77` (Actions [47593317449](https://github.com/koushik4475/apex-match/actions/runs/47593317449)); Ubuntu executed five report tests and archived inventory/review artifact 15962694658.
 - [ ] Validate duplicate package-identity rejection in review reports (name/version/source), preserve distinct sources, and reject malformed source metadata. Merge only after exact-head CI and patch review.
 - [ ] Independently audit SPDX/license texts and advisories, FFI lifetimes/panic-abort and public API contracts. No legal approval, Phase 1 completion, or v1.0.0 release is claimed.
+
+## Phase 1 license finding provenance (2026-12-06)
+- [x] PR #61 merged as `69c522995ba80670f3c583937e9763160e8b38a1` after five exact-head jobs passed for `072089c4743f4923110cf84054d2440416d53343` (Actions [47597689146](https://github.com/koushik4475/apex-match/actions/runs/47597689146)).
+- [ ] Preserve dependency source in each flagged license finding so packages with equal name/version but distinct sources remain distinguishable; test deterministic output. Await exact-head CI and patch review.
+- [ ] Complete independent SPDX/license-file policy and vulnerability advisory review, unsafe FFI/panic-abort audit, and public API contracts. Phase 1 and later phases remain incomplete.

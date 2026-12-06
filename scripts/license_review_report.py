@@ -34,8 +34,8 @@ def review(inventory):
         if (license_file or "").strip():
             reasons.append("license-file-requires-review")
         if reasons:
-            flagged.append({"name": name, "version": version, "reasons": reasons})
-    return {"package_count": len(inventory), "flagged": sorted(flagged, key=lambda x: (x["name"], x["version"])), "approved": False}
+            flagged.append({"name": name, "version": version, "source": source, "reasons": reasons})
+    return {"package_count": len(inventory), "flagged": sorted(flagged, key=lambda x: (x["name"], x["version"], x["source"] or "")), "approved": False}
 
 
 def main():
