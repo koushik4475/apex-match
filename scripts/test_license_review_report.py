@@ -41,6 +41,19 @@ class ReviewTests(unittest.TestCase):
             with self.subTest(source=source), self.assertRaises(ValueError):
                 review([{"name": "bad", "version": "1", "source": source}])
 
+    def test_flagged_packages_include_source_and_sort_deterministically(self):
+        packages = [
+            {"name": "same", "version": "1", "source": "registry+z", "license": None},
+            {"name": "same", "version": "1", "source": "registry+a", "license": None},
+            {"name": "local", "version": "1", "source": None, "license": None},
+        ]
+        result = review(packages)
+        self.assertEqual(
+            [(entry["name"], entry["source"]) for entry in result["flagged"]],
+            [("local", None), ("same", "registry+a"), ("same", "registry+z")],
+        )
+        self.assertFalse(result["approved"])
+
     def test_invalid_inventory_fails_closed(self):
         for data in ({}, [None], [{"name": "bad", "version": 1}], [{"name": "bad", "version": "1", "license": 4}]):
             with self.subTest(data=data), self.assertRaises(ValueError):
