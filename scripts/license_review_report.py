@@ -29,6 +29,8 @@ def review(inventory):
         reasons = []
         if not (license_text or "").strip() and not (license_file or "").strip():
             reasons.append("missing-license-metadata")
+        if (license_text or "").strip().lower() in {"unknown", "unlicensed", "proprietary", "see license in license"}:
+            reasons.append("non-spdx-license-placeholder")
         if "/" in (license_text or ""):
             reasons.append("legacy-slash-license-expression")
         if (license_file or "").strip():
