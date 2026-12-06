@@ -291,3 +291,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #65 merged as `1627aac645b78bbc3da6ae3c582ffe98f8955f51` after all five jobs passed for head `b24b2f18e703351caccccf10bdd8427cdfcaf753` (Actions run 47617385995).
 - [ ] Review this branch's detection of `NOASSERTION` and alternate `SEE LICENSE IN <filename>` placeholders; verify exact-head CI before merging.
 - [ ] Complete human license-policy review, independent vulnerability-advisory scan, unsafe FFI lifetime review and public API contract audit. A report with `approved: false` is not a policy approval.
+
+## Phase 1 license audit follow-up (2026-12-06)
+- [x] PR #66 merged at `bec2c668094f2d8549ed2e1117e0c807389e30fe` after exact-head `9859df34d54e022b2c8f40ecdd31ff28df52eba6` passed all five jobs (run 47627741094).
+- [ ] Review SPDX `NONE` and bare `SEE LICENSE` / `SEE LICENCE` metadata as non-approval placeholders; regression coverage proposed on `phase1-license-none-placeholder-review`, subject to exact-head CI and review.
+- [ ] Complete independent RustSec advisory scan, human license-policy signoff, unsafe FFI/panic audit and API contract validation before Phase 1 exit.
