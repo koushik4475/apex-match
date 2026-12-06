@@ -123,11 +123,18 @@ typedef struct {
     apex_l2_level_t  asks[50];
 } apex_l2_snapshot_t;
 
+/* Public constructor limits (entry count, not bytes). Zero selects the default. */
+#define APEX_DEFAULT_RING_BUFFER_CAPACITY ((size_t)65536)
+#define APEX_MAX_RING_BUFFER_CAPACITY ((size_t)1048576)
+
 /* Opaque pointer types */
 typedef struct apex_engine_s apex_engine_t;
 
 /* Matching Engine C Interface (paper trading only).
- * create: returns an owned handle on success; NULL may indicate a caught
+ * create: capacity 0 uses APEX_DEFAULT_RING_BUFFER_CAPACITY; capacities
+ * greater than APEX_MAX_RING_BUFFER_CAPACITY return NULL without allocation.
+ * Other positive capacities may be rounded up internally to a power of two.
+ * Returns an owned handle on success; NULL may indicate a caught
  * Rust panic in unwind builds. Allocation failure is not guaranteed to
  * return NULL: Rust's default allocation-error handler aborts the process.
  * destroy: accepts NULL; other pointers must be live handles from create.
