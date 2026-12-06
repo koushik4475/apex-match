@@ -328,3 +328,10 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] Verified `main` `839c5846d647c661ee4e07178d01f034fba2b474`, no open PRs, and five successful jobs in [push run 47697439563](https://github.com/koushik4475/apex-match/actions/runs/47697439563).
 - [ ] Publish the existing FFI constructor default and upper capacity bounds in the C header; linked C regression uses the public limit rather than a duplicated magic number. This change requires exact-head five-job CI and review before merge.
 - [ ] Independently audit RustSec advisories and license text, FFI ownership/concurrency/abort and public API contracts before Phase 1 signoff. No release/deployment claim.
+
+## Phase 1 cancellation error-code contract regression (2026-12-07)
+- [x] Verified `main` `bf4e2b7da887c632712f4d5977283278e89418ae`, no open PRs, and all five successful jobs in [push run 47710045045](https://github.com/koushik4475/apex-match/actions/runs/47710045045).
+- [x] Added Rust FFI regression asserting missing and repeated cancellation return `-2`, while a valid order can still be submitted and cancelled after the first rejection.
+- [ ] Require five successful exact-head CI jobs and patch review before merging this regression.
+- [ ] Main currently reports branch protection disabled; configure protection/rulesets through authorized repository administration rather than claiming protections are enforced.
+- [ ] Phase 1 still requires independent advisory scanning, human license-policy signoff, allocation/FFI ownership/concurrency/panic-abort audit and broader API contract validation. No phase 2–6 or v1.0.0 completion claim.
