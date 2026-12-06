@@ -126,6 +126,10 @@ class ReviewTests(unittest.TestCase):
             with self.subTest(item=item), self.assertRaises(ValueError):
                 review([item])
 
+    def test_empty_inventory_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, "inventory must not be empty"):
+            review([])
+
     def test_invalid_inventory_fails_closed(self):
         for data in ({}, [None], [{"name": "bad", "version": 1}], [{"name": "bad", "version": "1", "license": 4}]):
             with self.subTest(data=data), self.assertRaises(ValueError):
