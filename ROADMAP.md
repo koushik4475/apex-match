@@ -250,3 +250,9 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #57 merged as `2fb1e28f698a04cec4f13db4dbf851c2268c3471` after five exact-head jobs passed on `1707e5a51aa05ca100356eda268c176a980b1710` (Actions [47577120407](https://github.com/koushik4475/apex-match/actions/runs/47577120407)). The generator is tested in CI, but the actual resolved license inventory is not yet generated or approved.
 - [ ] Validate license-file-only third-party crates and malformed metadata on this follow-up PR; merge only after fresh exact-head CI.
 - [ ] Execute locked metadata inventory, archive results, review SPDX and license files, and run independent advisory audit. No approval or security clearance is implied.
+
+## Locked dependency-license inventory evidence (2026-12-06)
+- [x] PR #58 merged as `1eefea5a11f97ba8b682298be4b5a1ecd84d308b` after all five exact-head jobs passed for `cc084a247bf4e48ff0e5bd30592e773eb6e19f1c` (Actions [47582486846](https://github.com/koushik4475/apex-match/actions/runs/47582486846)). License-file-only dependency metadata and malformed metadata are covered by regression tests.
+- [ ] Execute the *actual* `cargo metadata --locked` inventory in Ubuntu CI and archive the JSON as a 30-day workflow artifact. This PR introduces the job; its result must be verified before merging.
+- [ ] Download and review the complete archived inventory against an approved SPDX/license-file policy. A successful artifact upload is **not** license approval; artifact retention is time-limited.
+- [ ] Perform independent vulnerability advisory scanning, unsafe FFI pointer/lifetime and panic-abort review, and public API contract review. Phase 1 and later phases remain incomplete.
