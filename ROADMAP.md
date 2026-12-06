@@ -306,3 +306,9 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] Inspected `apex_engine_create`: unchecked C `size_t` reaches `next_power_of_two()` and `Vec::with_capacity()`. In release `panic=abort`, `catch_unwind` cannot contain overflow panics or allocation aborts.
 - [ ] PR for capacity guard: reject capacities above 1,048,576 before rounding/allocation; add Rust and linked C regressions for `SIZE_MAX` and just-above-limit input. Require all five exact-head CI jobs and code review before merge.
 - [ ] This bounds *requested* capacity but does not guarantee allocation succeeds under memory pressure. Audit allocation-failure behavior, C handle ownership, and remaining FFI panic boundaries before declaring Phase 1 complete.
+
+## Phase 1 FFI default-capacity regression (2026-12-06)
+- [x] PR #69 merged at `ece97302eb2446fdb5f295c022b6ff512c3ac698` after five successful jobs on exact head `aed5a3c493d16bf9759e99bb1495613ca3497ed6` (Actions run 47654880091); linked C smoke test exercised oversized capacities.
+- [ ] Verify the supported zero-capacity constructor path through submit/cancel/destroy in the current PR, then merge only after exact-head CI and review.
+- [ ] Audit allocation failure, forged/dangling C handles, exclusive access and remaining panic-abort boundaries; a capacity limit does not make these safe.
+- [ ] Complete independent vulnerability advisory review, human license-policy signoff, public API contract review and remaining Phase 1 gates before starting Phase 2.
