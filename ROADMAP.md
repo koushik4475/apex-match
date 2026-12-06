@@ -318,3 +318,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] Proposed validating all four C order discriminants before creating an exclusive mutable engine reference; added rejected-then-valid submission/cancel regression.
 - [ ] Require exact-head CI (Ubuntu, Windows, macOS, native C/C++ FFI, canonical Cargo.lock) and review before merging this PR.
 - [ ] Remaining Phase 1 gates: independent advisory scan, human license approval, FFI ownership/concurrency/panic-abort and allocation-failure audit, public API contract validation. No Phase 2–6 or v1.0.0 deployment claims.
+
+## Phase 1 FFI regression checkpoint (2026-12-06)
+- [x] PR #71 merged at `9acf7e0a8cd7765528ed3d2e924d3b59d9b6ec9b` after all five jobs passed for exact head `bdcb0dc5d2db2ebc74b77c72d32be46e8f6f9483` (Actions run 47679366803); invalid C order discriminants are checked before mutable engine access.
+- [ ] Independently validate every invalid C order discriminant (side, order type, TIF, STP) and subsequent valid lifecycle via the new regression PR; require exact-head five-job CI before merge.
+- [ ] Finish FFI ownership, aliasing, concurrent-access and panic-abort audit, public API contract validation, independent vulnerability advisory scan and human license approval before Phase 1 exit.
