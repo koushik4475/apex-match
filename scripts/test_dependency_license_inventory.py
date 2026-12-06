@@ -24,6 +24,28 @@ class InventoryTests(unittest.TestCase):
         local = dict(self.package, source=None, license=None, license_file="LICENSE")
         self.assertEqual(inventory({"packages": [local]})[0]["license_file"], "LICENSE")
 
+    def test_registry_package_can_use_license_file_only(self):
+        package = dict(self.package, license=None, license_file="LICENSE.txt")
+        self.assertEqual(inventory({"packages": [package]})[0]["license_file"], "LICENSE.txt")
+
+    def test_missing_both_forms_of_license_fails(self):
+        package = dict(self.package, license=" ", license_file=" ")
+        with self.assertRaisesRegex(ValueError, "missing license metadata"):
+            inventory({"packages": [package]})
+
+    def test_malformed_metadata_types_fail(self):
+        cases = [
+            dict(self.package, source=42),
+            dict(self.package, license=42),
+            dict(self.package, license_file=42),
+        ]
+        for package in cases:
+            with self.subTest(package=package):
+                with self.assertRaises(ValueError):
+                    inventory({"packages": [package]})
+        with self.assertRaisesRegex(ValueError, "must be an object"):
+            inventory({"packages": [None]})
+
     def test_duplicate_fails(self):
         with self.assertRaisesRegex(ValueError, "duplicate package"):
             inventory({"packages": [self.package, dict(self.package)]})
