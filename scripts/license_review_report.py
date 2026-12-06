@@ -13,10 +13,10 @@ def review(inventory):
         if not isinstance(item, dict):
             raise ValueError("inventory entry must be an object")
         name, version = item.get("name"), item.get("version")
-        if not isinstance(name, str) or not name or not isinstance(version, str) or not version:
+        if not isinstance(name, str) or not name.strip() or not isinstance(version, str) or not version.strip():
             raise ValueError("inventory entry requires name and version")
         source = item.get("source")
-        if source is not None and (not isinstance(source, str) or not source):
+        if source is not None and (not isinstance(source, str) or not source.strip()):
             raise ValueError("source must be nonempty text or null")
         identity = (name, version, source)
         if identity in seen:

@@ -88,6 +88,16 @@ class ReviewTests(unittest.TestCase):
                 self.assertEqual(result["flagged"], [])
                 self.assertFalse(result["approved"])
 
+    def test_whitespace_only_identity_fields_fail_closed(self):
+        cases = [
+            {"name": " ", "version": "1", "license": "MIT"},
+            {"name": "valid", "version": "\t ", "license": "MIT"},
+            {"name": "valid", "version": "1", "source": "  ", "license": "MIT"},
+        ]
+        for item in cases:
+            with self.subTest(item=item), self.assertRaises(ValueError):
+                review([item])
+
     def test_invalid_inventory_fails_closed(self):
         for data in ({}, [None], [{"name": "bad", "version": 1}], [{"name": "bad", "version": "1", "license": 4}]):
             with self.subTest(data=data), self.assertRaises(ValueError):

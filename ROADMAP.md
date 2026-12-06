@@ -281,3 +281,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #63 merged at `416278f738c0fd090e41abefd9b0d815a701376f` after all five exact-head CI jobs passed for `b0af3ad5839f8a991d8f9be93a07913af7cdf4d3` (Actions [47608270699](https://github.com/koushik4475/apex-match/actions/runs/47608270699)).
 - [ ] Flag SPDX `LicenseRef-*` and `DocumentRef-*:LicenseRef-*` custom license references for human inspection; exact-head CI and code review required before merging.
 - [ ] Complete independent license-text/SPDX policy review and vulnerability-advisory scanning; unsafe FFI lifetime, panic-abort and public API contract audits remain open. No phase or release completion claim.
+
+## Phase 1 audit checkpoint (2026-12-06)
+- [x] PR #64 merged at `24e564f4677eb8a8cdee8ed5091b36f0b4720a9a` after five exact-head jobs passed on `e1908cdb59b104902126038027dd958cadb06fd5` (Actions run 47612821090). Custom SPDX license references are flagged for human review.
+- [ ] Reject whitespace-only package names, versions, and source identifiers in license reports (this feature branch); require exact-head CI and review before merge.
+- [ ] Complete independent vulnerability advisory and legal license-policy review, unsafe FFI pointer/lifetime and panic-abort audit, and public API contract validation before closing Phase 1.
