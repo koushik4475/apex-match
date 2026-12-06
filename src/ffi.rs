@@ -600,7 +600,10 @@ mod tests {
                 apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
                 0
             );
-            assert_eq!(apex_engine_cancel_order(engine, order.symbol_id, order.order_id), -2);
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                -2
+            );
             apex_engine_destroy(engine);
         }
     }
