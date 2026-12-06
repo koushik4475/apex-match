@@ -312,3 +312,9 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [ ] Verify the supported zero-capacity constructor path through submit/cancel/destroy in the current PR, then merge only after exact-head CI and review.
 - [ ] Audit allocation failure, forged/dangling C handles, exclusive access and remaining panic-abort boundaries; a capacity limit does not make these safe.
 - [ ] Complete independent vulnerability advisory review, human license-policy signoff, public API contract review and remaining Phase 1 gates before starting Phase 2.
+
+## Phase 1 FFI input-validation ordering (2026-12-06)
+- [x] Verified main `e3a9ada8dc888f184110fe24478f102ff96af98f` and five successful jobs in push run 47672496288; no open PRs before this branch.
+- [x] Proposed validating all four C order discriminants before creating an exclusive mutable engine reference; added rejected-then-valid submission/cancel regression.
+- [ ] Require exact-head CI (Ubuntu, Windows, macOS, native C/C++ FFI, canonical Cargo.lock) and review before merging this PR.
+- [ ] Remaining Phase 1 gates: independent advisory scan, human license approval, FFI ownership/concurrency/panic-abort and allocation-failure audit, public API contract validation. No Phase 2–6 or v1.0.0 deployment claims.
