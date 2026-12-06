@@ -61,6 +61,27 @@ class ReviewTests(unittest.TestCase):
                 self.assertIn("non-spdx-license-placeholder", result["flagged"][0]["reasons"])
                 self.assertFalse(result["approved"])
 
+    def test_license_reference_placeholders_require_manual_review(self):
+        for license_text in (
+            "NOASSERTION",
+            "noassertion",
+            "SEE LICENSE IN COPYING",
+            "See Licence In LICENSE.md",
+            "see license in vendor/LICENSE.txt",
+        ):
+            with self.subTest(license=license_text):
+                result = review([{"name": "placeholder", "version": "1", "license": license_text}])
+                self.assertIn("non-spdx-license-placeholder", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_non_placeholder_license_words_do_not_trigger_reference_rule(self):
+        for license_text in ("MIT", "Apache-2.0 OR MIT", "LicenseRef-Company"):
+            with self.subTest(license=license_text):
+                result = review([{"name": "example", "version": "1", "license": license_text}])
+                reasons = [reason for entry in result["flagged"] for reason in entry["reasons"]]
+                self.assertNotIn("non-spdx-license-placeholder", reasons)
+                self.assertFalse(result["approved"])
+
     def test_standard_spdx_expression_remains_unflagged(self):
         result = review([{"name": "standard", "version": "1", "license": "Apache-2.0 OR MIT"}])
         self.assertEqual(result["flagged"], [])

@@ -30,7 +30,7 @@ def review(inventory):
         reasons = []
         if not (license_text or "").strip() and not (license_file or "").strip():
             reasons.append("missing-license-metadata")
-        if (license_text or "").strip().lower() in {"unknown", "unlicensed", "proprietary", "see license in license"}:
+        if (license_text or "").strip().lower() in {"unknown", "unlicensed", "proprietary", "noassertion"} or re.fullmatch(r"see\s+licen[sc]e\s+in\s+\S+(?:\s+\S+)*", (license_text or "").strip(), re.IGNORECASE):
             reasons.append("non-spdx-license-placeholder")
         if re.search(r"(?<![A-Za-z0-9-])(?:LicenseRef-[A-Za-z0-9.-]+|DocumentRef-[A-Za-z0-9.-]+:LicenseRef-[A-Za-z0-9.-]+)(?![A-Za-z0-9.-])", license_text or "", re.IGNORECASE):
             reasons.append("custom-spdx-license-reference-requires-review")

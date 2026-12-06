@@ -286,3 +286,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #64 merged at `24e564f4677eb8a8cdee8ed5091b36f0b4720a9a` after five exact-head jobs passed on `e1908cdb59b104902126038027dd958cadb06fd5` (Actions run 47612821090). Custom SPDX license references are flagged for human review.
 - [ ] Reject whitespace-only package names, versions, and source identifiers in license reports (this feature branch); require exact-head CI and review before merge.
 - [ ] Complete independent vulnerability advisory and legal license-policy review, unsafe FFI pointer/lifetime and panic-abort audit, and public API contract validation before closing Phase 1.
+
+## Phase 1 dependency metadata checkpoint (2026-12-06)
+- [x] PR #65 merged as `1627aac645b78bbc3da6ae3c582ffe98f8955f51` after all five jobs passed for head `b24b2f18e703351caccccf10bdd8427cdfcaf753` (Actions run 47617385995).
+- [ ] Review this branch's detection of `NOASSERTION` and alternate `SEE LICENSE IN <filename>` placeholders; verify exact-head CI before merging.
+- [ ] Complete human license-policy review, independent vulnerability-advisory scan, unsafe FFI lifetime review and public API contract audit. A report with `approved: false` is not a policy approval.
