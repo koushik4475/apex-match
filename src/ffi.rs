@@ -40,6 +40,13 @@ pub struct ApexL2SnapshotC {
 #[no_mangle]
 pub extern "C" fn apex_engine_create(ring_buffer_capacity: usize) -> *mut c_void {
     // Never unwind across the C ABI; -3 denotes an internal panic for i32 APIs.
+    // Bound untrusted C input before next_power_of_two and allocation. In
+    // release (panic=abort), catch_unwind cannot recover from either a panic
+    // or an allocation failure; reject pathological capacities up front.
+    const MAX_FFI_RING_CAPACITY: usize = 1 << 20;
+    if ring_buffer_capacity > MAX_FFI_RING_CAPACITY {
+        return std::ptr::null_mut();
+    }
     catch_unwind(AssertUnwindSafe(|| {
         let cap = if ring_buffer_capacity == 0 {
             65536
@@ -283,6 +290,16 @@ mod tests {
             qty: 1,
             timestamp_ns: 1,
         }
+    }
+
+    #[test]
+    fn ffi_create_rejects_oversized_capacities_without_panicking() {
+        assert!(apex_engine_create(usize::MAX).is_null());
+        assert!(apex_engine_create((1 << 20) + 1).is_null());
+        // An ordinary non-power-of-two capacity remains supported.
+        let engine = apex_engine_create(17);
+        assert!(!engine.is_null());
+        unsafe { apex_engine_destroy(engine) };
     }
 
     #[test]

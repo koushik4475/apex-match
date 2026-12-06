@@ -301,3 +301,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #67 merged at `6c841c2bf2a7994a13ab360a2cc5a135a481469c` after all five CI jobs passed for `b132320b88f59edf7a06e3f5e38d05bef18813d2` (Actions run 47638254793).
 - [ ] Reject empty license inventories so a broken upstream inventory generator cannot produce a misleading empty review report; regression test proposed in this branch, pending exact-head CI and review.
 - [ ] Complete independent vulnerability-advisory scan, human license-policy signoff, FFI lifetime/panic audit and public API contract review. Phases 1–6 and v1.0.0 release/deployment remain unverified.
+
+## Phase 1 FFI allocation-bound audit (2026-12-06)
+- [x] Inspected `apex_engine_create`: unchecked C `size_t` reaches `next_power_of_two()` and `Vec::with_capacity()`. In release `panic=abort`, `catch_unwind` cannot contain overflow panics or allocation aborts.
+- [ ] PR for capacity guard: reject capacities above 1,048,576 before rounding/allocation; add Rust and linked C regressions for `SIZE_MAX` and just-above-limit input. Require all five exact-head CI jobs and code review before merge.
+- [ ] This bounds *requested* capacity but does not guarantee allocation succeeds under memory pressure. Audit allocation-failure behavior, C handle ownership, and remaining FFI panic boundaries before declaring Phase 1 complete.
