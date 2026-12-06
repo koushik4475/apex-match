@@ -22,6 +22,25 @@ class ReviewTests(unittest.TestCase):
         result = review([{"name": "missing", "version": "1.0", "license": None, "license_file": None}])
         self.assertEqual(result["flagged"][0]["reasons"], ["missing-license-metadata"])
 
+    def test_duplicate_identity_fails_closed(self):
+        package = {"name": "same", "version": "1", "source": "registry+example",
+                   "license": "MIT", "license_file": None}
+        with self.assertRaisesRegex(ValueError, "duplicate inventory identity"):
+            review([package, dict(package)])
+
+    def test_same_name_version_different_sources_are_distinct(self):
+        package = {"name": "same", "version": "1", "license": "MIT",
+                   "license_file": None}
+        result = review([dict(package, source="registry+one"),
+                         dict(package, source="registry+two")])
+        self.assertEqual(result["package_count"], 2)
+        self.assertFalse(result["approved"])
+
+    def test_invalid_source_fails_closed(self):
+        for source in ("", 7, []):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                review([{"name": "bad", "version": "1", "source": source}])
+
     def test_invalid_inventory_fails_closed(self):
         for data in ({}, [None], [{"name": "bad", "version": 1}], [{"name": "bad", "version": "1", "license": 4}]):
             with self.subTest(data=data), self.assertRaises(ValueError):
