@@ -276,3 +276,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #62 merged as `cae6f091802c1fed9cbfd91033926004f47cb389` after all five exact-head jobs passed for `49bf41b95787bf1d9901167af69cfe7a388a01da` (Actions [47603280742](https://github.com/koushik4475/apex-match/actions/runs/47603280742)); Ubuntu license-review tests and three-platform lockfile comparison passed.
 - [ ] Flag common non-SPDX placeholder license strings for manual investigation without granting approval. Require exact-head CI and patch review before merging.
 - [ ] Complete full SPDX/license-text policy review, independent vulnerability-advisory scan, unsafe FFI lifetime and panic-abort audit, and public API contracts. Phases 1–6 and v1.0.0 release/deployment are not complete.
+
+## Phase 1 custom SPDX reference audit (2026-12-06)
+- [x] PR #63 merged at `416278f738c0fd090e41abefd9b0d815a701376f` after all five exact-head CI jobs passed for `b0af3ad5839f8a991d8f9be93a07913af7cdf4d3` (Actions [47608270699](https://github.com/koushik4475/apex-match/actions/runs/47608270699)).
+- [ ] Flag SPDX `LicenseRef-*` and `DocumentRef-*:LicenseRef-*` custom license references for human inspection; exact-head CI and code review required before merging.
+- [ ] Complete independent license-text/SPDX policy review and vulnerability-advisory scanning; unsafe FFI lifetime, panic-abort and public API contract audits remain open. No phase or release completion claim.

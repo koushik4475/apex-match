@@ -1,5 +1,6 @@
 """Summarize Cargo license inventory for human review; never grant license approval."""
 import json
+import re
 import sys
 
 
@@ -31,6 +32,8 @@ def review(inventory):
             reasons.append("missing-license-metadata")
         if (license_text or "").strip().lower() in {"unknown", "unlicensed", "proprietary", "see license in license"}:
             reasons.append("non-spdx-license-placeholder")
+        if re.search(r"(?<![A-Za-z0-9-])(?:LicenseRef-[A-Za-z0-9.-]+|DocumentRef-[A-Za-z0-9.-]+:LicenseRef-[A-Za-z0-9.-]+)(?![A-Za-z0-9.-])", license_text or "", re.IGNORECASE):
+            reasons.append("custom-spdx-license-reference-requires-review")
         if "/" in (license_text or ""):
             reasons.append("legacy-slash-license-expression")
         if (license_file or "").strip():

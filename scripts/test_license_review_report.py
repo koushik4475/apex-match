@@ -66,6 +66,28 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(result["flagged"], [])
         self.assertFalse(result["approved"])
 
+    def test_custom_spdx_license_references_require_review(self):
+        for license_text in (
+            "LicenseRef-Internal",
+            "MIT OR LicenseRef-Company",
+            "DocumentRef-vendor:LicenseRef-custom",
+            "(Apache-2.0 AND LicenseRef-exception)",
+        ):
+            with self.subTest(license=license_text):
+                result = review([{"name": "custom", "version": "1", "license": license_text}])
+                self.assertIn(
+                    "custom-spdx-license-reference-requires-review",
+                    result["flagged"][0]["reasons"],
+                )
+                self.assertFalse(result["approved"])
+
+    def test_standard_spdx_identifiers_do_not_trigger_custom_reference_review(self):
+        for license_text in ("MIT", "Apache-2.0 OR MIT", "GPL-3.0-only WITH Classpath-exception-2.0"):
+            with self.subTest(license=license_text):
+                result = review([{"name": "standard", "version": "1", "license": license_text}])
+                self.assertEqual(result["flagged"], [])
+                self.assertFalse(result["approved"])
+
     def test_invalid_inventory_fails_closed(self):
         for data in ({}, [None], [{"name": "bad", "version": 1}], [{"name": "bad", "version": "1", "license": 4}]):
             with self.subTest(data=data), self.assertRaises(ValueError):
