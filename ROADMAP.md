@@ -347,3 +347,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [ ] Verify exact-head CI for the wrong-symbol cancellation regression on `phase1-ffi-wrong-symbol-cancel-contract`; do not merge without all required jobs passing.
 - [ ] Audit FFI handle ownership, exclusive access and panic-abort behavior; complete independent dependency advisory and human license review before Phase 1 signoff.
 - [ ] Historical pending PR statements above are superseded by verified merges; Phase 2 through Phase 6 and v1.0.0 release/deployment remain unverified.
+
+## Phase 1 native ABI verification checkpoint (2026-12-07)
+- [x] PR #76 merged at `ee6727746639c883d7f31f03bd8a6cb7ec9fe759`; main CI run 47748628764 passed all five jobs.
+- [ ] Native C wrong-symbol cancellation L2-preservation regression is proposed on branch `phase1-native-c-wrong-symbol-cancel`; require exact-head CI on Ubuntu, Windows, macOS, C/C++ FFI and lockfile comparison before merge.
+- [ ] Phase 1 exit remains blocked on independent dependency advisory and license-policy review, unsafe FFI handle ownership/concurrency and panic-abort/alloc failure review, and broader API contract audit. Do not infer release readiness from ABI smoke tests.
