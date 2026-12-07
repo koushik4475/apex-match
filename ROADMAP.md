@@ -370,3 +370,10 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [ ] The subsequent main push run [47788747953](https://github.com/koushik4475/apex-match/actions/runs/47788747953) did **not** pass: Ubuntu, Windows and native C/C++ succeeded; macOS was cancelled and lockfile comparison skipped. Do not claim a green main push.
 - [ ] Review and validate the null-output snapshot regression in PR CI before merging. It asserts that a rejected null output pointer does not alter an existing order, book level or sequence.
 - [ ] Phase 1 exit remains blocked on independent RustSec advisory scan, human license-policy approval, FFI pointer aliasing/ownership/concurrency review, release panic-abort and allocation failure policy, and public API contract audit. No deployment or release signoff.
+
+## Phase 1 checkpoint (2026-12-07): unknown-symbol snapshot ABI contract
+- [x] Confirmed `main` at `6c7c1a074e1f2e8c8907bef8abd1734e254baea3` and no open PRs before this change.
+- [x] Added an integration regression on branch `phase1-ffi-missing-symbol-output-contract`: unknown-symbol L2 lookup must return `-2` without modifying any caller-owned output field; a subsequent valid submit and snapshot must still succeed.
+- [ ] Verify exact-head Ubuntu, Windows, macOS, native FFI and canonical lockfile CI before merge. No release claim from this regression alone.
+- [ ] Investigate repeatedly cancelled macOS job on main run 47830659704 (latest observed retry cancelled, lockfile comparison skipped); preserve branch protections and avoid treating skipped jobs as passing.
+- [ ] Complete substantive unsafe/FFI ownership, concurrency, allocation/panic policy, dependency advisory and human license audits; reconcile superseded historical pending entries before Phase 1 exit.
