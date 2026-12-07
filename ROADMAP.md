@@ -357,3 +357,9 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] Verified `main` `59420c60574cbe9e4de6eaf79e59d959bd96e544` and five successful jobs on Actions run 47763450797; no open PRs at baseline.
 - [ ] Integrate the native C `NDEBUG` compile-time guard after exact-head CI and review. The linked C smoke test relies on `assert()` for all runtime ABI checks; compiling it with `-DNDEBUG` would silently skip those checks. This guard makes such a build fail rather than report false success.
 - [ ] Complete independent RustSec scan, license signoff, FFI pointer/ownership/concurrency audit and release panic-abort review before Phase 1 signoff. Historical pending PR entries above must not override newer merged checkpoints.
+
+
+## Phase 1 assertion-integrity negative CI (2026-12-07)
+- [x] PR #78 merged at `4cdfde4f18001179f773f52773879a87949403fb` after all five jobs passed for exact head `fb2e9e55df8b2dc3fe552bd5b4b11c7942b43567` ([CI run 47771544550](https://github.com/koushik4475/apex-match/actions/runs/47771544550)).
+- [ ] Require exact-head five-job CI for the negative `-DNDEBUG` compilation regression on branch `phase1-ffi-ndebug-negative-ci` before merge; confirm failure is specifically due to the assertion-integrity guard, not unrelated compilation errors.
+- [ ] Phase 1 exit still requires independent advisory scan, human license approval, FFI ownership/concurrency and allocation/panic-abort audit, public API contract validation and authorized branch protection.

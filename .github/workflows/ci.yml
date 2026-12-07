@@ -179,6 +179,23 @@ jobs:
             -Wl,-rpath,"$PWD/target/release" -o ffi_runtime_c
           ./ffi_runtime_c
 
+      - name: Reject native ABI smoke tests with assertions disabled
+        shell: bash
+        run: |
+          # Negative compilation test: -DNDEBUG must fail before a test binary
+          # can silently skip all runtime ABI assertions.
+          if cc -std=c11 -DNDEBUG -Wall -Wextra -Werror -Iinclude \
+              -c tests/ffi_runtime_c.c -o /tmp/apex-ffi-ndebug.o \
+              2> /tmp/apex-ffi-ndebug.log; then
+            echo "ERROR: native ABI test compiled with assertions disabled" >&2
+            exit 1
+          fi
+          if ! grep -q 'ffi_runtime_c requires assertions enabled' /tmp/apex-ffi-ndebug.log; then
+            cat /tmp/apex-ffi-ndebug.log >&2
+            echo "ERROR: expected NDEBUG guard diagnostic was absent" >&2
+            exit 1
+          fi
+
       - name: Configure CMake
         run: cmake -B build -S .
 
