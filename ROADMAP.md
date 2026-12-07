@@ -335,3 +335,9 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [ ] Require five successful exact-head CI jobs and patch review before merging this regression.
 - [ ] Main currently reports branch protection disabled; configure protection/rulesets through authorized repository administration rather than claiming protections are enforced.
 - [ ] Phase 1 still requires independent advisory scanning, human license-policy signoff, allocation/FFI ownership/concurrency/panic-abort audit and broader API contract validation. No phase 2–6 or v1.0.0 completion claim.
+
+## Phase 1 linked native C cancellation contract (2026-12-07)
+- [x] PR #74 merged at `f8806ebfea02aa8363918de767fd1a3d62ad8153` after five successful exact-head jobs for `8e0088497a1923f804a78d5638620d537f793b2c` ([CI run 47715790479](https://github.com/koushik4475/apex-match/actions/runs/47715790479)).
+- [x] Added linked C ABI regression for missing-order cancellation returning `-2` before a valid order lifecycle, complementing the Rust regression.
+- [ ] Require exact-head CI and review before merging the linked C regression.
+- [ ] Phase 1 exit remains blocked on independent advisory scanning, human license signoff, FFI ownership/concurrency/abort and allocation audits, public API contract review, and authorized branch protection configuration.
