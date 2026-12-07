@@ -765,5 +765,4 @@ mod tests {
             apex_engine_destroy(engine);
         }
     }
-
 }
