@@ -740,4 +740,30 @@ mod tests {
             apex_engine_destroy(engine);
         }
     }
+
+    #[test]
+    fn ffi_cancel_wrong_symbol_preserves_resting_order() {
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let order = valid_order();
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            // Order IDs are scoped by symbol for cancellation. A request for
+            // another symbol must not remove the resting order.
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id + 1, order.order_id),
+                -2
+            );
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                0
+            );
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                -2
+            );
+            apex_engine_destroy(engine);
+        }
+    }
+
 }
