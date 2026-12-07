@@ -363,3 +363,10 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #78 merged at `4cdfde4f18001179f773f52773879a87949403fb` after all five jobs passed for exact head `fb2e9e55df8b2dc3fe552bd5b4b11c7942b43567` ([CI run 47771544550](https://github.com/koushik4475/apex-match/actions/runs/47771544550)).
 - [ ] Require exact-head five-job CI for the negative `-DNDEBUG` compilation regression on branch `phase1-ffi-ndebug-negative-ci` before merge; confirm failure is specifically due to the assertion-integrity guard, not unrelated compilation errors.
 - [ ] Phase 1 exit still requires independent advisory scan, human license approval, FFI ownership/concurrency and allocation/panic-abort audit, public API contract validation and authorized branch protection.
+
+## Phase 1 integration and CI checkpoint (2026-12-07)
+
+- [x] PR #79 merged as `5de295e693f827d28d0a2a0d3e58582d85d90c5a` after exact-head five-job CI (run 47780565130). The negative `-DNDEBUG` guard is integrated; earlier pending statements about #79 are historical.
+- [ ] The subsequent main push run [47788747953](https://github.com/koushik4475/apex-match/actions/runs/47788747953) did **not** pass: Ubuntu, Windows and native C/C++ succeeded; macOS was cancelled and lockfile comparison skipped. Do not claim a green main push.
+- [ ] Review and validate the null-output snapshot regression in PR CI before merging. It asserts that a rejected null output pointer does not alter an existing order, book level or sequence.
+- [ ] Phase 1 exit remains blocked on independent RustSec advisory scan, human license-policy approval, FFI pointer aliasing/ownership/concurrency review, release panic-abort and allocation failure policy, and public API contract audit. No deployment or release signoff.
