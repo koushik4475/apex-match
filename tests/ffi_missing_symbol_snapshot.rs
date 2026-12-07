@@ -1,8 +1,8 @@
 //! Public C ABI contract regression: failed snapshot lookups must not clobber
 //! caller-owned output buffers, including when the engine handle is valid.
 use apex_match::ffi::{
-    apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot,
-    apex_engine_submit_order, ApexL2LevelC, ApexL2SnapshotC, ApexOrderC,
+    apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot, apex_engine_submit_order,
+    ApexL2LevelC, ApexL2SnapshotC, ApexOrderC,
 };
 
 #[test]
@@ -26,9 +26,15 @@ fn missing_symbol_snapshot_preserves_output_and_engine_remains_usable() {
     };
 
     unsafe {
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 987_654, &mut output), -2);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 987_654, &mut output),
+            -2
+        );
     }
-    assert_eq!((output.symbol_id, output.sequence, output.timestamp_ns), (42, 123, 456));
+    assert_eq!(
+        (output.symbol_id, output.sequence, output.timestamp_ns),
+        (42, 123, 456)
+    );
     assert_eq!((output.bid_count, output.ask_count), (7, 8));
     for entry in output.bids.iter().chain(output.asks.iter()) {
         assert_eq!((entry.price, entry.qty, entry.order_count), (777, 888, 999));
