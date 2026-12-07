@@ -1,6 +1,11 @@
 /* Linked C-to-Rust smoke test: exercises the actual exported cdylib ABI. */
 #include "apex_match.h"
 #include <assert.h>
+/* The smoke test uses assert() for every ABI check. Never silently compile
+ * it out when a build system injects NDEBUG (for example Release CMake). */
+#ifdef NDEBUG
+#error "ffi_runtime_c requires assertions enabled; remove NDEBUG from test flags"
+#endif
 #include <stdint.h>
 
 int main(void) {
