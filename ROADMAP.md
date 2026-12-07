@@ -352,3 +352,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #76 merged at `ee6727746639c883d7f31f03bd8a6cb7ec9fe759`; main CI run 47748628764 passed all five jobs.
 - [ ] Native C wrong-symbol cancellation L2-preservation regression is proposed on branch `phase1-native-c-wrong-symbol-cancel`; require exact-head CI on Ubuntu, Windows, macOS, C/C++ FFI and lockfile comparison before merge.
 - [ ] Phase 1 exit remains blocked on independent dependency advisory and license-policy review, unsafe FFI handle ownership/concurrency and panic-abort/alloc failure review, and broader API contract audit. Do not infer release readiness from ABI smoke tests.
+
+## Phase 1 CI assertion integrity checkpoint (2026-12-07)
+- [x] Verified `main` `59420c60574cbe9e4de6eaf79e59d959bd96e544` and five successful jobs on Actions run 47763450797; no open PRs at baseline.
+- [ ] Integrate the native C `NDEBUG` compile-time guard after exact-head CI and review. The linked C smoke test relies on `assert()` for all runtime ABI checks; compiling it with `-DNDEBUG` would silently skip those checks. This guard makes such a build fail rather than report false success.
+- [ ] Complete independent RustSec scan, license signoff, FFI pointer/ownership/concurrency audit and release panic-abort review before Phase 1 signoff. Historical pending PR entries above must not override newer merged checkpoints.
