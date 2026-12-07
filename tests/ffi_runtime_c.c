@@ -33,6 +33,9 @@ int main(void) {
     apex_engine_t *engine = apex_engine_create(16);
     assert(engine != NULL);
     assert(apex_engine_submit_order(engine, NULL) == -1);
+    /* A missing cancellation must report an engine rejection without
+     * preventing a subsequent valid native C order lifecycle. */
+    assert(apex_engine_cancel_order(engine, order.symbol_id, order.order_id) == -2);
     assert(apex_engine_get_l2_snapshot(engine, 1, NULL) == -1);
 
     /* A failed lookup must preserve every byte of the caller-owned C output.
