@@ -341,3 +341,9 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] Added linked C ABI regression for missing-order cancellation returning `-2` before a valid order lifecycle, complementing the Rust regression.
 - [ ] Require exact-head CI and review before merging the linked C regression.
 - [ ] Phase 1 exit remains blocked on independent advisory scanning, human license signoff, FFI ownership/concurrency/abort and allocation audits, public API contract review, and authorized branch protection configuration.
+
+## Phase 1 wrong-symbol cancellation contract (2026-12-07)
+- [x] Confirmed main at `a03d47c5ebe194e75db8f612587bf677bb141c22`; no open PRs at branch creation; main push CI run 47728761472 completed all five jobs successfully.
+- [ ] Verify exact-head CI for the wrong-symbol cancellation regression on `phase1-ffi-wrong-symbol-cancel-contract`; do not merge without all required jobs passing.
+- [ ] Audit FFI handle ownership, exclusive access and panic-abort behavior; complete independent dependency advisory and human license review before Phase 1 signoff.
+- [ ] Historical pending PR statements above are superseded by verified merges; Phase 2 through Phase 6 and v1.0.0 release/deployment remain unverified.
