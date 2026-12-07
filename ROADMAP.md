@@ -377,3 +377,10 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [ ] Verify exact-head Ubuntu, Windows, macOS, native FFI and canonical lockfile CI before merge. No release claim from this regression alone.
 - [ ] Investigate repeatedly cancelled macOS job on main run 47830659704 (latest observed retry cancelled, lockfile comparison skipped); preserve branch protections and avoid treating skipped jobs as passing.
 - [ ] Complete substantive unsafe/FFI ownership, concurrency, allocation/panic policy, dependency advisory and human license audits; reconcile superseded historical pending entries before Phase 1 exit.
+
+## Phase 1 checkpoint (2026-12-07): C/C++ fill and report layout audit
+- [x] Inspected integrated `main` at `c787bcd1f0757a188f82998d073ecd293e34e3e0`; no open PRs were returned at inspection.
+- [x] Reviewed the public C fill and execution-report structs. Added C11 and C++20 compile-time size, enum-width and field-offset assertions on branch `phase1-c-abi-fill-report-layout`. These types have no corresponding exported Rust runtime report API yet; assertions guard the current C layout only, not cross-language interoperability.
+- [ ] Main push run [47877353701](https://github.com/koushik4475/apex-match/actions/runs/47877353701) had Ubuntu, Windows and native C/C++ pass; macOS was cancelled and lockfile comparison skipped. Requested a targeted macOS retry; verify its outcome, do not count skipped jobs as passing.
+- [ ] Require all five exact-head checks for this PR, then review before merge. No Phase 1 completion claim.
+- [ ] Perform independent RustSec advisory scan, human dependency-license approval, FFI ownership/concurrency and release panic-abort/allocation-failure review; verify any future Rust report representation independently against the public C layout.
