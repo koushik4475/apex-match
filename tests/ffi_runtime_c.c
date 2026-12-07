@@ -113,6 +113,14 @@ int main(void) {
     assert(reused.bids[0].qty == order.qty);
     assert(reused.symbol_id == order.symbol_id);
     assert(reused.bids[0].order_count == 1);
+    /* A wrong-symbol cancellation must not delete this resting bid.
+     * Verify via the linked native ABI and a fresh L2 read. */
+    assert(apex_engine_cancel_order(engine, order.symbol_id + 1, order.order_id) == -2);
+    assert(apex_engine_get_l2_snapshot(engine, order.symbol_id, &reused) == 0);
+    assert(reused.bid_count == 1);
+    assert(reused.bids[0].price == order.price);
+    assert(reused.bids[0].qty == order.qty);
+    assert(reused.bids[0].order_count == 1);
     for (size_t i = 1; i < 50; ++i) {
         assert(reused.bids[i].price == 0);
         assert(reused.bids[i].qty == 0);
