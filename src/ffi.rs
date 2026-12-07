@@ -765,4 +765,55 @@ mod tests {
             apex_engine_destroy(engine);
         }
     }
+
+    #[test]
+    fn ffi_null_snapshot_output_does_not_change_resting_book() {
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let order = valid_order();
+        let mut snapshot = ApexL2SnapshotC {
+            symbol_id: 0,
+            sequence: 0,
+            timestamp_ns: 0,
+            bid_count: 0,
+            ask_count: 0,
+            bids: std::array::from_fn(|_| ApexL2LevelC {
+                price: 0,
+                qty: 0,
+                order_count: 0,
+            }),
+            asks: std::array::from_fn(|_| ApexL2LevelC {
+                price: 0,
+                qty: 0,
+                order_count: 0,
+            }),
+        };
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, &mut snapshot),
+                0
+            );
+            let before = snapshot.sequence;
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, std::ptr::null_mut()),
+                -1
+            );
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, &mut snapshot),
+                0
+            );
+            assert_eq!(snapshot.sequence, before);
+            assert_eq!(snapshot.bid_count, 1);
+            assert_eq!(snapshot.ask_count, 0);
+            assert_eq!(snapshot.bids[0].price, order.price);
+            assert_eq!(snapshot.bids[0].qty, order.qty);
+            assert_eq!(snapshot.bids[0].order_count, 1);
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                0
+            );
+            apex_engine_destroy(engine);
+        }
+    }
 }
