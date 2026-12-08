@@ -418,3 +418,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 ## Phase 1 capacity boundary regression (2026-12-08)
 - [x] PR #87 merged as `14c68173e3899350e059f29211b3af6c1ce8b782` after all six jobs passed for exact head `caee960e7c6941da2f190eed00f81584c0f671d1` in Actions run 48028650098 (Ubuntu, Windows, macOS, native C/C++ FFI, RustSec, canonical Cargo.lock comparison). Tests reject `usize::MAX` and capacities above the 1 Mi-entry constructor cap, check null-handle polling, and preserve an existing independent engine.
 - [ ] Audit allocation failure behavior within the accepted capacity range, C ABI pointer ownership/concurrency, panic-abort policy and human dependency-license approval. These tests do not establish memory-exhaustion safety or Phase 1 completion.
+
+## Phase 1 accepted FFI capacity contract (2026-12-08)
+- [x] PR #88 merged as `e68ddfc8df0b7fdfdd0de2b43708c08719b97f53` after six successful exact-head CI jobs for `f7c3c39110de696cc09c11f115281b817c4fcee3` (run 48059627498).
+- [ ] Verify `tests/ffi_small_capacity_contract.rs` against all six exact-head CI jobs before merge. It checks zero/default, one and non-power-of-two capacities with submit/cancel/poll and one-time destruction; it does not prove allocation-failure safety or concurrent access safety.
+- [ ] Complete pointer ownership, aliasing/concurrency, allocation-failure and panic-abort audits, dependency-license human approval and authorized branch protection before Phase 1 exit. Phases 2–6 and v1.0.0 release/deployment remain unverified.
