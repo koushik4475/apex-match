@@ -92,7 +92,10 @@ fn independent_handles_do_not_share_order_books() {
         assert_eq!(first_book.bid_count, 1);
         // The same order ID must be independently usable in another engine.
         assert_eq!(apex_engine_submit_order(second, &order), 0);
-        assert_eq!(apex_engine_cancel_order(first, order.symbol_id, order.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(first, order.symbol_id, order.order_id),
+            0
+        );
         let mut second_book: ApexL2SnapshotC = std::mem::zeroed();
         assert_eq!(
             apex_engine_get_l2_snapshot(second, order.symbol_id, &mut second_book),
@@ -100,7 +103,10 @@ fn independent_handles_do_not_share_order_books() {
         );
         assert_eq!(second_book.bid_count, 1);
         assert_eq!(second_book.bids[0].qty, order.qty);
-        assert_eq!(apex_engine_cancel_order(second, order.symbol_id, order.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(second, order.symbol_id, order.order_id),
+            0
+        );
         apex_engine_destroy(first);
         apex_engine_destroy(second);
     }
