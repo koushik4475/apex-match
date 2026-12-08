@@ -410,3 +410,7 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [ ] Obtain human sign-off on dependency-license review inventory and policy; generated reports alone are not approval.
 - [ ] Review and test FFI ownership, lifetime, thread-safety, allocation failure, unwind/panic and API contract invariants; record each finding and evidence.
 - [ ] Reconcile stale historical Phase 1 entries and confirm Phase 1 exit criteria before beginning Phase 2. No v1.0.0 or deployment claim.
+
+## Phase 1 FFI poll boundary regression (2026-12-08)
+- [ ] PR pending: test public C ABI polling with `SIZE_MAX` on empty engines and verify a surviving engine handle remains usable after destroying its peer (`tests/ffi_poll_boundary.rs`). Require exact-head cross-platform CI and review before merge; these tests do not establish concurrent-handle safety.
+- [ ] Complete FFI pointer ownership/aliasing, release panic-abort and allocation-failure policy audits, and human license approval before Phase 1 exit. Phase 2–6 and release/deployment remain unverified.
