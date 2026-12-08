@@ -223,7 +223,7 @@ jobs:
       # Independent advisory coverage: the existing source-integrity and license
       # checks do not query the RustSec vulnerability database.
       - name: Install cargo-audit
-        run: cargo install cargo-audit --version 0.21.2 --locked
+        run: cargo install cargo-audit --version 0.22.0 --locked
 
       - name: Audit canonical dependency resolution against RustSec
         run: cargo audit --file Cargo.lock
