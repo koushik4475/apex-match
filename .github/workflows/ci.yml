@@ -201,3 +201,51 @@ jobs:
 
       - name: Build CMake Targets
         run: cmake --build build --config Release
+
+  rustsec-advisories:
+    name: Audit locked Rust dependencies (RustSec)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.100.1'
+
+      - name: Verify tracked lockfile
+        shell: bash
+        run: |
+          git ls-files --error-unmatch Cargo.lock
+          test -s Cargo.lock
+
+      # Independent advisory coverage: the existing source-integrity and license
+      # checks do not query the RustSec vulnerability database.
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --version 0.22.0 --locked
+
+      - name: Audit canonical dependency resolution against RustSec
+        run: cargo audit --file Cargo.lock
+
+      # Produce a Cargo-resolved candidate for review; never replace the
+      # tracked lockfile or convert a failed security gate into success.
+      - name: Generate candidate patched lockfile after advisory failure
+        if: failure()
+        id: candidate
+        shell: bash
+        run: |
+          cargo update -p serde_json --precise 1.0.157
+          cargo update -p pin-project-lite
+          cargo metadata --locked --format-version 1 --no-deps > /dev/null
+          git diff -- Cargo.lock
+          test -n "$(git diff -- Cargo.lock)"
+
+      - name: Upload Cargo-generated lockfile candidate
+        if: failure() && steps.candidate.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cargo-lock-security-candidate
+          path: Cargo.lock
+          if-no-files-found: error
+          retention-days: 7
