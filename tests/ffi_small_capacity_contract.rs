@@ -2,8 +2,8 @@
 //! Each handle is exclusively accessed and destroyed once.
 
 use apex_match::ffi::{
-    apex_engine_cancel_order, apex_engine_create, apex_engine_destroy,
-    apex_engine_poll, apex_engine_submit_order, ApexOrderC,
+    apex_engine_cancel_order, apex_engine_create, apex_engine_destroy, apex_engine_poll,
+    apex_engine_submit_order, ApexOrderC,
 };
 
 #[test]
@@ -26,9 +26,19 @@ fn accepted_small_and_default_capacities_support_order_lifecycle() {
             timestamp_ns: 1,
         };
         unsafe {
-            assert_eq!(apex_engine_submit_order(engine, &order), 0, "capacity {capacity}");
-            assert_eq!(apex_engine_cancel_order(engine, order.symbol_id, order.order_id), 0);
-            assert_eq!(apex_engine_cancel_order(engine, order.symbol_id, order.order_id), -2);
+            assert_eq!(
+                apex_engine_submit_order(engine, &order),
+                0,
+                "capacity {capacity}"
+            );
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                0
+            );
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                -2
+            );
             assert_eq!(apex_engine_poll(engine, 0), 0);
             apex_engine_destroy(engine);
         }
