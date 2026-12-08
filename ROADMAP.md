@@ -384,3 +384,9 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [ ] Main push run [47877353701](https://github.com/koushik4475/apex-match/actions/runs/47877353701) had Ubuntu, Windows and native C/C++ pass; macOS was cancelled and lockfile comparison skipped. Requested a targeted macOS retry; verify its outcome, do not count skipped jobs as passing.
 - [ ] Require all five exact-head checks for this PR, then review before merge. No Phase 1 completion claim.
 - [ ] Perform independent RustSec advisory scan, human dependency-license approval, FFI ownership/concurrency and release panic-abort/allocation-failure review; verify any future Rust report representation independently against the public C layout.
+
+## Phase 1 RustSec advisory gate (2026-12-08)
+- [x] Verified PR #82 merged at `c1c0355d5b7c647fdd288c478ded89dd7c01f5d9`; no open PRs at start of this work.
+- [x] Added an independent RustSec advisory check of the tracked `Cargo.lock` to CI using pinned `cargo-audit 0.21.2`, without ignoring advisories or changing existing tests.
+- [ ] Validate the new security job and all existing required jobs on the exact PR head; investigate and remediate any dependency advisories or toolchain incompatibilities before merge.
+- [ ] Human review of license inventory and FFI ownership, concurrency, allocation-failure and panic-abort policy remains required; an advisory scan alone does not complete Phase 1.
