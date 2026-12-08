@@ -416,5 +416,5 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [ ] Complete FFI pointer ownership/aliasing, release panic-abort and allocation-failure policy audits, and human license approval before Phase 1 exit. Phase 2–6 and release/deployment remain unverified.
 
 ## Phase 1 capacity boundary regression (2026-12-08)
-- [ ] Verify `tests/ffi_capacity_boundary.rs` on Ubuntu, Windows, macOS, native FFI, RustSec and canonical lockfile comparison at the exact PR head before merging. Tests reject `usize::MAX` and capacities above the 1 Mi-entry constructor cap, check null-handle polling, and preserve an existing independent engine.
+- [x] PR #87 merged as `14c68173e3899350e059f29211b3af6c1ce8b782` after all six jobs passed for exact head `caee960e7c6941da2f190eed00f81584c0f671d1` in Actions run 48028650098 (Ubuntu, Windows, macOS, native C/C++ FFI, RustSec, canonical Cargo.lock comparison). Tests reject `usize::MAX` and capacities above the 1 Mi-entry constructor cap, check null-handle polling, and preserve an existing independent engine.
 - [ ] Audit allocation failure behavior within the accepted capacity range, C ABI pointer ownership/concurrency, panic-abort policy and human dependency-license approval. These tests do not establish memory-exhaustion safety or Phase 1 completion.
