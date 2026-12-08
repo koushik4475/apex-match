@@ -61,3 +61,47 @@ fn accepted_small_and_default_capacities_support_order_lifecycle() {
         }
     }
 }
+
+#[test]
+fn independent_handles_do_not_share_order_books() {
+    let first = apex_engine_create(1);
+    let second = apex_engine_create(3);
+    assert!(!first.is_null());
+    assert!(!second.is_null());
+    assert_ne!(first, second);
+
+    let order = ApexOrderC {
+        order_id: 501,
+        trader_id: 7,
+        symbol_id: 42,
+        side: 0,
+        order_type: 0,
+        tif: 0,
+        stp_mode: 0,
+        price: 100,
+        qty: 2,
+        timestamp_ns: 1,
+    };
+    unsafe {
+        assert_eq!(apex_engine_submit_order(first, &order), 0);
+        let mut first_book: ApexL2SnapshotC = std::mem::zeroed();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(first, order.symbol_id, &mut first_book),
+            0
+        );
+        assert_eq!(first_book.bid_count, 1);
+        // The same order ID must be independently usable in another engine.
+        assert_eq!(apex_engine_submit_order(second, &order), 0);
+        assert_eq!(apex_engine_cancel_order(first, order.symbol_id, order.order_id), 0);
+        let mut second_book: ApexL2SnapshotC = std::mem::zeroed();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(second, order.symbol_id, &mut second_book),
+            0
+        );
+        assert_eq!(second_book.bid_count, 1);
+        assert_eq!(second_book.bids[0].qty, order.qty);
+        assert_eq!(apex_engine_cancel_order(second, order.symbol_id, order.order_id), 0);
+        apex_engine_destroy(first);
+        apex_engine_destroy(second);
+    }
+}
