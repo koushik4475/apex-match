@@ -402,3 +402,11 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 
 - [x] 2026-12-08 run [47978870665](https://github.com/koushik4475/apex-match/actions/runs/47978870665) on `7038e4511c46800413c365b5aeeafbb38d853688`: all five existing jobs passed, RustSec failed on the two `serde_json` advisories; the failure-only Cargo update succeeded and uploaded artifact `16131284150`. Its CI log records the complete two-package Cargo-generated diff: `serde_json 1.0.154 -> 1.0.157`, `pin-project-lite 0.2.18 -> 0.2.19`, including registry checksums. Applied that exact generated diff to the tracked `Cargo.lock` in commit `c7c2fae860df834f83faedd6a76a3aa103e80604` (blob `820cfd745a00fac1f1ab148119e2ed515e3cd149`); no unrelated packages changed.
 - [ ] Verify all six checks on the updated exact PR head, including RustSec, and inspect lockfile consistency; do not merge until successful and reviewed. Human license and FFI safety approval remain outstanding.
+
+## Phase 1 verified RustSec integration checkpoint (2026-12-08)
+- [x] PR #83 exact head `85421736e67e7b9422d7aa2ae3c6b8d2d0b032d4` passed all six GitHub Actions jobs in [run 47986182573](https://github.com/koushik4475/apex-match/actions/runs/47986182573): Ubuntu, Windows, macOS, native C/C++ FFI, canonical lockfile comparison, and RustSec audit.
+- [x] RustSec `cargo-audit 0.22.0` scanned 88 locked crates against 1,627 advisories without vulnerability suppression. Tracked lockfile contains `serde_json 1.0.157` and `pin-project-lite 0.2.19`; all three platform lockfiles matched SHA-256 `f93af9182f0dc6704a985baf94a35aca320e2d02be2d3c27801e9839da4dceb6`.
+- [x] PR #83 merged with expected-head validation as `964e5789d9089933d568444f354e11a9f2bf81a6`. Earlier unchecked items above are historical; this checkpoint supersedes their pending PR #83 status.
+- [ ] Obtain human sign-off on dependency-license review inventory and policy; generated reports alone are not approval.
+- [ ] Review and test FFI ownership, lifetime, thread-safety, allocation failure, unwind/panic and API contract invariants; record each finding and evidence.
+- [ ] Reconcile stale historical Phase 1 entries and confirm Phase 1 exit criteria before beginning Phase 2. No v1.0.0 or deployment claim.
