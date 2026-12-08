@@ -412,5 +412,5 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [ ] Reconcile stale historical Phase 1 entries and confirm Phase 1 exit criteria before beginning Phase 2. No v1.0.0 or deployment claim.
 
 ## Phase 1 FFI poll boundary regression (2026-12-08)
-- [ ] PR pending: test public C ABI polling with `SIZE_MAX` on empty engines and verify a surviving engine handle remains usable after destroying its peer (`tests/ffi_poll_boundary.rs`). Require exact-head cross-platform CI and review before merge; these tests do not establish concurrent-handle safety.
+- [x] PR #85 merged at `f063cdea63bdff51c540e42bd93ec82213316553` after all six CI jobs passed on exact head `1d8bc09d6cf0b2231cd34a06a909311d4be40009` (run 48009879752): Ubuntu, Windows, macOS, native C/C++ FFI, RustSec and canonical Cargo.lock comparison. Public C ABI polling now has `SIZE_MAX` and independent-handle regression coverage; this does not establish concurrent-handle safety.
 - [ ] Complete FFI pointer ownership/aliasing, release panic-abort and allocation-failure policy audits, and human license approval before Phase 1 exit. Phase 2–6 and release/deployment remain unverified.
