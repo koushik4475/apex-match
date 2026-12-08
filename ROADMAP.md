@@ -390,3 +390,5 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] Added an independent RustSec advisory check of the tracked `Cargo.lock` to CI using pinned `cargo-audit 0.21.2`, without ignoring advisories or changing existing tests.
 - [ ] Validate the new security job and all existing required jobs on the exact PR head; investigate and remediate any dependency advisories or toolchain incompatibilities before merge.
 - [ ] Human review of license inventory and FFI ownership, concurrency, allocation-failure and panic-abort policy remains required; an advisory scan alone does not complete Phase 1.
+
+- [x] CI run [47953617385](https://github.com/koushik4475/apex-match/actions/runs/47953617385) revealed `cargo-audit 0.21.2` cannot parse RustSec CVSS 4.0 advisory `RUSTSEC-2026-0009`; installation passed but advisory scan failed before checking dependencies. Upgraded pinned scanner to `0.22.0` (CVSS 4 support) on this PR; verify exact-head CI and investigate any actual advisories. macOS was cancelled and lockfile comparison skipped on that run; neither counts as passing.
