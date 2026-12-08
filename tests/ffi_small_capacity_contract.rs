@@ -33,7 +33,10 @@ fn accepted_small_and_default_capacities_support_order_lifecycle() {
             );
             // All accepted ring sizes must expose the same initialized L2 view.
             let mut snapshot: ApexL2SnapshotC = std::mem::zeroed();
-            assert_eq!(apex_engine_get_l2_snapshot(engine, order.symbol_id, &mut snapshot), 0);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, &mut snapshot),
+                0
+            );
             assert_eq!(snapshot.bid_count, 1);
             assert_eq!(snapshot.ask_count, 0);
             assert_eq!(snapshot.bids[0].price, order.price);
@@ -42,7 +45,10 @@ fn accepted_small_and_default_capacities_support_order_lifecycle() {
                 apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
                 0
             );
-            assert_eq!(apex_engine_get_l2_snapshot(engine, order.symbol_id, &mut snapshot), 0);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, &mut snapshot),
+                0
+            );
             assert_eq!(snapshot.bid_count, 0);
             assert_eq!(snapshot.ask_count, 0);
             assert_eq!(snapshot.bids[0].qty, 0);
