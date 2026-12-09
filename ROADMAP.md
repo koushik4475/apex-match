@@ -428,3 +428,9 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #89 merged at `a137d249ccf384acf1a934c4561efbf3b31d8350` after six exact-head checks passed on `56718cb5d9b45d16f052c44f2fd016ee60199a21` (run 48195564214).
 - [ ] Validate `tests/ffi_symbol_isolation_contract.rs` on exact-head CI before merging: same order ID on two distinct symbols, independent bid/ask books and sequence preservation after cancelling another symbol, across capacities 1, 3 and 17.
 - [ ] Phase 1 exit remains blocked on pointer ownership/aliasing/concurrency audit, allocation failure and panic-abort review, human license approval, and authorized branch-protection verification. Do not infer release readiness from regression coverage.
+
+## Phase 1 FFI audit evidence (2026-12-09)
+- [x] PR #90 merged at `c73a4db5d6022e304057307bc9820b159be289f0` after all six exact-head jobs passed for `c9f60d8a1149f57cb13a0a2b301e94d4756b0f8b` (run 48214862697); native C/C++ FFI, Ubuntu, Windows, macOS, RustSec and canonical Cargo.lock comparison all succeeded.
+- [x] Record code-level ownership, aliasing/concurrency, allocation failure and release panic-abort findings in `docs/ffi-safety-audit.md`. This is audit evidence, not safety certification.
+- [ ] Define and verify a safe integration policy for single-owner handles and serialized access; decide whether runtime synchronization is required.
+- [ ] Review fallible allocation and fail-stop panic behavior, human dependency-license sign-off and authorized branch-protection evidence before Phase 1 exit.
