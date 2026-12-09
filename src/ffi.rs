@@ -194,7 +194,8 @@ fn ffi_event_count(count: usize) -> i32 {
 /// `engine_ptr` must be a live handle from `apex_engine_create`, with no
 /// concurrent or reentrant access for this call. `out_snapshot` must be a
 /// properly aligned, writable storage for `ApexL2SnapshotC` for the full
-/// call (initialization is not required), disjoint from the engine allocation and all other live Rust objects.
+/// call (initialization is not required), disjoint from the engine allocation
+/// and all other live Rust objects.
 /// Null returns -1; invalid non-null pointers or aliasing are UB.
 #[no_mangle]
 pub unsafe extern "C" fn apex_engine_get_l2_snapshot(
