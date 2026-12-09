@@ -111,3 +111,52 @@ fn independent_handles_do_not_share_order_books() {
         apex_engine_destroy(second);
     }
 }
+
+#[test]
+fn rejected_discriminants_preserve_small_capacity_engine_state() {
+    // Invalid C enum tags must not mutate the book or prevent a later valid
+    // submission, including when the ring has its minimum accepted capacity.
+    for capacity in [1_usize, 3] {
+        let engine = apex_engine_create(capacity);
+        assert!(!engine.is_null());
+        let mut order = ApexOrderC {
+            order_id: 900,
+            trader_id: 7,
+            symbol_id: 42,
+            side: 0,
+            order_type: 0,
+            tif: 0,
+            stp_mode: 0,
+            price: 100,
+            qty: 2,
+            timestamp_ns: 1,
+        };
+        unsafe {
+            order.side = u8::MAX;
+            assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            order.side = 0;
+            order.order_type = u8::MAX;
+            assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            order.order_type = 0;
+            order.tif = u8::MAX;
+            assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            order.tif = 0;
+            order.stp_mode = u8::MAX;
+            assert_eq!(apex_engine_submit_order(engine, &order), -1);
+            order.stp_mode = 0;
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            let mut snapshot: ApexL2SnapshotC = std::mem::zeroed();
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, &mut snapshot),
+                0
+            );
+            assert_eq!(snapshot.bid_count, 1);
+            assert_eq!(snapshot.bids[0].qty, order.qty);
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                0
+            );
+            apex_engine_destroy(engine);
+        }
+    }
+}
