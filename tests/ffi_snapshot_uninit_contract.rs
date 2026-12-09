@@ -54,10 +54,7 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
         let prior_bid_count = preserved.bid_count;
         let prior_price = preserved.bids[0].price;
         let prior_qty = preserved.bids[0].qty;
-        assert_eq!(
-            apex_engine_get_l2_snapshot(engine, 999, &mut preserved),
-            -2
-        );
+        assert_eq!(apex_engine_get_l2_snapshot(engine, 999, &mut preserved), -2);
         assert_eq!(preserved.symbol_id, prior_symbol);
         assert_eq!(preserved.sequence, prior_sequence);
         assert_eq!(preserved.bid_count, prior_bid_count);
