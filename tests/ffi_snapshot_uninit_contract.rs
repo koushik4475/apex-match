@@ -106,7 +106,10 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
         assert!(ask_snapshot.asks[1..]
             .iter()
             .all(|level| level.price == 0 && level.qty == 0 && level.order_count == 0));
-        assert_eq!(apex_engine_cancel_order(engine, ask.symbol_id, ask.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(engine, ask.symbol_id, ask.order_id),
+            0
+        );
         apex_engine_destroy(engine);
     }
 }
