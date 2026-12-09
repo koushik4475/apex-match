@@ -49,17 +49,23 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
         // Do not assume_init() after failure: the output is intentionally untouched.
         // A separately initialized output must retain its prior values on error.
         let mut preserved = snapshot;
+        let prior_symbol = preserved.symbol_id;
+        let prior_sequence = preserved.sequence;
+        let prior_bid_count = preserved.bid_count;
+        let prior_ask_count = preserved.ask_count;
+        let prior_bids: Vec<_> = preserved.bids.iter().map(|level| (level.price, level.qty, level.order_count)).collect();
+        let prior_asks: Vec<_> = preserved.asks.iter().map(|level| (level.price, level.qty, level.order_count)).collect();
         assert_eq!(apex_engine_get_l2_snapshot(engine, 999, &mut preserved), -2);
-        assert_eq!(preserved.symbol_id, snapshot.symbol_id);
-        assert_eq!(preserved.sequence, snapshot.sequence);
-        assert_eq!(preserved.bid_count, snapshot.bid_count);
-        assert_eq!(preserved.ask_count, snapshot.ask_count);
-        for (actual, expected) in preserved.bids.iter().zip(snapshot.bids.iter()) {
-            assert_eq!(actual.price, expected.price);
-            assert_eq!(actual.qty, expected.qty);
-            assert_eq!(actual.order_count, expected.order_count);
+        assert_eq!(preserved.symbol_id, prior_symbol);
+        assert_eq!(preserved.sequence, prior_sequence);
+        assert_eq!(preserved.bid_count, prior_bid_count);
+        assert_eq!(preserved.ask_count, prior_ask_count);
+        for (actual, expected) in preserved.bids.iter().zip(prior_bids.iter()) {
+            assert_eq!(actual.price, expected.0);
+            assert_eq!(actual.qty, expected.1);
+            assert_eq!(actual.order_count, expected.2);
         }
-        for (actual, expected) in preserved.asks.iter().zip(snapshot.asks.iter()) {
+        for (actual, expected) in preserved.asks.iter().zip(prior_asks.iter()) {
             assert_eq!(actual.price, expected.price);
             assert_eq!(actual.qty, expected.qty);
             assert_eq!(actual.order_count, expected.order_count);
