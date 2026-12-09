@@ -47,6 +47,22 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
             -2
         );
         // Do not assume_init() after failure: the output is intentionally untouched.
+        // A separately initialized output must retain its prior values on error.
+        let mut preserved = snapshot;
+        let prior_symbol = preserved.symbol_id;
+        let prior_sequence = preserved.sequence;
+        let prior_bid_count = preserved.bid_count;
+        let prior_price = preserved.bids[0].price;
+        let prior_qty = preserved.bids[0].qty;
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 999, &mut preserved),
+            -2
+        );
+        assert_eq!(preserved.symbol_id, prior_symbol);
+        assert_eq!(preserved.sequence, prior_sequence);
+        assert_eq!(preserved.bid_count, prior_bid_count);
+        assert_eq!(preserved.bids[0].price, prior_price);
+        assert_eq!(preserved.bids[0].qty, prior_qty);
         apex_engine_destroy(engine);
     }
 }
