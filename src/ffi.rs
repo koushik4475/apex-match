@@ -217,8 +217,16 @@ pub unsafe extern "C" fn apex_engine_get_l2_snapshot(
                 timestamp_ns: snap.timestamp_ns,
                 bid_count: snap.bids.len().min(50) as u32,
                 ask_count: snap.asks.len().min(50) as u32,
-                bids: std::array::from_fn(|_| ApexL2LevelC { price: 0, qty: 0, order_count: 0 }),
-                asks: std::array::from_fn(|_| ApexL2LevelC { price: 0, qty: 0, order_count: 0 }),
+                bids: std::array::from_fn(|_| ApexL2LevelC {
+                    price: 0,
+                    qty: 0,
+                    order_count: 0,
+                }),
+                asks: std::array::from_fn(|_| ApexL2LevelC {
+                    price: 0,
+                    qty: 0,
+                    order_count: 0,
+                }),
             };
             for (i, b) in snap.bids.iter().take(50).enumerate() {
                 out.bids[i] = ApexL2LevelC {
