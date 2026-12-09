@@ -83,6 +83,30 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
             .asks
             .iter()
             .all(|level| level.price == 0 && level.qty == 0 && level.order_count == 0));
+        // Exercise the ask side with a separate uninitialized C output buffer.
+        let mut ask = order;
+        ask.order_id = 913;
+        ask.side = 1;
+        assert_eq!(apex_engine_submit_order(engine, &ask), 0);
+        let mut ask_output = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, ask.symbol_id, ask_output.as_mut_ptr()),
+            0
+        );
+        let ask_snapshot = ask_output.assume_init();
+        assert_eq!(ask_snapshot.bid_count, 0);
+        assert_eq!(ask_snapshot.ask_count, 1);
+        assert_eq!(ask_snapshot.asks[0].price, ask.price);
+        assert_eq!(ask_snapshot.asks[0].qty, ask.qty);
+        assert_eq!(ask_snapshot.asks[0].order_count, 1);
+        assert!(ask_snapshot
+            .bids
+            .iter()
+            .all(|level| level.price == 0 && level.qty == 0 && level.order_count == 0));
+        assert!(ask_snapshot.asks[1..]
+            .iter()
+            .all(|level| level.price == 0 && level.qty == 0 && level.order_count == 0));
+        assert_eq!(apex_engine_cancel_order(engine, ask.symbol_id, ask.order_id), 0);
         apex_engine_destroy(engine);
     }
 }
