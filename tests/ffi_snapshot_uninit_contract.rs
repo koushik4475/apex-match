@@ -34,10 +34,18 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
         assert_eq!(snapshot.ask_count, 0);
         assert_eq!(snapshot.bids[0].price, order.price);
         assert_eq!(snapshot.bids[0].qty, order.qty);
-        assert!(snapshot.bids[1..].iter().all(|level| level.price == 0 && level.qty == 0 && level.order_count == 0));
-        assert!(snapshot.asks.iter().all(|level| level.price == 0 && level.qty == 0 && level.order_count == 0));
+        assert!(snapshot.bids[1..]
+            .iter()
+            .all(|level| level.price == 0 && level.qty == 0 && level.order_count == 0));
+        assert!(snapshot
+            .asks
+            .iter()
+            .all(|level| level.price == 0 && level.qty == 0 && level.order_count == 0));
         let mut missing = MaybeUninit::<ApexL2SnapshotC>::uninit();
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 999, missing.as_mut_ptr()), -2);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 999, missing.as_mut_ptr()),
+            -2
+        );
         // Do not assume_init() after failure: the output is intentionally untouched.
         apex_engine_destroy(engine);
     }
