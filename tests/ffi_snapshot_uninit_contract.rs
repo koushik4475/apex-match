@@ -53,8 +53,16 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
         let prior_sequence = preserved.sequence;
         let prior_bid_count = preserved.bid_count;
         let prior_ask_count = preserved.ask_count;
-        let prior_bids: Vec<_> = preserved.bids.iter().map(|level| (level.price, level.qty, level.order_count)).collect();
-        let prior_asks: Vec<_> = preserved.asks.iter().map(|level| (level.price, level.qty, level.order_count)).collect();
+        let prior_bids: Vec<_> = preserved
+            .bids
+            .iter()
+            .map(|level| (level.price, level.qty, level.order_count))
+            .collect();
+        let prior_asks: Vec<_> = preserved
+            .asks
+            .iter()
+            .map(|level| (level.price, level.qty, level.order_count))
+            .collect();
         assert_eq!(apex_engine_get_l2_snapshot(engine, 999, &mut preserved), -2);
         assert_eq!(preserved.symbol_id, prior_symbol);
         assert_eq!(preserved.sequence, prior_sequence);
