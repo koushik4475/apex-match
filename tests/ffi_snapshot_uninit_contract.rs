@@ -34,6 +34,7 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
         assert_eq!(snapshot.ask_count, 0);
         assert_eq!(snapshot.bids[0].price, order.price);
         assert_eq!(snapshot.bids[0].qty, order.qty);
+        assert_eq!(snapshot.bids[0].order_count, 1);
         assert!(snapshot.bids[1..]
             .iter()
             .all(|level| level.price == 0 && level.qty == 0 && level.order_count == 0));
@@ -128,6 +129,19 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
             apex_engine_cancel_order(engine, ask.symbol_id, ask.order_id),
             0
         );
+        // Cancelling the ask must also leave a fully initialized, empty book.
+        let mut after_ask_cancel = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, ask.symbol_id, after_ask_cancel.as_mut_ptr()),
+            0
+        );
+        let after_ask_cancel = after_ask_cancel.assume_init();
+        assert_eq!(after_ask_cancel.symbol_id, ask.symbol_id);
+        assert_eq!(after_ask_cancel.bid_count, 0);
+        assert_eq!(after_ask_cancel.ask_count, 0);
+        assert!(after_ask_cancel.bids.iter().chain(after_ask_cancel.asks.iter()).all(|level| {
+            level.price == 0 && level.qty == 0 && level.order_count == 0
+        }));
         apex_engine_destroy(engine);
     }
 }
