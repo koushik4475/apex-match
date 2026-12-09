@@ -1,8 +1,7 @@
 //! Snapshot C ABI may initialize previously uninitialized caller-owned output.
 use apex_match::ffi::{
     apex_engine_cancel_order, apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot,
-    apex_engine_submit_order,
-    ApexL2SnapshotC, ApexOrderC,
+    apex_engine_submit_order, ApexL2SnapshotC, ApexOrderC,
 };
 use std::mem::MaybeUninit;
 
@@ -63,7 +62,10 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
         assert_eq!(preserved.bids[0].qty, prior_qty);
         // A successful snapshot after cancelling the final order must fully
         // initialize fresh output and clear all previously occupied levels.
-        assert_eq!(apex_engine_cancel_order(engine, order.symbol_id, order.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+            0
+        );
         let mut empty = MaybeUninit::<ApexL2SnapshotC>::uninit();
         assert_eq!(
             apex_engine_get_l2_snapshot(engine, order.symbol_id, empty.as_mut_ptr()),
