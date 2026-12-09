@@ -74,9 +74,9 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
             assert_eq!(actual.order_count, expected.2);
         }
         for (actual, expected) in preserved.asks.iter().zip(prior_asks.iter()) {
-            assert_eq!(actual.price, expected.price);
-            assert_eq!(actual.qty, expected.qty);
-            assert_eq!(actual.order_count, expected.order_count);
+            assert_eq!(actual.price, expected.0);
+            assert_eq!(actual.qty, expected.1);
+            assert_eq!(actual.order_count, expected.2);
         }
         // A successful snapshot after cancelling the final order must fully
         // initialize fresh output and clear all previously occupied levels.
