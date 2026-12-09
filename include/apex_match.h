@@ -155,8 +155,8 @@ typedef struct apex_engine_s apex_engine_t;
  * A snapshot output pointer may reference uninitialized writable storage for
  * apex_l2_snapshot_t; on success the entire structure is initialized, and
  * on failure its bytes are preserved. The pointer must reference distinct
- * properly aligned storage;
- * it must not overlap the engine allocation or any other live Rust object.
+ * properly aligned storage and must not overlap the engine allocation or
+ * any other live Rust object.
  * A non-NULL engine pointer must be the exact unmodified handle returned by
  * create, and must not be used after destroy. Never call any function on the
  * same handle concurrently, including read-only snapshot calls: Rust obtains
