@@ -434,3 +434,7 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] Record code-level ownership, aliasing/concurrency, allocation failure and release panic-abort findings in `docs/ffi-safety-audit.md`. This is audit evidence, not safety certification.
 - [ ] Define and verify a safe integration policy for single-owner handles and serialized access; decide whether runtime synchronization is required.
 - [ ] Review fallible allocation and fail-stop panic behavior, human dependency-license sign-off and authorized branch-protection evidence before Phase 1 exit.
+
+## Phase 1 snapshot output initialization follow-up (2026-12-09)
+- [ ] Verify and merge the C ABI snapshot initialization fix only after exact-head cross-platform, native FFI, RustSec, and lockfile CI. Construct the complete result before `ptr::write` to permit uninitialized caller-owned output without creating a Rust reference to uninitialized storage.
+- [ ] FFI handle ownership/concurrency, allocation failure, release panic-abort, dependency-license approval, and branch-protection review remain unresolved. No release or deployment claim.
