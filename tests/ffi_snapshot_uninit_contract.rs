@@ -139,9 +139,11 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
         assert_eq!(after_ask_cancel.symbol_id, ask.symbol_id);
         assert_eq!(after_ask_cancel.bid_count, 0);
         assert_eq!(after_ask_cancel.ask_count, 0);
-        assert!(after_ask_cancel.bids.iter().chain(after_ask_cancel.asks.iter()).all(|level| {
-            level.price == 0 && level.qty == 0 && level.order_count == 0
-        }));
+        assert!(after_ask_cancel
+            .bids
+            .iter()
+            .chain(after_ask_cancel.asks.iter())
+            .all(|level| { level.price == 0 && level.qty == 0 && level.order_count == 0 }));
         apex_engine_destroy(engine);
     }
 }
