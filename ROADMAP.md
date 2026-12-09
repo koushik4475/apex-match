@@ -423,3 +423,8 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 - [x] PR #88 merged as `e68ddfc8df0b7fdfdd0de2b43708c08719b97f53` after six successful exact-head CI jobs for `f7c3c39110de696cc09c11f115281b817c4fcee3` (run 48059627498).
 - [ ] Verify `tests/ffi_small_capacity_contract.rs` against all six exact-head CI jobs before merge. It checks zero/default, one and non-power-of-two capacities with submit/cancel/poll and one-time destruction; it does not prove allocation-failure safety or concurrent access safety.
 - [ ] Complete pointer ownership, aliasing/concurrency, allocation-failure and panic-abort audits, dependency-license human approval and authorized branch protection before Phase 1 exit. Phases 2–6 and v1.0.0 release/deployment remain unverified.
+
+## Phase 1 symbol-isolation regression (2026-12-09)
+- [x] PR #89 merged at `a137d249ccf384acf1a934c4561efbf3b31d8350` after six exact-head checks passed on `56718cb5d9b45d16f052c44f2fd016ee60199a21` (run 48195564214).
+- [ ] Validate `tests/ffi_symbol_isolation_contract.rs` on exact-head CI before merging: same order ID on two distinct symbols, independent bid/ask books and sequence preservation after cancelling another symbol, across capacities 1, 3 and 17.
+- [ ] Phase 1 exit remains blocked on pointer ownership/aliasing/concurrency audit, allocation failure and panic-abort review, human license approval, and authorized branch-protection verification. Do not infer release readiness from regression coverage.
