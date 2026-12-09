@@ -152,8 +152,11 @@ typedef struct apex_engine_s apex_engine_t;
  * Callers own handles until exactly one destroy; output pointers must be
  * valid, correctly aligned, initialized where read, and writable for the
  * full call. An order pointer must reference a live, initialized apex_order_t.
- * A snapshot output pointer must reference a distinct live apex_l2_snapshot_t;
- * it must not overlap the engine allocation or any other live Rust object.
+ * A snapshot output pointer may reference uninitialized writable storage for
+ * apex_l2_snapshot_t; on success the entire structure is initialized, and
+ * on failure its bytes are preserved. The pointer must reference distinct
+ * properly aligned storage and must not overlap the engine allocation or
+ * any other live Rust object.
  * A non-NULL engine pointer must be the exact unmodified handle returned by
  * create, and must not be used after destroy. Never call any function on the
  * same handle concurrently, including read-only snapshot calls: Rust obtains

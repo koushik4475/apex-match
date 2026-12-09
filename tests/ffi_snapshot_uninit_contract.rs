@@ -1,0 +1,52 @@
+//! Snapshot C ABI may initialize previously uninitialized caller-owned output.
+use apex_match::ffi::{
+    apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot, apex_engine_submit_order,
+    ApexL2SnapshotC, ApexOrderC,
+};
+use std::mem::MaybeUninit;
+
+#[test]
+fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
+    let engine = apex_engine_create(3);
+    assert!(!engine.is_null());
+    let order = ApexOrderC {
+        order_id: 912,
+        trader_id: 2,
+        symbol_id: 31,
+        side: 0,
+        order_type: 0,
+        tif: 0,
+        stp_mode: 0,
+        price: 105,
+        qty: 4,
+        timestamp_ns: 10,
+    };
+    let mut output = MaybeUninit::<ApexL2SnapshotC>::uninit();
+    unsafe {
+        assert_eq!(apex_engine_submit_order(engine, &order), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, order.symbol_id, output.as_mut_ptr()),
+            0
+        );
+        let snapshot = output.assume_init();
+        assert_eq!(snapshot.symbol_id, order.symbol_id);
+        assert_eq!(snapshot.bid_count, 1);
+        assert_eq!(snapshot.ask_count, 0);
+        assert_eq!(snapshot.bids[0].price, order.price);
+        assert_eq!(snapshot.bids[0].qty, order.qty);
+        assert!(snapshot.bids[1..]
+            .iter()
+            .all(|level| level.price == 0 && level.qty == 0 && level.order_count == 0));
+        assert!(snapshot
+            .asks
+            .iter()
+            .all(|level| level.price == 0 && level.qty == 0 && level.order_count == 0));
+        let mut missing = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 999, missing.as_mut_ptr()),
+            -2
+        );
+        // Do not assume_init() after failure: the output is intentionally untouched.
+        apex_engine_destroy(engine);
+    }
+}

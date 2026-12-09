@@ -193,8 +193,9 @@ fn ffi_event_count(count: usize) -> i32 {
 /// # Safety
 /// `engine_ptr` must be a live handle from `apex_engine_create`, with no
 /// concurrent or reentrant access for this call. `out_snapshot` must be a
-/// properly aligned, initialized, writable `ApexL2SnapshotC` for the full
-/// call, disjoint from the engine allocation and all other live Rust objects.
+/// properly aligned, writable storage for `ApexL2SnapshotC` for the full
+/// call (initialization is not required), disjoint from the engine allocation
+/// and all other live Rust objects.
 /// Null returns -1; invalid non-null pointers or aliasing are UB.
 #[no_mangle]
 pub unsafe extern "C" fn apex_engine_get_l2_snapshot(
@@ -209,13 +210,25 @@ pub unsafe extern "C" fn apex_engine_get_l2_snapshot(
         }
         let engine = &*(engine_ptr as *mut MatchingEngine);
         if let Some(snap) = engine.get_l2_snapshot(symbol_id, 50, 0) {
-            let out = &mut *out_snapshot;
-            out.symbol_id = snap.symbol_id;
-            out.sequence = snap.sequence;
-            out.timestamp_ns = snap.timestamp_ns;
-            out.bid_count = snap.bids.len().min(50) as u32;
-            out.ask_count = snap.asks.len().min(50) as u32;
-
+            // Build the entire result before publishing it. In particular, do not
+            // create &mut to potentially uninitialized caller-owned C storage.
+            let mut out = ApexL2SnapshotC {
+                symbol_id: snap.symbol_id,
+                sequence: snap.sequence,
+                timestamp_ns: snap.timestamp_ns,
+                bid_count: snap.bids.len().min(50) as u32,
+                ask_count: snap.asks.len().min(50) as u32,
+                bids: std::array::from_fn(|_| ApexL2LevelC {
+                    price: 0,
+                    qty: 0,
+                    order_count: 0,
+                }),
+                asks: std::array::from_fn(|_| ApexL2LevelC {
+                    price: 0,
+                    qty: 0,
+                    order_count: 0,
+                }),
+            };
             for (i, b) in snap.bids.iter().take(50).enumerate() {
                 out.bids[i] = ApexL2LevelC {
                     price: b.price,
@@ -230,21 +243,8 @@ pub unsafe extern "C" fn apex_engine_get_l2_snapshot(
                     order_count: a.order_count,
                 };
             }
-            // Never expose stale caller-buffer levels beyond the advertised counts.
-            for level in &mut out.bids[out.bid_count as usize..] {
-                *level = ApexL2LevelC {
-                    price: 0,
-                    qty: 0,
-                    order_count: 0,
-                };
-            }
-            for level in &mut out.asks[out.ask_count as usize..] {
-                *level = ApexL2LevelC {
-                    price: 0,
-                    qty: 0,
-                    order_count: 0,
-                };
-            }
+            // ptr::write initializes output without reading its prior bytes.
+            out_snapshot.write(out);
             0
         } else {
             -2
