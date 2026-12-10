@@ -464,3 +464,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 
 - [x] Added a focused regression test for two symbols sharing one engine: cancelling the first symbol must empty only its book, while the second symbol's full L2 snapshot and sequencing metadata remain unchanged. Commit `144706483275a9d0a0f805fd5f5f7765ae3d240c` on `phase1-ffi-snapshot-symbol-isolation`.
 - [ ] Require all exact-head CI checks and review before merging this regression test. This does not close the remaining FFI ownership/concurrency, allocation-failure, panic-abort or dependency-license sign-off items.
+
+## Phase 1 repeated FFI snapshot read contract — 2026-12-10
+
+- [x] PR #95 merged at `aaecb4c2cad63b60d26b4bc404aa85051d6dda43`; six exact-head CI jobs passed on `38e32d5d6347fa8a313dc19bc9639b22ee80f193` (run 48463886337). Main push CI run 48471797328 also passed all six jobs.
+- [ ] Validate the repeated-read regression on this feature branch against Ubuntu, Windows, macOS, native C/C++ FFI, RustSec and canonical Cargo.lock comparison. Snapshot reads must not advance sequence or mutate either book at capacities 1, 3 and 17.
+- [ ] This regression does not establish FFI concurrency safety, fallible allocation, panic recovery or human license approval. Complete these Phase 1 exit gates before advancing to Phase 2.
