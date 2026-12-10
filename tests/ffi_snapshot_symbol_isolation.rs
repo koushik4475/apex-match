@@ -22,7 +22,10 @@ fn bid(order_id: u64, symbol_id: u32, price: u64) -> ApexOrderC {
 
 unsafe fn snapshot(engine: *mut std::ffi::c_void, symbol_id: u32) -> ApexL2SnapshotC {
     let mut out = MaybeUninit::<ApexL2SnapshotC>::uninit();
-    assert_eq!(apex_engine_get_l2_snapshot(engine, symbol_id, out.as_mut_ptr()), 0);
+    assert_eq!(
+        apex_engine_get_l2_snapshot(engine, symbol_id, out.as_mut_ptr()),
+        0
+    );
     out.assume_init()
 }
 
@@ -43,13 +46,18 @@ fn cancelling_one_symbol_does_not_change_other_symbol_snapshot() {
         assert_eq!(before.bids[0].qty, second.qty);
         assert_eq!(before.bids[0].order_count, 1);
 
-        assert_eq!(apex_engine_cancel_order(engine, first.symbol_id, first.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(engine, first.symbol_id, first.order_id),
+            0
+        );
         let emptied = snapshot(engine, first.symbol_id);
         assert_eq!(emptied.bid_count, 0);
         assert_eq!(emptied.ask_count, 0);
-        assert!(emptied.bids.iter().chain(emptied.asks.iter()).all(|level| {
-            level.price == 0 && level.qty == 0 && level.order_count == 0
-        }));
+        assert!(emptied
+            .bids
+            .iter()
+            .chain(emptied.asks.iter())
+            .all(|level| { level.price == 0 && level.qty == 0 && level.order_count == 0 }));
 
         let after = snapshot(engine, second.symbol_id);
         assert_eq!(after.symbol_id, before.symbol_id);
@@ -58,12 +66,16 @@ fn cancelling_one_symbol_does_not_change_other_symbol_snapshot() {
         assert_eq!(after.bid_count, before.bid_count);
         assert_eq!(after.ask_count, before.ask_count);
         for (actual, expected) in after.bids.iter().zip(before.bids.iter()) {
-            assert_eq!((actual.price, actual.qty, actual.order_count),
-                       (expected.price, expected.qty, expected.order_count));
+            assert_eq!(
+                (actual.price, actual.qty, actual.order_count),
+                (expected.price, expected.qty, expected.order_count)
+            );
         }
         for (actual, expected) in after.asks.iter().zip(before.asks.iter()) {
-            assert_eq!((actual.price, actual.qty, actual.order_count),
-                       (expected.price, expected.qty, expected.order_count));
+            assert_eq!(
+                (actual.price, actual.qty, actual.order_count),
+                (expected.price, expected.qty, expected.order_count)
+            );
         }
         apex_engine_destroy(engine);
     }
