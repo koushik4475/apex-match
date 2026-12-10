@@ -49,12 +49,16 @@ fn null_snapshot_output_does_not_mutate_book_or_block_next_read() {
         assert_eq!(missing_symbol_output.bid_count, before.bid_count);
         assert_eq!(missing_symbol_output.ask_count, before.ask_count);
         for (actual, expected) in missing_symbol_output.bids.iter().zip(before.bids.iter()) {
-            assert_eq!((actual.price, actual.qty, actual.order_count),
-                       (expected.price, expected.qty, expected.order_count));
+            assert_eq!(
+                (actual.price, actual.qty, actual.order_count),
+                (expected.price, expected.qty, expected.order_count)
+            );
         }
         for (actual, expected) in missing_symbol_output.asks.iter().zip(before.asks.iter()) {
-            assert_eq!((actual.price, actual.qty, actual.order_count),
-                       (expected.price, expected.qty, expected.order_count));
+            assert_eq!(
+                (actual.price, actual.qty, actual.order_count),
+                (expected.price, expected.qty, expected.order_count)
+            );
         }
 
         for _ in 0..3 {
