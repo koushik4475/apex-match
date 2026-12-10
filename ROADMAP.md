@@ -459,3 +459,8 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] PR #93 merged as `d522669401917b053e4d00a013f9e3012d47cb07` after exact-head `2c8710bfae9209ef80ee5aabdb895703515d761e` passed all six CI jobs in Actions run [48418983810](https://github.com/koushik4475/apex-match/actions/runs/48418983810), including macOS and byte-identical canonical Cargo.lock across Ubuntu, Windows, and macOS. Earlier cancellation notes are historical.
 - [ ] PR for timestamp preservation regression (`phase1-ffi-snapshot-timestamp-regression`) must pass all exact-head checks before merge.
 - [ ] Phase 1 remains open: audit single-owner FFI handles and concurrency/lifetime contracts, allocation failure and panic-abort policy, human dependency-license sign-off, branch protections, and integrated exit criteria. Do not mark Phase 2 or v1.0.0 complete without evidence.
+
+## Phase 1 C ABI cross-symbol regression — 2026-12-10
+
+- [x] Added a focused regression test for two symbols sharing one engine: cancelling the first symbol must empty only its book, while the second symbol's full L2 snapshot and sequencing metadata remain unchanged. Commit `144706483275a9d0a0f805fd5f5f7765ae3d240c` on `phase1-ffi-snapshot-symbol-isolation`.
+- [ ] Require all exact-head CI checks and review before merging this regression test. This does not close the remaining FFI ownership/concurrency, allocation-failure, panic-abort or dependency-license sign-off items.
