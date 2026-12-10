@@ -438,3 +438,17 @@ This checkpoint supersedes earlier *pending* statements about PRs #23, #27, #28,
 ## Phase 1 snapshot output initialization follow-up (2026-12-09)
 - [ ] Verify and merge the C ABI snapshot initialization fix only after exact-head cross-platform, native FFI, RustSec, and lockfile CI. Construct the complete result before `ptr::write` to permit uninitialized caller-owned output without creating a Rust reference to uninitialized storage.
 - [ ] FFI handle ownership/concurrency, allocation failure, release panic-abort, dependency-license approval, and branch-protection review remain unresolved. No release or deployment claim.
+
+
+## Phase 1 current checkpoint — 2026-12-09 (snapshot ABI regression)
+
+This checkpoint supersedes older *pending* statements about PR #23 and earlier FFI PRs; historical entries remain for provenance.
+
+- [x] PR #23 canonical tracked Cargo.lock was merged (`2be31fd5f7d067e27d238f216f7920d6667ce604`). Do not treat historical #23 pending items as current blockers.
+- [x] PR #92 snapshot initialization fix merged at `2b386cd8d1c25cfeb72c7add805e1ed6f22b2ebe`; successful L2 snapshot writes fully initialized caller-owned C output without reading uninitialized storage.
+- [ ] PR #93 (`phase1-ffi-snapshot-failure-preservation`) adds failure-output preservation, empty-book zeroing, and ask-side initialization regression coverage. Exact head before this roadmap update: `f9444b650ac467c057b1b2362f6be623521c44c9`. CI run 48323594054: Ubuntu, Windows, native C/C++ FFI and RustSec passed; macOS cancelled; dependent Cargo.lock comparison skipped. **Do not merge until all required checks pass on the new exact head**, review is complete, and the PR is ready.
+- [ ] Investigate recurring macOS cancellations using available runner/job evidence; `BlobNotFound` logs do not establish a code failure or infrastructure cause. Do not weaken the macOS or lockfile gates.
+- [ ] Audit exported-handle concurrency, pointer ownership and lifetime contracts; add deterministic adversarial tests for confirmed gaps.
+- [ ] Validate allocation-failure and panic-abort behavior at FFI boundaries; reconcile release-profile policy with documented guarantees.
+- [ ] Complete dependency-license approval, required-check/branch-protection verification and Phase 1 integrated exit review before advancing to Phase 2.
+- [ ] Phases 2–6 and v1.0.0 remain unverified; maintain simulated-funds-only behavior and do not provision paid or public infrastructure without authorization.
