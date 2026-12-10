@@ -32,6 +32,31 @@ fn null_snapshot_output_does_not_mutate_book_or_block_next_read() {
         );
         let before = before.assume_init();
 
+        // A missing symbol must not overwrite an already initialized result.
+        let mut missing_symbol_output = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, order.symbol_id, missing_symbol_output.as_mut_ptr()),
+            0
+        );
+        let mut missing_symbol_output = missing_symbol_output.assume_init();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, order.symbol_id + 1, &mut missing_symbol_output),
+            -2
+        );
+        assert_eq!(missing_symbol_output.symbol_id, before.symbol_id);
+        assert_eq!(missing_symbol_output.sequence, before.sequence);
+        assert_eq!(missing_symbol_output.timestamp_ns, before.timestamp_ns);
+        assert_eq!(missing_symbol_output.bid_count, before.bid_count);
+        assert_eq!(missing_symbol_output.ask_count, before.ask_count);
+        for (actual, expected) in missing_symbol_output.bids.iter().zip(before.bids.iter()) {
+            assert_eq!((actual.price, actual.qty, actual.order_count),
+                       (expected.price, expected.qty, expected.order_count));
+        }
+        for (actual, expected) in missing_symbol_output.asks.iter().zip(before.asks.iter()) {
+            assert_eq!((actual.price, actual.qty, actual.order_count),
+                       (expected.price, expected.qty, expected.order_count));
+        }
+
         for _ in 0..3 {
             assert_eq!(
                 apex_engine_get_l2_snapshot(engine, order.symbol_id, ptr::null_mut()),
