@@ -35,7 +35,11 @@ fn null_snapshot_output_does_not_mutate_book_or_block_next_read() {
         // A missing symbol must not overwrite an already initialized result.
         let mut missing_symbol_output = MaybeUninit::<ApexL2SnapshotC>::uninit();
         assert_eq!(
-            apex_engine_get_l2_snapshot(engine, order.symbol_id, missing_symbol_output.as_mut_ptr()),
+            apex_engine_get_l2_snapshot(
+                engine,
+                order.symbol_id,
+                missing_symbol_output.as_mut_ptr()
+            ),
             0
         );
         let mut missing_symbol_output = missing_symbol_output.assume_init();
