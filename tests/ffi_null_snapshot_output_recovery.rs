@@ -65,9 +65,11 @@ fn null_snapshot_output_does_not_mutate_book_or_block_next_read() {
             );
         }
 
-        for _ in 0..3 {
+        // Null output is rejected before symbol lookup, even for a missing
+        // symbol. Neither failure may change the existing live order book.
+        for symbol_id in [order.symbol_id, order.symbol_id + 1, order.symbol_id] {
             assert_eq!(
-                apex_engine_get_l2_snapshot(engine, order.symbol_id, ptr::null_mut()),
+                apex_engine_get_l2_snapshot(engine, symbol_id, ptr::null_mut()),
                 -1
             );
         }
