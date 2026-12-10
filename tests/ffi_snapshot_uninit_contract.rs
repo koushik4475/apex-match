@@ -52,6 +52,7 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
         let mut preserved = snapshot;
         let prior_symbol = preserved.symbol_id;
         let prior_sequence = preserved.sequence;
+        let prior_timestamp = preserved.timestamp_ns;
         let prior_bid_count = preserved.bid_count;
         let prior_ask_count = preserved.ask_count;
         let prior_bids: Vec<_> = preserved
@@ -67,6 +68,7 @@ fn snapshot_initializes_uninitialized_output_and_preserves_failure_storage() {
         assert_eq!(apex_engine_get_l2_snapshot(engine, 999, &mut preserved), -2);
         assert_eq!(preserved.symbol_id, prior_symbol);
         assert_eq!(preserved.sequence, prior_sequence);
+        assert_eq!(preserved.timestamp_ns, prior_timestamp);
         assert_eq!(preserved.bid_count, prior_bid_count);
         assert_eq!(preserved.ask_count, prior_ask_count);
         for (actual, expected) in preserved.bids.iter().zip(prior_bids.iter()) {
