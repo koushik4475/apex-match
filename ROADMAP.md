@@ -452,3 +452,10 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [ ] Validate allocation-failure and panic-abort behavior at FFI boundaries; reconcile release-profile policy with documented guarantees.
 - [ ] Complete dependency-license approval, required-check/branch-protection verification and Phase 1 integrated exit review before advancing to Phase 2.
 - [ ] Phases 2–6 and v1.0.0 remain unverified; maintain simulated-funds-only behavior and do not provision paid or public infrastructure without authorization.
+
+
+## Phase 1 verified integration checkpoint — 2026-12-10
+
+- [x] PR #93 merged as `d522669401917b053e4d00a013f9e3012d47cb07` after exact-head `2c8710bfae9209ef80ee5aabdb895703515d761e` passed all six CI jobs in Actions run [48418983810](https://github.com/koushik4475/apex-match/actions/runs/48418983810), including macOS and byte-identical canonical Cargo.lock across Ubuntu, Windows, and macOS. Earlier cancellation notes are historical.
+- [ ] PR for timestamp preservation regression (`phase1-ffi-snapshot-timestamp-regression`) must pass all exact-head checks before merge.
+- [ ] Phase 1 remains open: audit single-owner FFI handles and concurrency/lifetime contracts, allocation failure and panic-abort policy, human dependency-license sign-off, branch protections, and integrated exit criteria. Do not mark Phase 2 or v1.0.0 complete without evidence.
