@@ -80,3 +80,41 @@ fn cancelling_one_symbol_does_not_change_other_symbol_snapshot() {
         apex_engine_destroy(engine);
     }
 }
+
+#[test]
+fn repeated_snapshot_reads_do_not_advance_book_sequence() {
+    for capacity in [1, 3, 17] {
+        let engine = apex_engine_create(capacity);
+        assert!(!engine.is_null());
+        let order = bid(201, 33, 1500);
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            let initial = snapshot(engine, order.symbol_id);
+            assert_eq!(initial.bid_count, 1);
+            assert_eq!(initial.bids[0].price, order.price);
+            assert_eq!(initial.bids[0].qty, order.qty);
+
+            for _ in 0..4 {
+                let again = snapshot(engine, order.symbol_id);
+                assert_eq!(again.symbol_id, initial.symbol_id);
+                assert_eq!(again.sequence, initial.sequence);
+                assert_eq!(again.timestamp_ns, initial.timestamp_ns);
+                assert_eq!(again.bid_count, initial.bid_count);
+                assert_eq!(again.ask_count, initial.ask_count);
+                for (actual, expected) in again.bids.iter().zip(initial.bids.iter()) {
+                    assert_eq!(
+                        (actual.price, actual.qty, actual.order_count),
+                        (expected.price, expected.qty, expected.order_count)
+                    );
+                }
+                for (actual, expected) in again.asks.iter().zip(initial.asks.iter()) {
+                    assert_eq!(
+                        (actual.price, actual.qty, actual.order_count),
+                        (expected.price, expected.qty, expected.order_count)
+                    );
+                }
+            }
+            apex_engine_destroy(engine);
+        }
+    }
+}
