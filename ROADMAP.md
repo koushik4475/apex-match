@@ -476,3 +476,11 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] PR #96 merged as `444877d73a5b161330eacd9569d4c22e3e6cafe2` after six exact-head jobs passed on `7994be4d074cb025ba90ef36948d84d86ad9b082` (Actions run 48479490025). The prior repeated-read pending item is historical.
 - [x] Correct `docs/ffi-safety-audit.md` to match `src/ffi.rs`: successful L2 snapshot writes accept properly aligned **uninitialized** caller-owned storage and initialize the entire result with `ptr::write`; error returns leave storage untouched, so callers must not read it if it was uninitialized.
 - [ ] Verify this documentation correction on its exact PR head before merge. Continue single-owner/concurrency, fallible allocation, panic-abort, human license approval and authorized branch-protection review. No Phase 1 exit or v1.0.0 claim.
+
+## Phase 1 null-output regression and CI gate — 2026-12-10
+
+- [x] PR #97 merged into `main` at `8cdb7e69c3aa08da4d63f8a1aceb17ea53e34751`; the corrected snapshot contract is integrated.
+- [x] PR #98 adds a regression proving repeated null snapshot-output requests return `-1` without changing a live book, and that subsequent valid reads succeed. Reviewed the 70-line test against the FFI implementation.
+- [ ] PR #98 original head `eee1d94749b9ae8596104307b401d3d2710ca9f2` had Ubuntu, Windows, native C/C++ FFI and RustSec successes, but macOS cancelled and canonical Cargo.lock comparison skipped in [run 48524320126](https://github.com/koushik4475/apex-match/actions/runs/48524320126) (attempt 4, overall failure). The cancelled macOS job yielded no steps; its log download returned `BlobNotFound`. This is not evidence of a test failure or an infrastructure root cause.
+- [ ] Revalidate **the latest PR head**, including this roadmap update, on all six checks. Do not merge on a cancelled macOS job or skipped lockfile comparison. Review mergeability and exact head SHA before merging.
+- [ ] Phase 1 exit still requires FFI handle ownership/concurrency, allocation-failure and panic-abort policy, human dependency-license approval, and branch-protection verification. Phases 2–6 and v1.0.0 are not complete. Paper-trading only; no real funds or paid infrastructure.
