@@ -470,3 +470,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] PR #95 merged at `aaecb4c2cad63b60d26b4bc404aa85051d6dda43`; six exact-head CI jobs passed on `38e32d5d6347fa8a313dc19bc9639b22ee80f193` (run 48463886337). Main push CI run 48471797328 also passed all six jobs.
 - [ ] Validate the repeated-read regression on this feature branch against Ubuntu, Windows, macOS, native C/C++ FFI, RustSec and canonical Cargo.lock comparison. Snapshot reads must not advance sequence or mutate either book at capacities 1, 3 and 17.
 - [ ] This regression does not establish FFI concurrency safety, fallible allocation, panic recovery or human license approval. Complete these Phase 1 exit gates before advancing to Phase 2.
+
+## Phase 1 snapshot audit reconciliation — 2026-12-10
+
+- [x] PR #96 merged as `444877d73a5b161330eacd9569d4c22e3e6cafe2` after six exact-head jobs passed on `7994be4d074cb025ba90ef36948d84d86ad9b082` (Actions run 48479490025). The prior repeated-read pending item is historical.
+- [x] Correct `docs/ffi-safety-audit.md` to match `src/ffi.rs`: successful L2 snapshot writes accept properly aligned **uninitialized** caller-owned storage and initialize the entire result with `ptr::write`; error returns leave storage untouched, so callers must not read it if it was uninitialized.
+- [ ] Verify this documentation correction on its exact PR head before merge. Continue single-owner/concurrency, fallible allocation, panic-abort, human license approval and authorized branch-protection review. No Phase 1 exit or v1.0.0 claim.

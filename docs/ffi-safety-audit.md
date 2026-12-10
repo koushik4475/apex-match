@@ -8,7 +8,7 @@ Scope: `src/ffi.rs` exported constructors, destruction, submit, cancel, poll, an
 - `apex_engine_destroy` consumes the unique owning pointer using `Box::from_raw`. A second destroy, a forged handle, or use after destroy is undefined behavior; null is accepted.
 - Submit, cancel and poll create an exclusive `&mut MatchingEngine` from the caller's raw handle. The caller **must serialize all operations on each handle**, including destruction and snapshot reads. No locking or runtime handle registry enforces this contract.
 - Submit dereferences the caller's order pointer before borrowing the engine. The order must be aligned, initialized, readable, stable for the call, and disjoint from the engine allocation. Invalid non-null pointers cannot be safely validated by a null check.
-- Snapshot borrows the engine immutably and writes a caller-owned `ApexL2SnapshotC` on success. Its output must be aligned, writable, initialized and disjoint from the engine and other live Rust references. On null or missing-symbol errors, the output remains unchanged. On success, unused book levels are cleared.
+- Snapshot borrows the engine immutably and writes a caller-owned `ApexL2SnapshotC` on success. Its output must be properly aligned, writable storage large enough for `ApexL2SnapshotC`, but **need not be initialized**. The output must be disjoint from the engine allocation and other live Rust objects. The implementation constructs a complete snapshot and publishes it using `ptr::write`, without reading the previous contents. On null or missing-symbol errors, the output remains unchanged; callers must not read an uninitialized output after an error. On success, callers may read the fully initialized result, including zeroed unused book levels.
 - `catch_unwind` maps ordinary unwind panics to null or `-3` **only in unwind-enabled builds**. The release profile uses `panic = "abort"`: release panics terminate the process, and allocation failure can abort independently. Catching a panic also does not guarantee the engine's state remains consistent for reuse.
 
 ## Phase 1 release blockers
@@ -21,6 +21,6 @@ Scope: `src/ffi.rs` exported constructors, destruction, submit, cancel, poll, an
 
 ## Existing executable coverage and limits
 
-CI covers C11/C++20 layout checks, native C/Rust linking, null pointers, enum discriminants, handle isolation, capacity bounds, snapshot buffer clearing, and symbol isolation (PR #90, exact head `c9f60d8a1149f57cb13a0a2b301e94d4756b0f8b`, run 48214862697). Those tests do not validate invalid pointers, aliasing, OOM, or abort recovery.
+CI covers C11/C++20 layout checks, native C/Rust linking, null pointers, enum discriminants, handle isolation, capacity bounds, snapshot buffer clearing, and symbol isolation. PR #96 added repeated snapshot-read regression coverage at capacities 1, 3, and 17; its exact head `7994be4d074cb025ba90ef36948d84d86ad9b082` passed all six jobs in run 48479490025 and merged as `444877d73a5b161330eacd9569d4c22e3e6cafe2`. Those tests do not validate invalid pointers, aliasing, OOM, or abort recovery.
 
 **Disposition:** Phase 1 remains **open**. Do not start a deployment or claim FFI safety based on this audit alone.
