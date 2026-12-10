@@ -1,7 +1,7 @@
 //! Null engine handles must reject snapshot reads without touching caller storage.
 use apex_match::ffi::{
-    apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot,
-    apex_engine_submit_order, ApexL2SnapshotC, ApexOrderC,
+    apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot, apex_engine_submit_order,
+    ApexL2SnapshotC, ApexOrderC,
 };
 use std::mem::MaybeUninit;
 use std::ptr;
