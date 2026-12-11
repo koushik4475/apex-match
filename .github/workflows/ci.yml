@@ -126,9 +126,21 @@ jobs:
   verify-lockfile-consistency:
     name: Compare Cargo.lock against canonical tracked file
     needs: test
+    # Report cancelled/failed matrix jobs explicitly instead of silently skipping
+    # the dependent lockfile gate. This does not waive any platform checks.
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Require successful cross-platform test matrix
+        shell: bash
+        env:
+          MATRIX_RESULT: ${{ needs.test.result }}
+        run: |
+          if [ "$MATRIX_RESULT" != "success" ]; then
+            echo "ERROR: cross-platform test matrix ended '$MATRIX_RESULT'; lockfile comparison cannot be accepted" >&2
+            exit 1
+          fi
       # Checkout must precede artifact download: checkout cleans untracked files,
       # including previously downloaded lockfiles, by default.
       - uses: actions/checkout@v5
