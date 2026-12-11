@@ -33,14 +33,8 @@ fn null_order_pointer_rejected_without_mutating_live_book() {
         let before = before.assume_init();
 
         assert_eq!(apex_engine_submit_order(engine, ptr::null()), -1);
-        assert_eq!(
-            apex_engine_submit_order(ptr::null_mut(), ptr::null()),
-            -1
-        );
-        assert_eq!(
-            apex_engine_submit_order(ptr::null_mut(), &order),
-            -1
-        );
+        assert_eq!(apex_engine_submit_order(ptr::null_mut(), ptr::null()), -1);
+        assert_eq!(apex_engine_submit_order(ptr::null_mut(), &order), -1);
 
         let mut after = MaybeUninit::<ApexL2SnapshotC>::uninit();
         assert_eq!(
