@@ -502,3 +502,11 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 ## Phase 1 poll and state-isolation checkpoint (2026-12-11)
 - [x] Added a regression on a feature branch asserting that empty polls with 0, 1 and `SIZE_MAX` preserve an existing resting bid and L2 sequence; see `tests/ffi_poll_live_book_contract.rs`.
 - [ ] Require six passing exact-head CI jobs, review and merge before marking the regression integrated. This does not close the outstanding FFI ownership, panic-abort, allocation failure, license or branch-protection gates.
+
+## Phase 1 integrated status and main CI recovery — 2026-12-11
+
+- [x] PR #101 merged at `6a2fa5287b26b9f1f57a685e9615bad52fe29c57` after all six exact-head checks passed on `39141705faec` (run 48728130303). The earlier pending #101 candidate entry is historical.
+- [x] PR #102 merged at `bf06f62cf9b5542ba1c5485e4d8b2a59f331beee` after all six exact-head checks passed on `306be4f268ee0f546cc45ef6f36b0f3d8dc7f55e` (run 48754163233). The earlier pending poll regression entry is historical.
+- [ ] The post-merge `main` push CI run [48781407805](https://github.com/koushik4475/apex-match/actions/runs/48781407805) was **not green** at inspection: Ubuntu, Windows, C/C++ FFI and RustSec passed; macOS was cancelled, and the dependent canonical Cargo.lock comparison was skipped. A rerun of cancelled macOS job `149970510536` was accepted. Reinspect that run's latest attempt and the comparison before claiming green main CI. A cancellation alone does not prove a source defect.
+- [ ] Finish the Phase 1 exit audit: enforce or formally accept exclusive FFI handle ownership and serialized access; document and validate OOM and release panic-abort policy; obtain human dependency-license approval; establish authorized required-check/branch-protection evidence (main reported unprotected); record a reproducible integrated acceptance run. Do not mark Phase 1 complete or begin Phase 2 integration until these gates are met.
+- [ ] Phases 2–6 and v1.0.0 remain unverified. Paper-trading with simulated funds only; no paid infrastructure or real-money routing.
