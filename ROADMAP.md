@@ -498,3 +498,7 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [ ] Validate the new null-snapshot-destination live-book regression on its exact feature-branch head before merging; it must return `-1` and preserve the L2 sequence and bid quantities on a subsequent successful read.
 - [ ] Complete FFI exclusive-ownership/concurrency safety review, allocation failure and release panic-abort policy, dependency license sign-off, and branch-protection verification. Do not claim Phase 1 complete until evidence is recorded.
 - [ ] Keep all Phase 2–6 acceptance gates open until implemented and verified; no real-money integration or unapproved infrastructure.
+
+## Phase 1 poll and state-isolation checkpoint (2026-12-11)
+- [x] Added a regression on a feature branch asserting that empty polls with 0, 1 and `SIZE_MAX` preserve an existing resting bid and L2 sequence; see `tests/ffi_poll_live_book_contract.rs`.
+- [ ] Require six passing exact-head CI jobs, review and merge before marking the regression integrated. This does not close the outstanding FFI ownership, panic-abort, allocation failure, license or branch-protection gates.
