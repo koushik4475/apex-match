@@ -492,3 +492,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [ ] Verify the test on all six exact-head CI jobs, review the diff and merge only when required checks pass. The new test does not validate forged/dangling handles, concurrency or OOM behavior.
 - [ ] Post-merge main push run [48651354067](https://github.com/koushik4475/apex-match/actions/runs/48651354067) had Ubuntu, Windows, native C/C++ FFI and RustSec pass, but macOS cancelled and lockfile comparison skipped. A macOS retry was requested; verify its result without treating cancellation as a code failure.
 - [ ] Phase 1 exit remains blocked on FFI single-owner/concurrency and allocation-failure policy, panic-abort review, human license approval, authorized branch-protection evidence and integrated exit review. Phases 2–6 and v1.0.0 release/deployment remain unverified. Simulated funds only.
+
+## Phase 1 current checkpoint (2026-12-11, PR #101 candidate)
+- [x] PR #100 merged at `4a838c9f0087ad83f1836d479b025674616f1f42`; main push CI run 48720556691 passed all six jobs (Ubuntu, Windows, macOS, native C/C++ FFI, RustSec and canonical lockfile comparison).
+- [ ] Validate the new null-snapshot-destination live-book regression on its exact feature-branch head before merging; it must return `-1` and preserve the L2 sequence and bid quantities on a subsequent successful read.
+- [ ] Complete FFI exclusive-ownership/concurrency safety review, allocation failure and release panic-abort policy, dependency license sign-off, and branch-protection verification. Do not claim Phase 1 complete until evidence is recorded.
+- [ ] Keep all Phase 2–6 acceptance gates open until implemented and verified; no real-money integration or unapproved infrastructure.
