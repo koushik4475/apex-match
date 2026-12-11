@@ -2,9 +2,8 @@
 //! A successful empty poll is not an order-book mutation.
 
 use apex_match::ffi::{
-    apex_engine_cancel_order, apex_engine_create, apex_engine_destroy,
-    apex_engine_get_l2_snapshot, apex_engine_poll, apex_engine_submit_order, ApexL2SnapshotC,
-    ApexOrderC,
+    apex_engine_cancel_order, apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot,
+    apex_engine_poll, apex_engine_submit_order, ApexL2SnapshotC, ApexOrderC,
 };
 use std::mem::MaybeUninit;
 
@@ -52,7 +51,10 @@ fn extreme_poll_limits_preserve_live_book_and_sequence() {
             assert_eq!(after.bids[0].order_count, before.bids[0].order_count);
         }
 
-        assert_eq!(apex_engine_cancel_order(engine, order.symbol_id, order.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+            0
+        );
         apex_engine_destroy(engine);
     }
 }
