@@ -517,3 +517,12 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [ ] PR #103 remains draft and unmerged. On head `fc2562df115126e4b61c36ddf0b07e7a75316c7a`, run [48791115560](https://github.com/koushik4475/apex-match/actions/runs/48791115560) shows Ubuntu, Windows, native FFI and RustSec successful, macOS cancelled without execution steps, and the canonical lockfile comparison skipped. Repeated macOS retries have not established a passing six-job gate. Do not merge or claim an infrastructure root cause from cancellation alone.
 - [ ] Revalidate **this updated PR head** against the post-#104 `main` integration tree, inspect every job and its logs, and review mergeability before merge. Historical pending entries above are not current open PRs.
 - [ ] Phase 1 exit remains blocked on enforceable FFI handle ownership/serialized access, OOM and panic-abort policy, human dependency-license approval, authorized branch protection and reproducible integrated acceptance. Phases 2–6 and v1.0.0 are unverified; simulated funds only.
+
+
+## Phase 1 verified main CI after #105 — 2026-12-12
+
+- [x] PR #105 merged at `ce56f9dab355230c0aefafeb0c98b43c4c0f52f3`, adding explicit failure reporting for cancelled or failed test-matrix dependencies of the canonical lockfile gate.
+- [x] Post-merge `main` push [CI run 48905271369](https://github.com/koushik4475/apex-match/actions/runs/48905271369) completed successfully on exact `main` head `ce56f9dab355230c0aefafeb0c98b43c4c0f52f3`: macOS, Ubuntu, Windows, native C/C++ FFI, RustSec, and canonical Cargo.lock comparison all succeeded. This supersedes the earlier *historical* failed-main-CI checkpoint; it does not establish completion of Phase 1.
+- [ ] PR #103's prior exact-head run [48868174868](https://github.com/koushik4475/apex-match/actions/runs/48868174868) still has cancelled macOS and skipped lockfile comparison at head `f6ecfc5ea081faecc078c3aaef3f07ca2e416357`. Require fresh six-job success on the updated head before merge; do not substitute green `main` CI for PR CI.
+- [ ] `main` branch was reported unprotected by GitHub's branch read. Required checks/branch protection need authorized configuration and independent verification; do not bypass checks to merge.
+- [ ] FFI handle ownership and concurrency enforcement, OOM/panic policy, human license approval and reproducible integrated acceptance remain open. Phases 2–6 and v1.0.0 remain unverified; simulated funds only.
