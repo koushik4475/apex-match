@@ -807,6 +807,35 @@ mod tests {
     }
 
     #[test]
+    fn ffi_snapshot_initializes_uninitialized_empty_book_output() {
+        // A known symbol with no resting orders must still initialize every
+        // caller-visible field; the caller must not need to zero the buffer.
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let order = valid_order();
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                0
+            );
+            let mut output = std::mem::MaybeUninit::<ApexL2SnapshotC>::uninit();
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, output.as_mut_ptr()),
+                0
+            );
+            let snapshot = output.assume_init();
+            assert_eq!(snapshot.symbol_id, order.symbol_id);
+            assert_eq!(snapshot.bid_count, 0);
+            assert_eq!(snapshot.ask_count, 0);
+            for level in snapshot.bids.iter().chain(snapshot.asks.iter()) {
+                assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
+            }
+            apex_engine_destroy(engine);
+        }
+    }
+
+    #[test]
     fn ffi_cancel_wrong_symbol_preserves_resting_order() {
         let engine = apex_engine_create(16);
         assert!(!engine.is_null());
