@@ -576,3 +576,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 ## Phase 1 FFI null-output recovery checkpoint (2026-12-13)
 - [ ] Verify `ffi_null_snapshot_output_does_not_poison_engine_or_remove_orders` on exact PR head across Ubuntu, Windows, macOS and native C/C++ CI, then review before merging. This checks that a rejected null snapshot destination leaves a live resting order available for a subsequent successful snapshot and cancellation.
 - [ ] Still outstanding: enforceable cross-thread handle ownership, release panic-abort and allocation failure policy, human dependency-license approval, branch protection and integrated acceptance. This test alone does not close Phase 1.
+
+## Phase 1 rejected-capacity recovery checkpoint (2026-12-13)
+- [x] Verified post-PR #114 `main` push workflow 49027638725 passed all six jobs; inspected Ubuntu execution logs.
+- [x] Added regression for oversized C ABI ring capacities followed by successful creation, order submission, snapshot and cancellation on an independent valid handle.
+- [ ] Require exact-head CI and review before merging this branch. This regression does not establish FFI thread safety or allocation-failure recovery.
+- [ ] Phase 1 exit gates remain: enforceable FFI ownership/concurrency, OOM/panic-abort policy, human dependency-license approval, branch protection, and integrated acceptance. Phases 2–6 and v1.0.0 remain unverified.
