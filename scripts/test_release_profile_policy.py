@@ -61,6 +61,22 @@ class ReleaseProfilePolicyTests(unittest.TestCase):
         bench = config.get("profile", {}).get("bench", {})
         self.assertIsNot(bench.get("build-override", {}).get("overflow-checks"), False)
 
+    def test_dev_and_test_profiles_keep_overflow_checks(self):
+        # Debug and test profiles default to checked arithmetic. Explicitly
+        # disabling it can hide overflow failures from CI before release.
+        with (ROOT / "Cargo.toml").open("rb") as manifest:
+            config = tomllib.load(manifest)
+        for profile_name in ("dev", "test"):
+            with self.subTest(profile=profile_name):
+                profile = config.get("profile", {}).get(profile_name, {})
+                self.assertIsNot(profile.get("overflow-checks"), False)
+                for name, overrides in profile.get("package", {}).items():
+                    with self.subTest(profile=profile_name, package=name):
+                        self.assertIsNot(overrides.get("overflow-checks"), False)
+                self.assertIsNot(
+                    profile.get("build-override", {}).get("overflow-checks"), False
+                )
+
     def test_bench_profile_cannot_weaken_release_safety(self):
         # Bench inherits release settings unless explicitly overridden.
         with (ROOT / "Cargo.toml").open("rb") as manifest:
