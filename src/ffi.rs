@@ -395,6 +395,38 @@ mod tests {
     }
 
     #[test]
+    fn ffi_snapshot_initializes_uninitialized_ask_output_storage() {
+        use std::mem::MaybeUninit;
+
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let mut ask = valid_order();
+        ask.side = 1;
+        let mut storage = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &ask), 0);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, ask.symbol_id, storage.as_mut_ptr()),
+                0
+            );
+            let snapshot = storage.assume_init();
+            assert_eq!(snapshot.symbol_id, ask.symbol_id);
+            assert_eq!(snapshot.bid_count, 0);
+            assert_eq!(snapshot.ask_count, 1);
+            assert_eq!(snapshot.asks[0].price, ask.price);
+            assert_eq!(snapshot.asks[0].qty, ask.qty);
+            assert_eq!(snapshot.asks[0].order_count, 1);
+            for level in &snapshot.asks[1..] {
+                assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
+            }
+            for level in &snapshot.bids {
+                assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
+            }
+            apex_engine_destroy(engine);
+        }
+    }
+
+    #[test]
     fn ffi_snapshot_null_engine_preserves_caller_output() {
         let mut snapshot = ApexL2SnapshotC {
             symbol_id: 42,

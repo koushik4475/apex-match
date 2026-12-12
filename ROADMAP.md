@@ -555,3 +555,8 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] Added a Rust FFI test using `MaybeUninit<ApexL2SnapshotC>` to verify successful snapshot calls initialize all exposed output fields and unused levels without first reading caller storage.
 - [ ] Require exact-head CI, review, and merge for this test branch. This does not prove thread-safe handles, allocation-failure recovery, or panic containment.
 - [ ] Remaining Phase 1 gates: enforce FFI ownership/concurrency, review OOM and panic-abort policy, human dependency-license approval, branch protection, integrated acceptance. Phases 2–6 and v1.0.0 remain unverified.
+
+## Phase 1 ask-side uninitialized snapshot regression (2026-12-12)
+- [x] Verified post-PR #110 main push CI run 48974024328: six successful jobs; lockfile comparison logs confirm identical Ubuntu/Windows/macOS lockfiles.
+- [x] Added ask-only `MaybeUninit<ApexL2SnapshotC>` regression coverage checking the initialized ask level and zeroed unused bids/asks.
+- [ ] Review exact-head CI and patch before merge; FFI handle ownership/concurrency, panic-abort/OOM policy, license approval, branch protection, and integrated acceptance remain open Phase 1 gates.
