@@ -836,6 +836,55 @@ mod tests {
     }
 
     #[test]
+    fn ffi_unknown_symbol_snapshot_preserves_caller_output() {
+        // A failed lookup must not partially overwrite an existing C snapshot.
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let order = valid_order();
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            let mut output = std::mem::MaybeUninit::<ApexL2SnapshotC>::uninit();
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, output.as_mut_ptr()),
+                0
+            );
+            let mut snapshot = output.assume_init();
+            let original = (
+                snapshot.symbol_id,
+                snapshot.sequence,
+                snapshot.timestamp_ns,
+                snapshot.bid_count,
+                snapshot.ask_count,
+                snapshot.bids[0].price,
+                snapshot.bids[0].qty,
+                snapshot.bids[0].order_count,
+            );
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id.wrapping_add(1), &mut snapshot),
+                -2
+            );
+            assert_eq!(
+                (
+                    snapshot.symbol_id,
+                    snapshot.sequence,
+                    snapshot.timestamp_ns,
+                    snapshot.bid_count,
+                    snapshot.ask_count,
+                    snapshot.bids[0].price,
+                    snapshot.bids[0].qty,
+                    snapshot.bids[0].order_count,
+                ),
+                original
+            );
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                0
+            );
+            apex_engine_destroy(engine);
+        }
+    }
+
+    #[test]
     fn ffi_cancel_wrong_symbol_preserves_resting_order() {
         let engine = apex_engine_create(16);
         assert!(!engine.is_null());
