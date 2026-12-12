@@ -572,3 +572,7 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] Added regression asserting an unknown-symbol L2 snapshot returns -2 without overwriting initialized caller-owned C output.
 - [ ] Require exact-head CI and patch review for this change before merging.
 - [ ] Phase 1 remains blocked on enforceable FFI ownership/concurrency, OOM/panic policy, human license approval, branch protection, and integrated acceptance; Phases 2–6 and v1.0.0 remain unverified.
+
+## Phase 1 FFI null-output recovery checkpoint (2026-12-13)
+- [ ] Verify `ffi_null_snapshot_output_does_not_poison_engine_or_remove_orders` on exact PR head across Ubuntu, Windows, macOS and native C/C++ CI, then review before merging. This checks that a rejected null snapshot destination leaves a live resting order available for a subsequent successful snapshot and cancellation.
+- [ ] Still outstanding: enforceable cross-thread handle ownership, release panic-abort and allocation failure policy, human dependency-license approval, branch protection and integrated acceptance. This test alone does not close Phase 1.

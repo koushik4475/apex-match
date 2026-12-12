@@ -959,4 +959,34 @@ mod tests {
             apex_engine_destroy(engine);
         }
     }
+    #[test]
+    fn ffi_null_snapshot_output_does_not_poison_engine_or_remove_orders() {
+        // Rejecting an invalid output pointer must not mutate a live book.
+        // A subsequent valid snapshot and cancellation must still work.
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let order = valid_order();
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, std::ptr::null_mut()),
+                -1
+            );
+            let mut output = std::mem::MaybeUninit::<ApexL2SnapshotC>::uninit();
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, output.as_mut_ptr()),
+                0
+            );
+            let snapshot = output.assume_init();
+            assert_eq!(snapshot.symbol_id, order.symbol_id);
+            assert_eq!(snapshot.bid_count, 1);
+            assert_eq!(snapshot.bids[0].price, order.price);
+            assert_eq!(snapshot.bids[0].qty, order.qty);
+            assert_eq!(
+                apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+                0
+            );
+            apex_engine_destroy(engine);
+        }
+    }
 }
