@@ -362,6 +362,39 @@ mod tests {
     }
 
     #[test]
+    fn ffi_snapshot_initializes_uninitialized_c_output_storage() {
+        use std::mem::MaybeUninit;
+
+        // The C ABI promises to initialize caller-owned output on success.
+        // Constructing a Rust reference to uninitialized output would be UB;
+        // pass the raw pointer and only assume initialization after success.
+        let engine = apex_engine_create(16);
+        assert!(!engine.is_null());
+        let order = valid_order();
+        let mut storage = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        unsafe {
+            assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, order.symbol_id, storage.as_mut_ptr()),
+                0
+            );
+            let snapshot = storage.assume_init();
+            assert_eq!(snapshot.symbol_id, order.symbol_id);
+            assert_eq!(snapshot.bid_count, 1);
+            assert_eq!(snapshot.ask_count, 0);
+            assert_eq!(snapshot.bids[0].price, order.price);
+            assert_eq!(snapshot.bids[0].qty, order.qty);
+            for level in &snapshot.bids[1..] {
+                assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
+            }
+            for level in &snapshot.asks {
+                assert_eq!((level.price, level.qty, level.order_count), (0, 0, 0));
+            }
+            apex_engine_destroy(engine);
+        }
+    }
+
+    #[test]
     fn ffi_snapshot_null_engine_preserves_caller_output() {
         let mut snapshot = ApexL2SnapshotC {
             symbol_id: 42,

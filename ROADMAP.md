@@ -549,3 +549,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] Added regression coverage rejecting disabled integer overflow checks in dev/test Cargo profiles, per-package overrides and build-script/proc-macro overrides (branch `phase1-dev-test-overflow-20261212`).
 - [ ] Review diff and require all six exact-head CI jobs before merge; this is not FFI panic containment or runtime allocation-failure evidence.
 - [ ] Phase 1 exit still requires FFI concurrency and ownership enforcement, OOM/panic-policy review, human dependency-license approval, branch protection and integrated acceptance. Phases 2–6 and v1.0.0 remain unverified.
+
+## Phase 1 uninitialized C snapshot output regression (2026-12-12)
+- [x] Verified post-PR #109 main push CI run 48963271038 passed six jobs on merge commit `7329c48c59b55841f7b51aa9cac0c5db2562b3ac`.
+- [x] Added a Rust FFI test using `MaybeUninit<ApexL2SnapshotC>` to verify successful snapshot calls initialize all exposed output fields and unused levels without first reading caller storage.
+- [ ] Require exact-head CI, review, and merge for this test branch. This does not prove thread-safe handles, allocation-failure recovery, or panic containment.
+- [ ] Remaining Phase 1 gates: enforce FFI ownership/concurrency, review OOM and panic-abort policy, human dependency-license approval, branch protection, integrated acceptance. Phases 2–6 and v1.0.0 remain unverified.
