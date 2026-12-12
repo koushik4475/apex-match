@@ -539,3 +539,7 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] Added manifest regression guards for per-package benchmark overflow-check overrides and release build-script/proc-macro overflow-check overrides on branch `phase1-bench-package-overrides-20261212`.
 - [ ] Require passing six-job exact-head CI, inspect logs and review patch before merging this branch. No release or Phase 1 completion claim.
 - [ ] FFI concurrency enforcement, OOM/panic policy, human license approval, branch protection and integrated acceptance remain Phase 1 exit blockers. Phases 2–6 and v1.0.0 are unverified.
+
+## Phase 1 benchmark build-script safety checkpoint (2026-12-12)
+- [x] Main commit `1f60be2d136424c16ab0f4bc05f9d25425bec11c` passed all six CI jobs in run 48941493660; canonical lockfiles matched on Ubuntu, Windows and macOS.
+- [ ] Validate and merge benchmark build-override overflow-check regression on its exact PR head; this guard does not replace FFI concurrency, panic/allocator review, dependency-license sign-off, branch protection or integrated acceptance.
