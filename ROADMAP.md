@@ -566,3 +566,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] Added regression coverage for `MaybeUninit<ApexL2SnapshotC>` after canceling the final resting order; verifies successful empty-book snapshots initialize all levels and counts.
 - [ ] Require exact-head CI and patch review before merging this branch; do not claim empty-book behavior validated until tests pass.
 - [ ] Phase 1 still requires FFI handle ownership/concurrency enforcement, OOM/panic policy, human dependency-license approval, branch protection, and integrated acceptance. Phases 2–6 and v1.0.0 remain unverified.
+
+## Phase 1 unknown-symbol C snapshot failure regression (2026-12-12)
+- [x] PR #112 merged after all six exact-head CI jobs passed on `18e66de55241825791b9dcbb7da7237466c58b40`; merge commit `3466bda4760d5b7d5608f271a988bfc3eb65f20a`.
+- [x] Added regression asserting an unknown-symbol L2 snapshot returns -2 without overwriting initialized caller-owned C output.
+- [ ] Require exact-head CI and patch review for this change before merging.
+- [ ] Phase 1 remains blocked on enforceable FFI ownership/concurrency, OOM/panic policy, human license approval, branch protection, and integrated acceptance; Phases 2–6 and v1.0.0 remain unverified.
