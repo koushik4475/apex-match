@@ -502,3 +502,27 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 ## Phase 1 poll and state-isolation checkpoint (2026-12-11)
 - [x] Added a regression on a feature branch asserting that empty polls with 0, 1 and `SIZE_MAX` preserve an existing resting bid and L2 sequence; see `tests/ffi_poll_live_book_contract.rs`.
 - [ ] Require six passing exact-head CI jobs, review and merge before marking the regression integrated. This does not close the outstanding FFI ownership, panic-abort, allocation failure, license or branch-protection gates.
+
+## Phase 1 integrated status and main CI recovery — 2026-12-11
+
+- [x] PR #101 merged at `6a2fa5287b26b9f1f57a685e9615bad52fe29c57` after all six exact-head checks passed on `39141705faec` (run 48728130303). The earlier pending #101 candidate entry is historical.
+- [x] PR #102 merged at `bf06f62cf9b5542ba1c5485e4d8b2a59f331beee` after all six exact-head checks passed on `306be4f268ee0f546cc45ef6f36b0f3d8dc7f55e` (run 48754163233). The earlier pending poll regression entry is historical.
+- [ ] The post-merge `main` push CI run [48781407805](https://github.com/koushik4475/apex-match/actions/runs/48781407805) was **not green** at inspection: Ubuntu, Windows, C/C++ FFI and RustSec passed; macOS was cancelled, and the dependent canonical Cargo.lock comparison was skipped. A rerun of cancelled macOS job `149970510536` was accepted. Reinspect that run's latest attempt and the comparison before claiming green main CI. A cancellation alone does not prove a source defect.
+- [ ] Finish the Phase 1 exit audit: enforce or formally accept exclusive FFI handle ownership and serialized access; document and validate OOM and release panic-abort policy; obtain human dependency-license approval; establish authorized required-check/branch-protection evidence (main reported unprotected); record a reproducible integrated acceptance run. Do not mark Phase 1 complete or begin Phase 2 integration until these gates are met.
+- [ ] Phases 2–6 and v1.0.0 remain unverified. Paper-trading with simulated funds only; no paid infrastructure or real-money routing.
+
+## Phase 1 merged FFI regression and CI gate — 2026-12-12
+
+- [x] PR #104 merged as `4021c08cc9ab2168836cadab030f640bad7858d3`; its eight-case malformed-discriminant live-book regression is integrated. The merge was gated by six successful checks on exact head `4c60be7ff331a6c29570a705a1547c31bd83dd6f` (run 48813507660).
+- [ ] PR #103 remains draft and unmerged. On head `fc2562df115126e4b61c36ddf0b07e7a75316c7a`, run [48791115560](https://github.com/koushik4475/apex-match/actions/runs/48791115560) shows Ubuntu, Windows, native FFI and RustSec successful, macOS cancelled without execution steps, and the canonical lockfile comparison skipped. Repeated macOS retries have not established a passing six-job gate. Do not merge or claim an infrastructure root cause from cancellation alone.
+- [ ] Revalidate **this updated PR head** against the post-#104 `main` integration tree, inspect every job and its logs, and review mergeability before merge. Historical pending entries above are not current open PRs.
+- [ ] Phase 1 exit remains blocked on enforceable FFI handle ownership/serialized access, OOM and panic-abort policy, human dependency-license approval, authorized branch protection and reproducible integrated acceptance. Phases 2–6 and v1.0.0 are unverified; simulated funds only.
+
+
+## Phase 1 verified main CI after #105 — 2026-12-12
+
+- [x] PR #105 merged at `ce56f9dab355230c0aefafeb0c98b43c4c0f52f3`, adding explicit failure reporting for cancelled or failed test-matrix dependencies of the canonical lockfile gate.
+- [x] Post-merge `main` push [CI run 48905271369](https://github.com/koushik4475/apex-match/actions/runs/48905271369) completed successfully on exact `main` head `ce56f9dab355230c0aefafeb0c98b43c4c0f52f3`: macOS, Ubuntu, Windows, native C/C++ FFI, RustSec, and canonical Cargo.lock comparison all succeeded. This supersedes the earlier *historical* failed-main-CI checkpoint; it does not establish completion of Phase 1.
+- [ ] PR #103's prior exact-head run [48868174868](https://github.com/koushik4475/apex-match/actions/runs/48868174868) still has cancelled macOS and skipped lockfile comparison at head `f6ecfc5ea081faecc078c3aaef3f07ca2e416357`. Require fresh six-job success on the updated head before merge; do not substitute green `main` CI for PR CI.
+- [ ] `main` branch was reported unprotected by GitHub's branch read. Required checks/branch protection need authorized configuration and independent verification; do not bypass checks to merge.
+- [ ] FFI handle ownership and concurrency enforcement, OOM/panic policy, human license approval and reproducible integrated acceptance remain open. Phases 2–6 and v1.0.0 remain unverified; simulated funds only.
