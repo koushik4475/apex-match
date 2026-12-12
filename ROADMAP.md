@@ -560,3 +560,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] Verified post-PR #110 main push CI run 48974024328: six successful jobs; lockfile comparison logs confirm identical Ubuntu/Windows/macOS lockfiles.
 - [x] Added ask-only `MaybeUninit<ApexL2SnapshotC>` regression coverage checking the initialized ask level and zeroed unused bids/asks.
 - [ ] Review exact-head CI and patch before merge; FFI handle ownership/concurrency, panic-abort/OOM policy, license approval, branch protection, and integrated acceptance remain open Phase 1 gates.
+
+## Phase 1 empty-book uninitialized C snapshot regression (2026-12-12)
+- [x] Verified post-PR #111 main `e1aea8d96ac56dad61e7c74b365ac71028335e91`: push Actions run [48984940319](https://github.com/koushik4475/apex-match/actions/runs/48984940319) passed six jobs; inspected canonical Cargo.lock comparison logs confirming identical cross-platform files.
+- [x] Added regression coverage for `MaybeUninit<ApexL2SnapshotC>` after canceling the final resting order; verifies successful empty-book snapshots initialize all levels and counts.
+- [ ] Require exact-head CI and patch review before merging this branch; do not claim empty-book behavior validated until tests pass.
+- [ ] Phase 1 still requires FFI handle ownership/concurrency enforcement, OOM/panic policy, human dependency-license approval, branch protection, and integrated acceptance. Phases 2–6 and v1.0.0 remain unverified.
