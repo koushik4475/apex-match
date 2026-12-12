@@ -36,6 +36,23 @@ class ReleaseProfilePolicyTests(unittest.TestCase):
             with self.subTest(package=name):
                 self.assertIsNot(overrides.get("overflow-checks"), False)
 
+    def test_bench_package_overrides_cannot_disable_overflow_checks(self):
+        # A per-package benchmark override takes precedence over the inherited
+        # release profile, even when the top-level bench profile is safe.
+        with (ROOT / "Cargo.toml").open("rb") as manifest:
+            config = tomllib.load(manifest)
+        bench = config.get("profile", {}).get("bench", {})
+        for name, overrides in bench.get("package", {}).items():
+            with self.subTest(package=name):
+                self.assertIsNot(overrides.get("overflow-checks"), False)
+
+    def test_release_build_override_cannot_disable_overflow_checks(self):
+        # Build scripts and proc macros can use their own profile overrides.
+        with (ROOT / "Cargo.toml").open("rb") as manifest:
+            config = tomllib.load(manifest)
+        release = config["profile"]["release"]
+        self.assertIsNot(release.get("build-override", {}).get("overflow-checks"), False)
+
     def test_bench_profile_cannot_weaken_release_safety(self):
         # Bench inherits release settings unless explicitly overridden.
         with (ROOT / "Cargo.toml").open("rb") as manifest:
