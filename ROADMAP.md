@@ -533,3 +533,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] PR #106 adds configuration regression guards against release package-specific disabled overflow checks and benchmark profile safety overrides.
 - [ ] Require all six successful exact-head checks, inspect logs and review PR #106 before merge.
 - [ ] Complete substantive FFI ownership/concurrency, allocation and panic-abort review, human license approval, branch protection and integrated acceptance before Phase 1 exit. Phases 2–6 and v1.0.0 remain unverified.
+
+## Phase 1 benchmark/build profile regression checkpoint (2026-12-12)
+- [x] Verified post-PR #106 main at `85c030fcbb9c752c8949772a762852ea7d8d8339`; push run [48930305236](https://github.com/koushik4475/apex-match/actions/runs/48930305236) passed all six jobs, including cross-platform canonical lockfile comparison (15 verifier tests, identical lockfile hashes).
+- [x] Added manifest regression guards for per-package benchmark overflow-check overrides and release build-script/proc-macro overflow-check overrides on branch `phase1-bench-package-overrides-20261212`.
+- [ ] Require passing six-job exact-head CI, inspect logs and review patch before merging this branch. No release or Phase 1 completion claim.
+- [ ] FFI concurrency enforcement, OOM/panic policy, human license approval, branch protection and integrated acceptance remain Phase 1 exit blockers. Phases 2–6 and v1.0.0 are unverified.
