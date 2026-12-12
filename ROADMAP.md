@@ -543,3 +543,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 ## Phase 1 benchmark build-script safety checkpoint (2026-12-12)
 - [x] Main commit `1f60be2d136424c16ab0f4bc05f9d25425bec11c` passed all six CI jobs in run 48941493660; canonical lockfiles matched on Ubuntu, Windows and macOS.
 - [ ] Validate and merge benchmark build-override overflow-check regression on its exact PR head; this guard does not replace FFI concurrency, panic/allocator review, dependency-license sign-off, branch protection or integrated acceptance.
+
+## Phase 1 development/test arithmetic policy checkpoint (2026-12-12)
+- [x] Verified post-PR #108 `main` head `e1f4332e5f204d294471cfdc280ba06e87e6e360`: Actions push run 48951614357 passed Ubuntu, Windows, macOS, native C/C++ FFI, RustSec and canonical lockfile comparison.
+- [x] Added regression coverage rejecting disabled integer overflow checks in dev/test Cargo profiles, per-package overrides and build-script/proc-macro overrides (branch `phase1-dev-test-overflow-20261212`).
+- [ ] Review diff and require all six exact-head CI jobs before merge; this is not FFI panic containment or runtime allocation-failure evidence.
+- [ ] Phase 1 exit still requires FFI concurrency and ownership enforcement, OOM/panic-policy review, human dependency-license approval, branch protection and integrated acceptance. Phases 2–6 and v1.0.0 remain unverified.
