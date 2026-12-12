@@ -26,6 +26,25 @@ class ReleaseProfilePolicyTests(unittest.TestCase):
             config = tomllib.load(manifest)
         self.assertNotIn("inherits", config["profile"]["release"])
 
+    def test_release_package_overrides_cannot_disable_overflow_checks(self):
+        # Cargo permits [profile.release.package.<name>] overrides. A dependency
+        # compiled without overflow checks would bypass the release policy.
+        with (ROOT / "Cargo.toml").open("rb") as manifest:
+            config = tomllib.load(manifest)
+        release = config["profile"]["release"]
+        for name, overrides in release.get("package", {}).items():
+            with self.subTest(package=name):
+                self.assertIsNot(overrides.get("overflow-checks"), False)
+
+    def test_bench_profile_cannot_weaken_release_safety(self):
+        # Bench inherits release settings unless explicitly overridden.
+        with (ROOT / "Cargo.toml").open("rb") as manifest:
+            config = tomllib.load(manifest)
+        bench = config.get("profile", {}).get("bench", {})
+        self.assertNotIn("inherits", bench)
+        self.assertNotEqual(bench.get("panic"), "unwind")
+        self.assertIsNot(bench.get("overflow-checks"), False)
+
 
 if __name__ == "__main__":
     unittest.main()

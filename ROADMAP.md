@@ -526,3 +526,10 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [ ] PR #103's prior exact-head run [48868174868](https://github.com/koushik4475/apex-match/actions/runs/48868174868) still has cancelled macOS and skipped lockfile comparison at head `f6ecfc5ea081faecc078c3aaef3f07ca2e416357`. Require fresh six-job success on the updated head before merge; do not substitute green `main` CI for PR CI.
 - [ ] `main` branch was reported unprotected by GitHub's branch read. Required checks/branch protection need authorized configuration and independent verification; do not bypass checks to merge.
 - [ ] FFI handle ownership and concurrency enforcement, OOM/panic policy, human license approval and reproducible integrated acceptance remain open. Phases 2–6 and v1.0.0 remain unverified; simulated funds only.
+
+
+## Phase 1 release-profile override regression (2026-12-12)
+- [x] Verified post-#103 main at `e2b8be4b0f5c18cc1f9003c00c77a31a4cab5d84`; push CI run [48919183448](https://github.com/koushik4475/apex-match/actions/runs/48919183448) passed Ubuntu, Windows, macOS, native C/C++ FFI, RustSec and canonical lockfile comparison.
+- [x] PR #106 adds configuration regression guards against release package-specific disabled overflow checks and benchmark profile safety overrides.
+- [ ] Require all six successful exact-head checks, inspect logs and review PR #106 before merge.
+- [ ] Complete substantive FFI ownership/concurrency, allocation and panic-abort review, human license approval, branch protection and integrated acceptance before Phase 1 exit. Phases 2–6 and v1.0.0 remain unverified.
