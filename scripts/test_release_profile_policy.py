@@ -53,6 +53,14 @@ class ReleaseProfilePolicyTests(unittest.TestCase):
         release = config["profile"]["release"]
         self.assertIsNot(release.get("build-override", {}).get("overflow-checks"), False)
 
+    def test_bench_build_override_cannot_disable_overflow_checks(self):
+        # Cargo compiles benchmark build scripts and procedural macros using
+        # build-override settings; these must not bypass checked arithmetic.
+        with (ROOT / "Cargo.toml").open("rb") as manifest:
+            config = tomllib.load(manifest)
+        bench = config.get("profile", {}).get("bench", {})
+        self.assertIsNot(bench.get("build-override", {}).get("overflow-checks"), False)
+
     def test_bench_profile_cannot_weaken_release_safety(self):
         # Bench inherits release settings unless explicitly overridden.
         with (ROOT / "Cargo.toml").open("rb") as manifest:
