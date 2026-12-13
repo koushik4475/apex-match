@@ -258,6 +258,29 @@ mod tests {
     use super::*;
 
     #[test]
+    fn ffi_l2_snapshot_caps_depth_at_fifty_levels() {
+        let engine = apex_engine_create(128);
+        assert!(!engine.is_null());
+        let mut storage = std::mem::MaybeUninit::<ApexL2SnapshotC>::uninit();
+        unsafe {
+            for i in 0..51u64 {
+                let mut order = valid_order();
+                order.order_id = i + 1;
+                order.price = 10_000 + i;
+                assert_eq!(apex_engine_submit_order(engine, &order), 0);
+            }
+            assert_eq!(apex_engine_get_l2_snapshot(engine, 1, storage.as_mut_ptr()), 0);
+            let snapshot = storage.assume_init();
+            assert_eq!(snapshot.bid_count, 50);
+            assert_eq!(snapshot.ask_count, 0);
+            assert_eq!(snapshot.bids[0].price, 10_050);
+            assert_eq!(snapshot.bids[49].price, 10_001);
+            assert!(snapshot.bids.iter().all(|level| level.qty == 1 && level.order_count == 1));
+            apex_engine_destroy(engine);
+        }
+    }
+
+    #[test]
     fn ffi_event_count_saturates_without_wrapping_negative() {
         assert_eq!(ffi_event_count(0), 0);
         assert_eq!(ffi_event_count(1), 1);
