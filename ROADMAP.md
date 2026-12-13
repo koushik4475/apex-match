@@ -582,3 +582,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] Added regression for oversized C ABI ring capacities followed by successful creation, order submission, snapshot and cancellation on an independent valid handle.
 - [ ] Require exact-head CI and review before merging this branch. This regression does not establish FFI thread safety or allocation-failure recovery.
 - [ ] Phase 1 exit gates remain: enforceable FFI ownership/concurrency, OOM/panic-abort policy, human dependency-license approval, branch protection, and integrated acceptance. Phases 2–6 and v1.0.0 remain unverified.
+
+## Phase 1 C ABI event-count saturation checkpoint (2026-12-13)
+- [x] Verified PR #115 merged into `main` at `5a00b49889852b47c054c633e1e33db8954f62e0`; post-merge push run [49040112919](https://github.com/koushik4475/apex-match/actions/runs/49040112919) passed six jobs, with Ubuntu logs inspected.
+- [x] Added unit regression for `ffi_event_count` at zero, one, `i32::MAX`, `i32::MAX + 1`, and `usize::MAX` to guard the C ABI against negative wrapping on oversized counts.
+- [ ] Verify this PR's exact-head CI and review before merge; test coverage alone does not close Phase 1.
+- [ ] Phase 1 gates remain: enforceable FFI handle ownership/concurrency, allocation-failure and panic-abort policy, human dependency-license approval, branch protection, integrated acceptance. Phases 2–6 and v1.0.0 release/deployment remain unverified.

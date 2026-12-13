@@ -258,6 +258,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn ffi_event_count_saturates_without_wrapping_negative() {
+        assert_eq!(ffi_event_count(0), 0);
+        assert_eq!(ffi_event_count(1), 1);
+        assert_eq!(ffi_event_count(i32::MAX as usize), i32::MAX);
+        assert_eq!(ffi_event_count((i32::MAX as usize) + 1), i32::MAX);
+        assert_eq!(ffi_event_count(usize::MAX), i32::MAX);
+    }
+
+    #[test]
     fn rust_ffi_layout_matches_public_c_header() {
         use std::mem::{align_of, offset_of, size_of};
 
