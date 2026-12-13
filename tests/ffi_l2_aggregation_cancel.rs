@@ -37,7 +37,7 @@ fn ffi_l2_aggregates_same_price_and_updates_after_partial_level_cancel() {
             apex_engine_get_l2_snapshot(engine, 42, output.as_mut_ptr()),
             0
         );
-        let first = output.assume_init();
+        let first = output.as_ptr().read();
         assert_eq!((first.bid_count, first.ask_count), (2, 1));
         assert_eq!(
             (first.bids[0].price, first.bids[0].qty, first.bids[0].order_count),
@@ -58,7 +58,7 @@ fn ffi_l2_aggregates_same_price_and_updates_after_partial_level_cancel() {
             apex_engine_get_l2_snapshot(engine, 42, output.as_mut_ptr()),
             0
         );
-        let second = output.assume_init();
+        let second = output.as_ptr().read();
         assert_eq!((second.bid_count, second.ask_count), (2, 1));
         assert_eq!(
             (second.bids[0].price, second.bids[0].qty, second.bids[0].order_count),
