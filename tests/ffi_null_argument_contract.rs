@@ -27,10 +27,7 @@ fn ffi_null_arguments_are_rejected_and_live_engine_recovers() {
     assert!(!engine.is_null());
     unsafe {
         assert_eq!(apex_engine_submit_order(engine, null_order), -1);
-        assert_eq!(
-            apex_engine_get_l2_snapshot(engine, 1, null_snapshot),
-            -1
-        );
+        assert_eq!(apex_engine_get_l2_snapshot(engine, 1, null_snapshot), -1);
         // A rejected request must not invalidate the live handle.
         assert_eq!(apex_engine_poll(engine, 0), 0);
         apex_engine_destroy(engine);
