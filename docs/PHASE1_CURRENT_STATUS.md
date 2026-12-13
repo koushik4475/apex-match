@@ -1,0 +1,26 @@
+# Phase 1 integration and CI acceptance checkpoint — 2026-12-14
+
+This checkpoint supplements the historical entries in [ROADMAP.md](../ROADMAP.md). Older unchecked PR #23 notes are superseded by its documented merge; do not treat them as current pending PRs.
+
+## Verified repository state at inspection
+- `main`: `1b99eaad10ca618533e027d5dfad984a803657fc` (merged PR #122).
+- Open pull requests: none at inspection.
+- PR #122 reviewed head `84ab91083c2c96627a2cd2faa9598d2bf117c317` passed six jobs before merge (run 49146541967).
+- **Post-merge main CI is NOT green**: [run 49153294991](https://github.com/koushik4475/apex-match/actions/runs/49153294991) failed. Ubuntu, Windows, native C/C++ FFI and RustSec succeeded; macOS was cancelled, and the canonical lockfile gate failed closed because `needs.test.result` was `abandoned`. This is not evidence of a lockfile mismatch.
+- A rerun of the cancelled macOS job was requested; the result and dependent gate must be checked before marking main CI green.
+- `main` branch protection was reported disabled at inspection; CI pass alone does not enforce merge restrictions.
+
+## Phase 1 exit checklist
+- [x] Canonical tracked Cargo.lock and cross-platform locked CI established (PR #23 and follow-ups).
+- [x] Native C ABI compile/link smoke coverage and several negative-input regressions integrated.
+- [ ] Obtain **six successful post-merge jobs** on the exact current main SHA; investigate cancellations instead of waiving the macOS or lockfile gate.
+- [ ] Audit FFI handle ownership, use-after-free and concurrent access contract; add enforceable checks and native regression tests.
+- [ ] Document and test allocation-failure and panic-abort boundaries; distinguish invalid-input rejection from general OOM recovery.
+- [ ] Review generated dependency-license inventory with human sign-off; automated inventory is not legal approval.
+- [ ] Enable required branch checks/protection through authorized repository administration, without bypasses.
+- [ ] Complete integrated acceptance, reproducibility and threat review; record exact CI run and commit before Phase 1 exit.
+
+## Release and safety guardrails
+- Only virtual funds and simulated orders. No brokerage, real-money settlement, live custody or paid/public infrastructure.
+- Do not merge pending, skipped, cancelled or failed required checks.
+- Do not claim v1.0.0 released or deployed until a tagged build, smoke-tested deployment, acceptance sign-off and exact-SHA CI are verified.
