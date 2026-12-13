@@ -40,15 +40,27 @@ fn ffi_l2_aggregates_same_price_and_updates_after_partial_level_cancel() {
         let first = output.as_ptr().read();
         assert_eq!((first.bid_count, first.ask_count), (2, 1));
         assert_eq!(
-            (first.bids[0].price, first.bids[0].qty, first.bids[0].order_count),
+            (
+                first.bids[0].price,
+                first.bids[0].qty,
+                first.bids[0].order_count
+            ),
             (10_000, 8, 2)
         );
         assert_eq!(
-            (first.bids[1].price, first.bids[1].qty, first.bids[1].order_count),
+            (
+                first.bids[1].price,
+                first.bids[1].qty,
+                first.bids[1].order_count
+            ),
             (9_900, 7, 1)
         );
         assert_eq!(
-            (first.asks[0].price, first.asks[0].qty, first.asks[0].order_count),
+            (
+                first.asks[0].price,
+                first.asks[0].qty,
+                first.asks[0].order_count
+            ),
             (10_200, 24, 2)
         );
 
@@ -61,11 +73,19 @@ fn ffi_l2_aggregates_same_price_and_updates_after_partial_level_cancel() {
         let second = output.as_ptr().read();
         assert_eq!((second.bid_count, second.ask_count), (2, 1));
         assert_eq!(
-            (second.bids[0].price, second.bids[0].qty, second.bids[0].order_count),
+            (
+                second.bids[0].price,
+                second.bids[0].qty,
+                second.bids[0].order_count
+            ),
             (10_000, 3, 1)
         );
         assert_eq!(
-            (second.asks[0].price, second.asks[0].qty, second.asks[0].order_count),
+            (
+                second.asks[0].price,
+                second.asks[0].qty,
+                second.asks[0].order_count
+            ),
             (10_200, 13, 1)
         );
         apex_engine_destroy(engine);
