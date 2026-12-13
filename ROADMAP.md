@@ -594,3 +594,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] Added a 51-distinct-bid-price-level C ABI regression asserting the 50-level L2 snapshot cap, descending best-price ordering, and preserved quantity/order-count fields.
 - [ ] Require exact-head CI and review before merging this change; this test does not resolve FFI ownership/concurrency or memory allocation failure.
 - [ ] Phase 1 exit gates remain: enforceable FFI ownership, allocation/panic-abort policy, dependency-license human approval, branch protection and integrated acceptance. Phases 2–6 and v1.0.0 remain unverified.
+
+
+## Phase 1 ask-side depth boundary regression (2026-12-13)
+- [x] Add independent C ABI integration regression for 51 distinct asks, checking that only the 50 best prices remain in ascending order with matching quantity and order count (`tests/ffi_ask_depth_cap_contract.rs`).
+- [ ] Validate the exact PR head across Ubuntu, Windows, macOS, native C/C++ FFI, RustSec and canonical Cargo.lock checks; review the diff before merging.
+- [ ] Phase 1 exit remains blocked on enforceable FFI ownership/concurrency, allocation-failure and panic-abort policy review, human dependency-license approval, branch protection and integrated acceptance evidence. Phases 2–6 and v1.0.0 remain unverified.
