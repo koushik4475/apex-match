@@ -33,20 +33,41 @@ fn ffi_l2_aggregates_same_price_and_updates_after_partial_level_cancel() {
         }
 
         let mut output = std::mem::MaybeUninit::<ApexL2SnapshotC>::uninit();
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 42, output.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 42, output.as_mut_ptr()),
+            0
+        );
         let first = output.assume_init();
         assert_eq!((first.bid_count, first.ask_count), (2, 1));
-        assert_eq!((first.bids[0].price, first.bids[0].qty, first.bids[0].order_count), (10_000, 8, 2));
-        assert_eq!((first.bids[1].price, first.bids[1].qty, first.bids[1].order_count), (9_900, 7, 1));
-        assert_eq!((first.asks[0].price, first.asks[0].qty, first.asks[0].order_count), (10_200, 24, 2));
+        assert_eq!(
+            (first.bids[0].price, first.bids[0].qty, first.bids[0].order_count),
+            (10_000, 8, 2)
+        );
+        assert_eq!(
+            (first.bids[1].price, first.bids[1].qty, first.bids[1].order_count),
+            (9_900, 7, 1)
+        );
+        assert_eq!(
+            (first.asks[0].price, first.asks[0].qty, first.asks[0].order_count),
+            (10_200, 24, 2)
+        );
 
         assert_eq!(apex_engine_cancel_order(engine, 42, 2), 0);
         assert_eq!(apex_engine_cancel_order(engine, 42, 4), 0);
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 42, output.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 42, output.as_mut_ptr()),
+            0
+        );
         let second = output.assume_init();
         assert_eq!((second.bid_count, second.ask_count), (2, 1));
-        assert_eq!((second.bids[0].price, second.bids[0].qty, second.bids[0].order_count), (10_000, 3, 1));
-        assert_eq!((second.asks[0].price, second.asks[0].qty, second.asks[0].order_count), (10_200, 13, 1));
+        assert_eq!(
+            (second.bids[0].price, second.bids[0].qty, second.bids[0].order_count),
+            (10_000, 3, 1)
+        );
+        assert_eq!(
+            (second.asks[0].price, second.asks[0].qty, second.asks[0].order_count),
+            (10_200, 13, 1)
+        );
         apex_engine_destroy(engine);
     }
 }
