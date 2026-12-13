@@ -42,7 +42,10 @@ fn ffi_invalid_discriminants_preserve_existing_orders_and_allow_recovery() {
         }
 
         let mut snapshot = std::mem::MaybeUninit::<ApexL2SnapshotC>::uninit();
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 42, snapshot.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 42, snapshot.as_mut_ptr()),
+            0
+        );
         let snapshot = snapshot.assume_init();
         assert_eq!(snapshot.bid_count, 1);
         assert_eq!(snapshot.ask_count, 0);
@@ -54,7 +57,10 @@ fn ffi_invalid_discriminants_preserve_existing_orders_and_allow_recovery() {
         order.price = 9_999;
         assert_eq!(apex_engine_submit_order(engine, &order), 0);
         let mut recovered = std::mem::MaybeUninit::<ApexL2SnapshotC>::uninit();
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 42, recovered.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 42, recovered.as_mut_ptr()),
+            0
+        );
         let recovered = recovered.assume_init();
         assert_eq!(recovered.bid_count, 2);
         assert_eq!(recovered.bids[0].price, 10_000);
