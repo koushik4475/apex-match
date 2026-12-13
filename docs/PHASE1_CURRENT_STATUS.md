@@ -10,10 +10,15 @@ This checkpoint supplements the historical entries in [ROADMAP.md](../ROADMAP.md
 - A rerun of the cancelled macOS job was requested; the result and dependent gate must be checked before marking main CI green.
 - `main` branch protection was reported disabled at inspection; CI pass alone does not enforce merge restrictions.
 
+## Follow-up verification — 2026-12-14
+- **Recovered:** [post-merge main run 49153294991](https://github.com/koushik4475/apex-match/actions/runs/49153294991) now reports `success` after the macOS rerun; all six jobs, including canonical Cargo.lock comparison, succeeded on `main` SHA `1b99eaad10ca618533e027d5dfad984a803657fc`.
+- **PR #123 exact-head CI:** [run 49159256394](https://github.com/koushik4475/apex-match/actions/runs/49159256394) succeeded with all six jobs on commit `196f39eada30355766342906157057605500af0a`.
+- The earlier failure above is retained as an incident record, not the current CI state. CI recovery does not resolve remaining Phase 1 safety or administrative gates.
+
 ## Phase 1 exit checklist
 - [x] Canonical tracked Cargo.lock and cross-platform locked CI established (PR #23 and follow-ups).
 - [x] Native C ABI compile/link smoke coverage and several negative-input regressions integrated.
-- [ ] Obtain **six successful post-merge jobs** on the exact current main SHA; investigate cancellations instead of waiving the macOS or lockfile gate.
+- [x] Obtain **six successful post-merge jobs** on the exact current main SHA; investigate cancellations instead of waiving the macOS or lockfile gate.
 - [ ] Audit FFI handle ownership, use-after-free and concurrent access contract; add enforceable checks and native regression tests.
 - [ ] Document and test allocation-failure and panic-abort boundaries; distinguish invalid-input rejection from general OOM recovery.
 - [ ] Review generated dependency-license inventory with human sign-off; automated inventory is not legal approval.
