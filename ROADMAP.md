@@ -600,3 +600,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] Add independent C ABI integration regression for 51 distinct asks, checking that only the 50 best prices remain in ascending order with matching quantity and order count (`tests/ffi_ask_depth_cap_contract.rs`).
 - [ ] Validate the exact PR head across Ubuntu, Windows, macOS, native C/C++ FFI, RustSec and canonical Cargo.lock checks; review the diff before merging.
 - [ ] Phase 1 exit remains blocked on enforceable FFI ownership/concurrency, allocation-failure and panic-abort policy review, human dependency-license approval, branch protection and integrated acceptance evidence. Phases 2–6 and v1.0.0 remain unverified.
+
+
+## Phase 1 malformed C ABI discriminant recovery (2026-12-13)
+- [x] Add integration regression for each invalid order enum discriminant (side, order type, time-in-force, STP mode), asserting rejection without changing the existing book and successful subsequent valid submission (`tests/ffi_invalid_discriminant_recovery.rs`).
+- [ ] Require exact-head CI on Ubuntu, Windows, macOS, C/C++ FFI, RustSec and lockfile comparison before merging this branch; review patch and logs.
+- [ ] Phase 1 exit gates remain enforceable FFI ownership/concurrency, OOM and panic-abort policy review, human dependency-license approval, branch protection and integrated acceptance. Phases 2–6 and v1.0.0 remain unverified.
