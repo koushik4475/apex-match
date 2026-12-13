@@ -28,7 +28,10 @@ fn ffi_l2_snapshot_retains_fifty_best_asks_from_fifty_one_levels() {
         }
 
         let mut snapshot = std::mem::MaybeUninit::<ApexL2SnapshotC>::uninit();
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 42, snapshot.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 42, snapshot.as_mut_ptr()),
+            0
+        );
         let snapshot = snapshot.assume_init();
         assert_eq!(snapshot.symbol_id, 42);
         assert_eq!(snapshot.bid_count, 0);
