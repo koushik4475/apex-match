@@ -588,3 +588,9 @@ This checkpoint supersedes older *pending* statements about PR #23 and earlier F
 - [x] Added unit regression for `ffi_event_count` at zero, one, `i32::MAX`, `i32::MAX + 1`, and `usize::MAX` to guard the C ABI against negative wrapping on oversized counts.
 - [ ] Verify this PR's exact-head CI and review before merge; test coverage alone does not close Phase 1.
 - [ ] Phase 1 gates remain: enforceable FFI handle ownership/concurrency, allocation-failure and panic-abort policy, human dependency-license approval, branch protection, integrated acceptance. Phases 2–6 and v1.0.0 release/deployment remain unverified.
+
+## Phase 1 FFI L2 depth-boundary checkpoint (2026-12-13)
+- [x] Verified PR #116 merged at `07617525d5eabe24947f275e9797b2122fa69d73`; post-merge push CI run [49051127347](https://github.com/koushik4475/apex-match/actions/runs/49051127347) passed six jobs.
+- [x] Added a 51-distinct-bid-price-level C ABI regression asserting the 50-level L2 snapshot cap, descending best-price ordering, and preserved quantity/order-count fields.
+- [ ] Require exact-head CI and review before merging this change; this test does not resolve FFI ownership/concurrency or memory allocation failure.
+- [ ] Phase 1 exit gates remain: enforceable FFI ownership, allocation/panic-abort policy, dependency-license human approval, branch protection and integrated acceptance. Phases 2–6 and v1.0.0 remain unverified.
