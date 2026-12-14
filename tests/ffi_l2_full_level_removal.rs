@@ -35,14 +35,20 @@ fn ffi_l2_removes_exhausted_price_levels_and_preserves_other_symbols() {
         let mut output = std::mem::MaybeUninit::<ApexL2SnapshotC>::uninit();
         assert_eq!(apex_engine_cancel_order(engine, 42, 1), 0);
         assert_eq!(apex_engine_cancel_order(engine, 42, 2), 0);
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 42, output.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 42, output.as_mut_ptr()),
+            0
+        );
         let snap = output.as_ptr().read();
         assert_eq!(snap.bid_count, 1);
         assert_eq!(snap.bids[0].price, 9_900);
         assert_eq!(snap.bids[0].qty, 2);
         assert_eq!(snap.bids[0].order_count, 1);
 
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 43, output.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 43, output.as_mut_ptr()),
+            0
+        );
         let other = output.as_ptr().read();
         assert_eq!(other.bid_count, 1);
         assert_eq!(other.bids[0].price, 8_000);
