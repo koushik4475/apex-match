@@ -42,3 +42,9 @@ This checkpoint supplements the historical entries in [ROADMAP.md](../ROADMAP.md
 - GitHub reports `main` unprotected. Do not count the branch-protection gate as complete.
 - Follow-up fresh-engine malformed-order recovery regression is proposed on a separate PR; it is **not integrated** until its exact-head CI passes and the PR merges.
 - FFI handle safety, OOM/panic-abort boundaries, dependency-license sign-off and integrated acceptance remain open.
+
+## Integration checkpoint — 2026-12-14 (PR #127)
+- [x] PR #127 merged into main at `ab41ce98dfbfa94a37383f175973936de4f184d7` after exact-head six-job CI (run 49235248873).
+- [ ] Post-merge main CI run [49243789795](https://github.com/koushik4475/apex-match/actions/runs/49243789795) initially failed closed: macOS cancelled, causing lockfile comparison to report `MATRIX_RESULT=abandoned`; Ubuntu, Windows, native C/C++ and RustSec succeeded. This is not a demonstrated lockfile mismatch. Requested a targeted macOS rerun; recheck its outcome and dependent comparison before closing this gate.
+- [ ] Proposed C ABI regression verifies that missing-symbol L2 lookup leaves caller output untouched and that a subsequent successful lookup initializes it. Do not mark integrated until exact-head CI and merge.
+- [ ] Remaining Phase 1 gates: enforceable FFI ownership/concurrency contract, OOM/panic-abort boundaries, human dependency-license sign-off, branch protection, integrated acceptance and threat review.
