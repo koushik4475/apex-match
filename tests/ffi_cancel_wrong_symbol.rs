@@ -1,7 +1,7 @@
 //! A rejected cancellation for another symbol must not remove a live order.
 use apex_match::ffi::{
-    apex_engine_cancel_order, apex_engine_create, apex_engine_destroy,
-    apex_engine_get_l2_snapshot, apex_engine_submit_order, ApexL2SnapshotC, ApexOrderC,
+    apex_engine_cancel_order, apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot,
+    apex_engine_submit_order, ApexL2SnapshotC, ApexOrderC,
 };
 use std::mem::MaybeUninit;
 
@@ -25,7 +25,10 @@ fn wrong_symbol_cancel_preserves_live_order_and_allows_correct_cancel() {
     unsafe {
         assert_eq!(apex_engine_submit_order(engine, &order), 0);
         assert_eq!(apex_engine_cancel_order(engine, 43, order.order_id), -2);
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 42, snapshot.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 42, snapshot.as_mut_ptr()),
+            0
+        );
         let before = snapshot.as_ptr().read();
         assert_eq!(before.bid_count, 1);
         assert_eq!(before.bids[0].price, order.price);
@@ -33,7 +36,10 @@ fn wrong_symbol_cancel_preserves_live_order_and_allows_correct_cancel() {
 
         assert_eq!(apex_engine_cancel_order(engine, 42, order.order_id), 0);
         assert_eq!(apex_engine_cancel_order(engine, 42, order.order_id), -2);
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 42, snapshot.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 42, snapshot.as_mut_ptr()),
+            0
+        );
         let after = snapshot.as_ptr().read();
         assert_eq!(after.bid_count, 0);
         assert_eq!(after.ask_count, 0);
