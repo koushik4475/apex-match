@@ -78,6 +78,7 @@ fn wrong_symbol_cancel_preserves_ask_liquidity() {
         assert_eq!(before.bid_count, 0);
 
         assert_eq!(apex_engine_cancel_order(engine, 52, order.order_id), 0);
+        assert_eq!(apex_engine_cancel_order(engine, 52, order.order_id), -2);
         assert_eq!(
             apex_engine_get_l2_snapshot(engine, 52, snapshot.as_mut_ptr()),
             0
