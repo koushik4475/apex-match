@@ -35,3 +35,10 @@ This checkpoint supplements the historical entries in [ROADMAP.md](../ROADMAP.md
 - [Post-merge CI run 49191474251](https://github.com/koushik4475/apex-match/actions/runs/49191474251) completed successfully for that exact SHA; all six jobs succeeded.
 - Branch `main` was still reported **unprotected** by GitHub at inspection. This administrative gate remains open.
 - Follow-up regression for repeated read-only L2 snapshots is proposed separately; do not count it as integrated until its own exact-head CI and merge are verified.
+
+## Latest verified integration — 2026-12-14
+- PR #126 merged at main SHA `22028ba597714a2278b37c279aeae90fd2936e71`.
+- [Exact-main post-merge CI run 49226759766](https://github.com/koushik4475/apex-match/actions/runs/49226759766) succeeded: all six jobs passed (Ubuntu, Windows, macOS, native C/C++ FFI, RustSec, Cargo.lock comparison). Ubuntu job logs were inspected.
+- GitHub reports `main` unprotected. Do not count the branch-protection gate as complete.
+- Follow-up fresh-engine malformed-order recovery regression is proposed on a separate PR; it is **not integrated** until its exact-head CI passes and the PR merges.
+- FFI handle safety, OOM/panic-abort boundaries, dependency-license sign-off and integrated acceptance remain open.
