@@ -29,3 +29,9 @@ This checkpoint supplements the historical entries in [ROADMAP.md](../ROADMAP.md
 - Only virtual funds and simulated orders. No brokerage, real-money settlement, live custody or paid/public infrastructure.
 - Do not merge pending, skipped, cancelled or failed required checks.
 - Do not claim v1.0.0 released or deployed until a tagged build, smoke-tested deployment, acceptance sign-off and exact-SHA CI are verified.
+
+## Current main verification — 2026-12-14
+- PR #124 merged into `main` at `ce43536e5a51458a7f4ee51347dac6b296bd3eab`.
+- [Post-merge CI run 49191474251](https://github.com/koushik4475/apex-match/actions/runs/49191474251) completed successfully for that exact SHA; all six jobs succeeded.
+- Branch `main` was still reported **unprotected** by GitHub at inspection. This administrative gate remains open.
+- Follow-up regression for repeated read-only L2 snapshots is proposed separately; do not count it as integrated until its own exact-head CI and merge are verified.
