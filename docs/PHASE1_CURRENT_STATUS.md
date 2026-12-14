@@ -42,3 +42,20 @@ This checkpoint supplements the historical entries in [ROADMAP.md](../ROADMAP.md
 - GitHub reports `main` unprotected. Do not count the branch-protection gate as complete.
 - Follow-up fresh-engine malformed-order recovery regression is proposed on a separate PR; it is **not integrated** until its exact-head CI passes and the PR merges.
 - FFI handle safety, OOM/panic-abort boundaries, dependency-license sign-off and integrated acceptance remain open.
+
+## Integration checkpoint — 2026-12-14 (PR #127)
+- [x] PR #127 merged into main at `ab41ce98dfbfa94a37383f175973936de4f184d7` after exact-head six-job CI (run 49235248873).
+- [ ] Post-merge main CI run [49243789795](https://github.com/koushik4475/apex-match/actions/runs/49243789795) initially failed closed: macOS cancelled, causing lockfile comparison to report `MATRIX_RESULT=abandoned`; Ubuntu, Windows, native C/C++ and RustSec succeeded. This is not a demonstrated lockfile mismatch. Requested a targeted macOS rerun; recheck its outcome and dependent comparison before closing this gate.
+- [ ] Proposed C ABI regression verifies that missing-symbol L2 lookup leaves caller output untouched and that a subsequent successful lookup initializes it. Do not mark integrated until exact-head CI and merge.
+- [ ] Remaining Phase 1 gates: enforceable FFI ownership/concurrency contract, OOM/panic-abort boundaries, human dependency-license sign-off, branch protection, integrated acceptance and threat review.
+
+## CI incident follow-up — 2026-12-14 (PR #128, attempt 2)
+- [ ] [PR #128 exact-head run 49265062773](https://github.com/koushik4475/apex-match/actions/runs/49265062773), head `1192bb1ca4c2febca63b107d8ba25fa171b2eeb0`, **remains failed** after the targeted macOS rerun: Ubuntu, Windows, native C/C++ FFI and RustSec succeeded; macOS is cancelled again. The macOS job API returned no step summaries, and the log download returned a missing-blob error; root cause is unverified.
+- [ ] The dependent Cargo.lock gate reported `MATRIX_RESULT=abandoned` and failed before downloading/comparing lockfiles. This is correct fail-closed behavior, not proof of dependency drift. Do not change the gate to ignore macOS.
+- [ ] [Post-merge main run 49243789795](https://github.com/koushik4475/apex-match/actions/runs/49243789795) also has a cancelled macOS job and dependent failed gate; current main SHA `ab41ce98dfbfa94a37383f175973936de4f184d7` is **not** six-check green. The earlier checked post-merge gate applies only to its explicitly cited historical SHA.
+- [ ] Investigate GitHub-hosted macOS cancellation using Actions run/job details and runner availability; require a fresh full six-job success on the exact PR head and a post-merge main verification before closing these gates. Do not infer a code failure from an unstarted job.
+
+## CI investigation — 2026-12-14 (PR #128, run 49285143571)
+- [ ] [Exact-head workflow 49285143571](https://github.com/koushik4475/apex-match/actions/runs/49285143571) on `c703a96849d2e271320def38b1541637927f5f1e` finished **failure** after a targeted macOS retry. Ubuntu job `151679232327`, Windows `151679233070`, native C/C++ FFI `151679302784`, and RustSec `151679230911` succeeded. macOS job `151679229033` is cancelled with `steps: null`; its log endpoint returned `BlobNotFound` (404). No macOS test failure is established.
+- [ ] Lockfile gate job `151689360842` failed at its first `MATRIX_RESULT=abandoned` guard. Checkout, artifact downloads, and lockfile comparison were **skipped**. Do not misdiagnose this as a dependency mismatch or relax the gate.
+- [ ] **Next action:** investigate macOS hosted-runner cancellations/availability and obtain a fresh exact-head six-job success; then review and merge PR #128 only with SHA-guarded merge. Revalidate post-merge `main` independently. Repeated blind reruns without diagnostics are not an acceptance substitute.
