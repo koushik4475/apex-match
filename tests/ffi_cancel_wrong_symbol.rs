@@ -34,7 +34,7 @@ fn wrong_symbol_cancel_preserves_live_order_and_allows_correct_cancel() {
         assert_eq!(apex_engine_cancel_order(engine, 42, order.order_id), 0);
         assert_eq!(apex_engine_cancel_order(engine, 42, order.order_id), -2);
         assert_eq!(apex_engine_get_l2_snapshot(engine, 42, snapshot.as_mut_ptr()), 0);
-        let after = snapshot.assume_init();
+        let after = snapshot.as_ptr().read();
         assert_eq!(after.bid_count, 0);
         assert_eq!(after.ask_count, 0);
         apex_engine_destroy(engine);
