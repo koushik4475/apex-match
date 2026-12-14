@@ -1,8 +1,8 @@
 //! Invalid C ABI order discriminants must not alter existing L2 liquidity.
 //! All calls use one live, exclusively owned engine handle.
 use apex_match::ffi::{
-    apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot,
-    apex_engine_submit_order, ApexL2SnapshotC, ApexOrderC,
+    apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot, apex_engine_submit_order,
+    ApexL2SnapshotC, ApexOrderC,
 };
 
 #[test]
@@ -24,7 +24,10 @@ fn invalid_order_discriminants_leave_existing_l2_unchanged() {
         };
         assert_eq!(apex_engine_submit_order(engine, &order), 0);
         let mut before = std::mem::MaybeUninit::<ApexL2SnapshotC>::uninit();
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 42, before.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 42, before.as_mut_ptr()),
+            0
+        );
         let before = before.assume_init();
 
         order.order_id = 2;
@@ -43,7 +46,10 @@ fn invalid_order_discriminants_leave_existing_l2_unchanged() {
         }
 
         let mut after = std::mem::MaybeUninit::<ApexL2SnapshotC>::uninit();
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 42, after.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 42, after.as_mut_ptr()),
+            0
+        );
         let after = after.assume_init();
         assert_eq!(after.symbol_id, before.symbol_id);
         assert_eq!(after.sequence, before.sequence);
