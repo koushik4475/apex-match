@@ -122,7 +122,10 @@ fn wrong_symbol_cancel_does_not_disturb_another_populated_book() {
     unsafe {
         assert_eq!(apex_engine_submit_order(engine, &first), 0);
         assert_eq!(apex_engine_submit_order(engine, &second), 0);
-        assert_eq!(apex_engine_cancel_order(engine, second.symbol_id, first.order_id), -2);
+        assert_eq!(
+            apex_engine_cancel_order(engine, second.symbol_id, first.order_id),
+            -2
+        );
 
         assert_eq!(
             apex_engine_get_l2_snapshot(engine, first.symbol_id, snapshot.as_mut_ptr()),
@@ -142,8 +145,14 @@ fn wrong_symbol_cancel_does_not_disturb_another_populated_book() {
         assert_eq!(second_book.asks[0].price, second.price);
         assert_eq!(second_book.asks[0].qty, second.qty);
 
-        assert_eq!(apex_engine_cancel_order(engine, first.symbol_id, first.order_id), 0);
-        assert_eq!(apex_engine_cancel_order(engine, second.symbol_id, second.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(engine, first.symbol_id, first.order_id),
+            0
+        );
+        assert_eq!(
+            apex_engine_cancel_order(engine, second.symbol_id, second.order_id),
+            0
+        );
         apex_engine_destroy(engine);
     }
 }
