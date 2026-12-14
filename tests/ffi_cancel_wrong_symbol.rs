@@ -89,3 +89,61 @@ fn wrong_symbol_cancel_preserves_ask_liquidity() {
         apex_engine_destroy(engine);
     }
 }
+
+#[test]
+fn wrong_symbol_cancel_does_not_disturb_another_populated_book() {
+    let engine = apex_engine_create(16);
+    assert!(!engine.is_null());
+    let first = ApexOrderC {
+        order_id: 201,
+        trader_id: 9,
+        symbol_id: 61,
+        side: 0,
+        order_type: 0,
+        tif: 0,
+        stp_mode: 0,
+        price: 11_000,
+        qty: 4,
+        timestamp_ns: 3,
+    };
+    let second = ApexOrderC {
+        order_id: 202,
+        trader_id: 10,
+        symbol_id: 62,
+        side: 1,
+        order_type: 0,
+        tif: 0,
+        stp_mode: 0,
+        price: 13_000,
+        qty: 6,
+        timestamp_ns: 4,
+    };
+    let mut snapshot = MaybeUninit::<ApexL2SnapshotC>::uninit();
+    unsafe {
+        assert_eq!(apex_engine_submit_order(engine, &first), 0);
+        assert_eq!(apex_engine_submit_order(engine, &second), 0);
+        assert_eq!(apex_engine_cancel_order(engine, second.symbol_id, first.order_id), -2);
+
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, first.symbol_id, snapshot.as_mut_ptr()),
+            0
+        );
+        let first_book = snapshot.as_ptr().read();
+        assert_eq!(first_book.bid_count, 1);
+        assert_eq!(first_book.bids[0].price, first.price);
+        assert_eq!(first_book.bids[0].qty, first.qty);
+
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, second.symbol_id, snapshot.as_mut_ptr()),
+            0
+        );
+        let second_book = snapshot.as_ptr().read();
+        assert_eq!(second_book.ask_count, 1);
+        assert_eq!(second_book.asks[0].price, second.price);
+        assert_eq!(second_book.asks[0].qty, second.qty);
+
+        assert_eq!(apex_engine_cancel_order(engine, first.symbol_id, first.order_id), 0);
+        assert_eq!(apex_engine_cancel_order(engine, second.symbol_id, second.order_id), 0);
+        apex_engine_destroy(engine);
+    }
+}
