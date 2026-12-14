@@ -41,6 +41,16 @@ fn missing_symbol_preserves_caller_snapshot_until_success() {
         assert_eq!(output.bid_count, 1);
         assert_eq!(output.bids[0].price, order.price);
         assert_eq!(output.bids[0].qty, order.qty);
+        // A later failed lookup must not clobber a previously valid snapshot.
+        let sequence = output.sequence;
+        let timestamp_ns = output.timestamp_ns;
+        assert_eq!(apex_engine_get_l2_snapshot(engine, 43, &mut output), -2);
+        assert_eq!(output.symbol_id, 42);
+        assert_eq!(output.sequence, sequence);
+        assert_eq!(output.timestamp_ns, timestamp_ns);
+        assert_eq!(output.bid_count, 1);
+        assert_eq!(output.bids[0].price, order.price);
+        assert_eq!(output.bids[0].qty, order.qty);
         apex_engine_destroy(engine);
     }
 }
