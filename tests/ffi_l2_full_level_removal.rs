@@ -54,6 +54,21 @@ fn ffi_l2_removes_exhausted_price_levels_and_preserves_other_symbols() {
         assert_eq!(other.bids[0].price, 8_000);
         assert_eq!(other.bids[0].qty, 2);
         assert_eq!(other.bids[0].order_count, 1);
+        // Reading a snapshot must not mutate the book or its sequence.
+        let mut repeated = std::mem::MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 43, repeated.as_mut_ptr()),
+            0
+        );
+        let second = repeated.assume_init();
+        assert_eq!(second.symbol_id, other.symbol_id);
+        assert_eq!(second.sequence, other.sequence);
+        assert_eq!(second.timestamp_ns, other.timestamp_ns);
+        assert_eq!(second.bid_count, other.bid_count);
+        assert_eq!(second.ask_count, other.ask_count);
+        assert_eq!(second.bids[0].price, other.bids[0].price);
+        assert_eq!(second.bids[0].qty, other.bids[0].qty);
+        assert_eq!(second.bids[0].order_count, other.bids[0].order_count);
         apex_engine_destroy(engine);
     }
 }
