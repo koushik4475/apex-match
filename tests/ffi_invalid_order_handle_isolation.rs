@@ -43,6 +43,15 @@ fn invalid_order_on_one_handle_preserves_other_handle_and_recovery() {
         assert_eq!(snapshot.bids[0].price, order.price);
         assert_eq!(snapshot.bids[0].qty, order.qty);
 
+        // Rejection must not insert any liquidity into the invalid order's book.
+        assert_eq!(
+            apex_engine_get_l2_snapshot(first, order.symbol_id, storage.as_mut_ptr()),
+            0
+        );
+        let rejected_book = storage.as_ptr().read();
+        assert_eq!(rejected_book.bid_count, 0);
+        assert_eq!(rejected_book.ask_count, 0);
+
         // Invalid input must not poison the first handle for subsequent valid work.
         invalid.side = 0;
         assert_eq!(apex_engine_submit_order(first, &invalid), 0);
@@ -63,6 +72,13 @@ fn invalid_order_on_one_handle_preserves_other_handle_and_recovery() {
             apex_engine_cancel_order(second, order.symbol_id, order.order_id),
             0
         );
+        assert_eq!(
+            apex_engine_get_l2_snapshot(second, order.symbol_id, storage.as_mut_ptr()),
+            0
+        );
+        let cancelled_book = storage.as_ptr().read();
+        assert_eq!(cancelled_book.bid_count, 0);
+        assert_eq!(cancelled_book.ask_count, 0);
         apex_engine_destroy(second);
     }
 }
