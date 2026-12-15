@@ -43,14 +43,13 @@ fn invalid_order_on_one_handle_preserves_other_handle_and_recovery() {
         assert_eq!(snapshot.bids[0].price, order.price);
         assert_eq!(snapshot.bids[0].qty, order.qty);
 
-        // Rejection must not insert any liquidity into the invalid order's book.
+        // No book exists for this symbol on the rejected handle. The ABI
+        // reports a missing symbol (-2), rather than an empty snapshot.
+        // Do not read output storage after an unsuccessful snapshot call.
         assert_eq!(
             apex_engine_get_l2_snapshot(first, order.symbol_id, storage.as_mut_ptr()),
-            0
+            -2
         );
-        let rejected_book = storage.as_ptr().read();
-        assert_eq!(rejected_book.bid_count, 0);
-        assert_eq!(rejected_book.ask_count, 0);
 
         // Invalid input must not poison the first handle for subsequent valid work.
         invalid.side = 0;
