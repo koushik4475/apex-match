@@ -25,15 +25,15 @@ fn independent_engines_isolate_identical_symbol_and_order_ids() {
         qty: 4,
         timestamp_ns: 1,
     };
-    let other = ApexOrderC {
-        qty: 7,
-        ..order
-    };
+    let other = ApexOrderC { qty: 7, ..order };
     let mut snapshot = MaybeUninit::<ApexL2SnapshotC>::uninit();
     unsafe {
         assert_eq!(apex_engine_submit_order(first, &order), 0);
         assert_eq!(apex_engine_submit_order(second, &other), 0);
-        assert_eq!(apex_engine_cancel_order(first, order.symbol_id, order.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(first, order.symbol_id, order.order_id),
+            0
+        );
 
         assert_eq!(
             apex_engine_get_l2_snapshot(second, order.symbol_id, snapshot.as_mut_ptr()),
@@ -54,7 +54,10 @@ fn independent_engines_isolate_identical_symbol_and_order_ids() {
         let after_destroy = snapshot.as_ptr().read();
         assert_eq!(after_destroy.bid_count, 1);
         assert_eq!(after_destroy.bids[0].qty, other.qty);
-        assert_eq!(apex_engine_cancel_order(second, other.symbol_id, other.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(second, other.symbol_id, other.order_id),
+            0
+        );
         apex_engine_destroy(second);
     }
 }
