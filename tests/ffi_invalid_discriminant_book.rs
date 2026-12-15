@@ -1,7 +1,7 @@
 //! Invalid C ABI discriminants must be rejected before touching live liquidity.
 use apex_match::ffi::{
-    apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot,
-    apex_engine_submit_order, ApexL2SnapshotC, ApexOrderC,
+    apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot, apex_engine_submit_order,
+    ApexL2SnapshotC, ApexOrderC,
 };
 use std::mem::MaybeUninit;
 
@@ -25,7 +25,10 @@ fn invalid_discriminants_preserve_resting_liquidity() {
     unsafe {
         assert_eq!(apex_engine_submit_order(engine, &valid), 0);
         for field in 0..4 {
-            let mut invalid = ApexOrderC { order_id: 502 + field, ..valid };
+            let mut invalid = ApexOrderC {
+                order_id: 502 + field,
+                ..valid
+            };
             match field {
                 0 => invalid.side = u8::MAX,
                 1 => invalid.order_type = u8::MAX,
