@@ -65,3 +65,10 @@ This checkpoint supplements the historical entries in [ROADMAP.md](../ROADMAP.md
 - [ ] [Post-merge main run 49334491388](https://github.com/koushik4475/apex-match/actions/runs/49334491388) failed closed: Ubuntu, Windows, native C/C++ FFI and RustSec succeeded; macOS cancelled before recording steps; lockfile gate rejected `MATRIX_RESULT=abandoned` before comparing artifacts. The cancellation root cause remains unknown. This does not demonstrate Cargo.lock drift.
 - [ ] Wrong-symbol C ABI cancellation regression proposed on a separate feature branch. Require exact-head six-job CI, review and merge before marking integrated.
 - [ ] Phase 1 exit gates remain FFI ownership/concurrency contract, allocation/panic-abort boundary review, human license sign-off, branch protection, integrated acceptance and threat review.
+
+
+## Integration checkpoint — 2026-12-15 (PR #129)
+- [x] PR #129 merged at `a1c5f2e8055d727cc9f87ef0df1615838f68c3b4`, exact PR head `ce36a1c4ffc48f33a1573242b89ddde1e3c37547`. Wrong-symbol C ABI cancellation regression now covers bid, ask and simultaneous distinct-symbol books, with valid cancellation and repeated-cancel rejection.
+- [x] [Exact-head workflow #49408532638](https://github.com/koushik4475/apex-match/actions/runs/49408532638) completed successfully after targeted macOS rerun: Ubuntu, Windows, macOS, native C/C++ FFI, RustSec and Cargo.lock gate all passed. Lockfile job executed 15 verification tests and confirmed identical SHA256 on all three platform lockfiles.
+- [ ] Verify independent post-merge `main` workflow on the merge SHA; prior successful PR-head checks do not establish post-merge success.
+- [ ] Phase 1 remains open: enforceable FFI ownership/concurrency, allocation and panic-abort review, dependency license sign-off, branch protection, integrated acceptance and threat review. Phases 2–6 and v1.0.0 release/deployment are not certified.
