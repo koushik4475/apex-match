@@ -58,6 +58,14 @@ fn invalid_order_on_one_handle_preserves_other_handle_and_recovery() {
             apex_engine_cancel_order(first, invalid.symbol_id, invalid.order_id),
             0
         );
+        // Cancellation on the recovered handle must leave no residual liquidity.
+        assert_eq!(
+            apex_engine_get_l2_snapshot(first, order.symbol_id, storage.as_mut_ptr()),
+            0
+        );
+        let recovered_book = storage.as_ptr().read();
+        assert_eq!(recovered_book.bid_count, 0);
+        assert_eq!(recovered_book.ask_count, 0);
         apex_engine_destroy(first);
 
         assert_eq!(
