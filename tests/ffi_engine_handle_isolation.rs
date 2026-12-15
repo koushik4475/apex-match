@@ -46,6 +46,15 @@ fn independent_engines_isolate_identical_symbol_and_order_ids() {
         assert_eq!(still_live.bids[0].qty, other.qty);
         assert_eq!(still_live.bids[0].order_count, 1);
 
+        // Cancellation must remove liquidity only from the targeted handle.
+        assert_eq!(
+            apex_engine_get_l2_snapshot(first, order.symbol_id, snapshot.as_mut_ptr()),
+            0
+        );
+        let cancelled_first = snapshot.as_ptr().read();
+        assert_eq!(cancelled_first.bid_count, 0);
+        assert_eq!(cancelled_first.ask_count, 0);
+
         apex_engine_destroy(first);
         assert_eq!(
             apex_engine_get_l2_snapshot(second, order.symbol_id, snapshot.as_mut_ptr()),
@@ -58,6 +67,13 @@ fn independent_engines_isolate_identical_symbol_and_order_ids() {
             apex_engine_cancel_order(second, other.symbol_id, other.order_id),
             0
         );
+        assert_eq!(
+            apex_engine_get_l2_snapshot(second, other.symbol_id, snapshot.as_mut_ptr()),
+            0
+        );
+        let cancelled_second = snapshot.as_ptr().read();
+        assert_eq!(cancelled_second.bid_count, 0);
+        assert_eq!(cancelled_second.ask_count, 0);
         apex_engine_destroy(second);
     }
 }
