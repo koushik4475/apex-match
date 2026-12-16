@@ -33,7 +33,10 @@ fn malformed_crossing_orders_preserve_two_sided_book_and_sequence() {
     unsafe {
         assert_eq!(apex_engine_submit_order(engine, &bid), 0);
         assert_eq!(apex_engine_submit_order(engine, &ask), 0);
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 91, output.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 91, output.as_mut_ptr()),
+            0
+        );
         let before = output.as_ptr().read();
         assert_eq!((before.bid_count, before.ask_count), (1, 1));
 
@@ -53,7 +56,10 @@ fn malformed_crossing_orders_preserve_two_sided_book_and_sequence() {
                 _ => crossing.stp_mode = 4,
             }
             assert_eq!(apex_engine_submit_order(engine, &crossing), -1);
-            assert_eq!(apex_engine_get_l2_snapshot(engine, 91, output.as_mut_ptr()), 0);
+            assert_eq!(
+                apex_engine_get_l2_snapshot(engine, 91, output.as_mut_ptr()),
+                0
+            );
             let after = output.as_ptr().read();
             assert_eq!(after.sequence, before.sequence);
             assert_eq!((after.bid_count, after.ask_count), (1, 1));
