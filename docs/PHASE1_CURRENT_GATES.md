@@ -10,8 +10,11 @@ This checkpoint supplements historical ROADMAP.md entries; old unchecked items a
 - [x] PR #136 two-sided book and snapshot-sequence regression merged as `12ee72905bddd0a56775d97f59223527eebcbd93`.
 
 ## Immediate CI gate
-- [ ] Confirm latest **main** push CI run [49763525822](https://github.com/koushik4475/apex-match/actions/runs/49763525822) passes on exact SHA `12ee72905bddd0a56775d97f59223527eebcbd93`. Ubuntu, Windows, native FFI and RustSec passed; macOS was cancelled without completed tests, and Cargo.lock gate failed closed. Targeted macOS retry requested on 2026-12-16; inspect replacement job and downstream gate before checking this box.
-- [ ] Review [nightly health run 49765544942](https://github.com/koushik4475/apex-match/actions/runs/49765544942) after the CI retry. Its failure records a *queued* newest default-branch CI run; this is a deliberate fail-closed condition, not proof of test failure. Do not weaken the health gate to hide pending CI.
+- [x] Main push CI run [49763525822](https://github.com/koushik4475/apex-match/actions/runs/49763525822) passed all six jobs on exact SHA `12ee72905bddd0a56775d97f59223527eebcbd93` after the targeted macOS retry; Cargo.lock comparison passed.
+- [x] Reviewed [nightly health run 49765544942](https://github.com/koushik4475/apex-match/actions/runs/49765544942): it failed closed while default-branch CI was queued; subsequent main CI passed. The health workflow itself has not been revalidated after that success.
+
+## Current PR CI
+- [ ] PR #137 CI [49773685911](https://github.com/koushik4475/apex-match/actions/runs/49773685911) on head `672743bbe7664625fae6648725f94b50c737571c`: Ubuntu, Windows, native FFI, RustSec passed; macOS cancelled and dependent Cargo.lock comparison failed closed. Updated documentation requires a fresh exact-head CI run.
 
 ## Phase 1 exit (all required)
 - [ ] Audit FFI pointer ownership, lifetimes, aliasing, concurrency and invalid-handle contract; add focused native tests where executable, document caller preconditions for dangling pointers.
