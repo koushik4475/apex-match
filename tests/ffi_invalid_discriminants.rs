@@ -47,7 +47,10 @@ fn malformed_enum_fields_do_not_mutate_book_and_valid_order_recovers() {
         assert_eq!(book.bid_count, 1);
         assert_eq!(book.ask_count, 0);
         assert_eq!(book.bids[0].qty, valid.qty);
-        assert_eq!(apex_engine_cancel_order(engine, valid.symbol_id, valid.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(engine, valid.symbol_id, valid.order_id),
+            0
+        );
         apex_engine_destroy(engine);
     }
 }
