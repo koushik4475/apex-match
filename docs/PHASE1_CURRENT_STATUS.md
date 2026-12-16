@@ -72,3 +72,15 @@ This checkpoint supplements the historical entries in [ROADMAP.md](../ROADMAP.md
 - [x] Independent post-merge `main` [workflow #49433935653](https://github.com/koushik4475/apex-match/actions/runs/49433935653) completed successfully on exact merge SHA `a1c5f2e8055d727cc9f87ef0df1615838f68c3b4`: Ubuntu, Windows, macOS, native C/C++ FFI, RustSec and canonical Cargo.lock comparison all passed.
 - [x] PR #130 documentation head `12b15fdaee067f7b4b471f21f6f12971c831acd5` passed all six jobs in [workflow #49433972623](https://github.com/koushik4475/apex-match/actions/runs/49433972623). This subsequent checklist update requires a fresh exact-head check before merge.
 - [ ] Phase 1 remains open: enforceable FFI ownership/concurrency, allocation and panic-abort review, dependency license sign-off, branch protection, integrated acceptance and threat review. Phases 2–6 and v1.0.0 release/deployment are not certified.
+
+
+## Checkpoint — 2026-12-15 (after PR #132)
+- [x] PR #132 merged at `343086250a92f5fecdbf5c3869e0d8a07799574a`, with independent-engine cancellation isolation regression.
+- [ ] [Post-merge main workflow #49588945743](https://github.com/koushik4475/apex-match/actions/runs/49588945743) is **not green**: Ubuntu, Windows, C/C++ FFI and RustSec passed; macOS job `152700602454` cancelled with no steps, and the Cargo.lock comparison failed closed on the abandoned matrix. Do not count this as a lockfile mismatch or a successful post-merge acceptance run.
+- [ ] New separate regression for malformed submission isolation across two live FFI handles is proposed on this feature branch. Require all six checks on its exact head, review, and merge before marking integrated.
+- [ ] Phase 1 exit remains blocked on enforceable ownership/concurrency safety, allocation/panic-abort review, human dependency-license sign-off, authorized branch protection and integrated acceptance/threat review. No live trading or paid deployment is authorized.
+
+## CI diagnosis — 2026-12-16 (PR #133)
+- [ ] [Exact-head workflow #49626420207](https://github.com/koushik4475/apex-match/actions/runs/49626420207) on `96541b79ab2e378cc74f1ab349cdaed3a038a7cf` failed: Ubuntu and Windows both failed the new integration test at line 47 (expected 0, received -2). Native C/C++ FFI and RustSec passed; macOS was cancelled without steps; the lockfile gate failed closed due to the incomplete matrix.
+- [x] Diagnosed the regression's incorrect expectation: after rejecting the malformed submission, no symbol book exists on the first handle; the documented snapshot API returns -2 for a missing symbol. A failed snapshot does not initialize output storage, so the test must not read it. Corrected the test in commit `6d4c7545b0382bafae18710bd842959a124c2899` without changing production behavior.
+- [ ] Require all six successful jobs on the new exact PR head, including macOS and Cargo.lock, and complete review before merge. No merge/release claim until verified.
