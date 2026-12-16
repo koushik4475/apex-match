@@ -1,9 +1,8 @@
 //! Executable null-pointer and capacity contracts for the public C ABI.
 //! Non-null forged/dangling pointers are caller UB and deliberately not tested.
 use apex_match::ffi::{
-    apex_engine_cancel_order, apex_engine_create, apex_engine_destroy,
-    apex_engine_get_l2_snapshot, apex_engine_poll, apex_engine_submit_order,
-    ApexL2SnapshotC, ApexOrderC,
+    apex_engine_cancel_order, apex_engine_create, apex_engine_destroy, apex_engine_get_l2_snapshot,
+    apex_engine_poll, apex_engine_submit_order, ApexL2SnapshotC, ApexOrderC,
 };
 use std::ffi::c_void;
 use std::mem::MaybeUninit;
@@ -39,10 +38,7 @@ fn null_handles_and_buffers_fail_without_dereference() {
         let engine = apex_engine_create(16);
         assert!(!engine.is_null());
         assert_eq!(apex_engine_submit_order(engine, ptr::null()), -1);
-        assert_eq!(
-            apex_engine_get_l2_snapshot(engine, 1, ptr::null_mut()),
-            -1
-        );
+        assert_eq!(apex_engine_get_l2_snapshot(engine, 1, ptr::null_mut()), -1);
         // A failed call must not invalidate the still-live handle.
         assert_eq!(apex_engine_submit_order(engine, &order), 0);
         assert_eq!(apex_engine_cancel_order(engine, 1, 1), 0);
