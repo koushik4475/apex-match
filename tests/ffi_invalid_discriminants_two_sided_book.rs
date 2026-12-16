@@ -64,11 +64,19 @@ fn malformed_crossing_orders_preserve_two_sided_book_and_sequence() {
             assert_eq!(after.sequence, before.sequence);
             assert_eq!((after.bid_count, after.ask_count), (1, 1));
             assert_eq!(
-                (after.bids[0].price, after.bids[0].qty, after.bids[0].order_count),
+                (
+                    after.bids[0].price,
+                    after.bids[0].qty,
+                    after.bids[0].order_count
+                ),
                 (100, 7, 1)
             );
             assert_eq!(
-                (after.asks[0].price, after.asks[0].qty, after.asks[0].order_count),
+                (
+                    after.asks[0].price,
+                    after.asks[0].qty,
+                    after.asks[0].order_count
+                ),
                 (200, 9, 1)
             );
         }
