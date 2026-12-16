@@ -1,0 +1,34 @@
+# Phase 1 current exit gates (2026-12-16)
+
+This checkpoint supplements historical ROADMAP.md entries; old unchecked items are not necessarily still open. **Paper trading with simulated funds only.** No production deployment or v1.0.0 release is verified.
+
+## Verified integration
+- [x] PRs #2, #3 and #4 merged historically; verify their exact behavior in regression tests before treating Phase 2 as complete.
+- [x] Canonical Cargo.lock landed through PR #23 (merge `2be31fd5f7d067e27d238f216f7920d6667ce604`); locked cross-platform validation is part of CI.
+- [x] PR #134 malformed FFI enum regression merged.
+- [x] PR #135 existing-book malformed FFI regression merged.
+- [x] PR #136 two-sided book and snapshot-sequence regression merged as `12ee72905bddd0a56775d97f59223527eebcbd93`.
+
+## Immediate CI gate
+- [x] Main push CI run [49763525822](https://github.com/koushik4475/apex-match/actions/runs/49763525822) passed all six jobs on exact SHA `12ee72905bddd0a56775d97f59223527eebcbd93` after the targeted macOS retry; Cargo.lock comparison passed.
+- [x] Reviewed [nightly health run 49765544942](https://github.com/koushik4475/apex-match/actions/runs/49765544942): it failed closed while default-branch CI was queued; subsequent main CI passed. The health workflow itself has not been revalidated after that success.
+
+## Current PR CI
+- [ ] PR #137 CI [49773685911](https://github.com/koushik4475/apex-match/actions/runs/49773685911) on head `672743bbe7664625fae6648725f94b50c737571c`: Ubuntu, Windows, native FFI, RustSec passed; macOS cancelled and dependent Cargo.lock comparison failed closed. Updated documentation requires a fresh exact-head CI run.
+
+## Phase 1 exit (all required)
+- [ ] Audit FFI pointer ownership, lifetimes, aliasing, concurrency and invalid-handle contract; add focused native tests where executable, document caller preconditions for dangling pointers.
+- [ ] Audit allocation failure, panic/unwind boundaries and overflow in optimized builds; verify no Rust panic crosses C ABI.
+- [ ] Review complete resolved dependency license inventory and source texts under an explicit human-approved policy; retain evidence. Independently check security advisories.
+- [ ] Audit public Rust/C API contracts, toolchain reproducibility, benchmarks and integration acceptance.
+- [ ] Establish and verify enforceable main branch protection / required checks through authorized repository administration; never bypass protections.
+- [ ] Record final integrated exact-SHA CI and acceptance evidence before Phase 2 sign-off.
+
+## Later phases (not signed off)
+- [ ] Phase 2: STP/FOK/IOC, order lifecycle, risk, atomic virtual balance reservations and settlement.
+- [ ] Phase 3: checksummed durable event log, snapshots, deterministic replay, crash recovery.
+- [ ] Phase 4: authenticated REST/WebSocket and optional simulated FIX, with authorization and idempotency.
+- [ ] Phase 5: simulated wallet, portfolio/P&L, responsive UI/admin, audit and monitoring.
+- [ ] Phase 6: security, load, reproducible release, rollback, deployment smoke tests and v1.0.0 sign-off.
+
+Never claim a release or deployment from a green PR alone. No real-money routing or paid infrastructure.
