@@ -121,7 +121,10 @@ fn malformed_orders_preserve_existing_l2_book() {
     unsafe {
         assert_eq!(apex_engine_submit_order(engine, &resting), 0);
         let mut before = MaybeUninit::<ApexL2SnapshotC>::uninit();
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 2, before.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 2, before.as_mut_ptr()),
+            0
+        );
         let before = before.assume_init();
 
         for field in 0..4 {
@@ -147,7 +150,10 @@ fn malformed_orders_preserve_existing_l2_book() {
         }
 
         let mut after = MaybeUninit::<ApexL2SnapshotC>::uninit();
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 2, after.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 2, after.as_mut_ptr()),
+            0
+        );
         let after = after.assume_init();
         assert_eq!(after.sequence, before.sequence);
         assert_eq!(after.bid_count, before.bid_count);
