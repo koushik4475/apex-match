@@ -82,7 +82,16 @@ fn invalid_order_discriminants_are_rejected_without_poisoning_handle() {
         timestamp_ns: 1,
     };
     unsafe {
-        for (invalid_field, invalid_value) in [(0, 2), (1, 5), (2, 4), (3, 4), (0, 255), (1, 255), (2, 255), (3, 255)] {
+        for (invalid_field, invalid_value) in [
+            (0, 2),
+            (1, 5),
+            (2, 4),
+            (3, 4),
+            (0, 255),
+            (1, 255),
+            (2, 255),
+            (3, 255),
+        ] {
             let mut order = ApexOrderC { ..valid };
             match invalid_field {
                 0 => order.side = invalid_value,
