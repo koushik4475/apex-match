@@ -580,7 +580,6 @@ impl OrderBook {
         order_id: OrderId,
         timestamp_ns: u64,
     ) -> Result<ExecutionReport, OrderBookError> {
-        self.sequence += 1;
         let meta = self
             .tracker
             .remove(order_id)
@@ -621,6 +620,8 @@ impl OrderBook {
             return Err(OrderBookError::OrderNotFound(order_id));
         }
 
+        // Rejected cancellations must not advance the observable book sequence.
+        self.sequence += 1;
         Ok(ExecutionReport {
             order_id,
             trader_id: meta.trader_id,
