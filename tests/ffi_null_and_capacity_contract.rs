@@ -129,6 +129,15 @@ fn malformed_orders_preserve_existing_l2_book() {
     };
     unsafe {
         assert_eq!(apex_engine_submit_order(engine, &resting), 0);
+        // Keep both sides populated to detect accidental mutation of either side.
+        let ask = ApexOrderC {
+            order_id: 82,
+            trader_id: 6,
+            side: 1,
+            price: 300,
+            ..resting
+        };
+        assert_eq!(apex_engine_submit_order(engine, &ask), 0);
         let mut before = MaybeUninit::<ApexL2SnapshotC>::uninit();
         assert_eq!(
             apex_engine_get_l2_snapshot(engine, 2, before.as_mut_ptr()),
@@ -177,7 +186,11 @@ fn malformed_orders_preserve_existing_l2_book() {
         assert_eq!(after.bids[0].price, before.bids[0].price);
         assert_eq!(after.bids[0].qty, before.bids[0].qty);
         assert_eq!(after.bids[0].order_count, before.bids[0].order_count);
+        assert_eq!(after.asks[0].price, before.asks[0].price);
+        assert_eq!(after.asks[0].qty, before.asks[0].qty);
+        assert_eq!(after.asks[0].order_count, before.asks[0].order_count);
         assert_eq!(apex_engine_cancel_order(engine, 2, resting.order_id), 0);
+        assert_eq!(apex_engine_cancel_order(engine, 2, ask.order_id), 0);
         apex_engine_destroy(engine);
     }
 }
