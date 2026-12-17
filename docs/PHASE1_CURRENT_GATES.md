@@ -13,8 +13,13 @@ This checkpoint supplements historical ROADMAP.md entries; old unchecked items a
 - [x] Main push CI run [49763525822](https://github.com/koushik4475/apex-match/actions/runs/49763525822) passed all six jobs on exact SHA `12ee72905bddd0a56775d97f59223527eebcbd93` after the targeted macOS retry; Cargo.lock comparison passed.
 - [x] Reviewed [nightly health run 49765544942](https://github.com/koushik4475/apex-match/actions/runs/49765544942): it failed closed while default-branch CI was queued; subsequent main CI passed. The health workflow itself has not been revalidated after that success.
 
-## Current PR CI
-- [ ] PR #137 CI [49773685911](https://github.com/koushik4475/apex-match/actions/runs/49773685911) on head `672743bbe7664625fae6648725f94b50c737571c`: Ubuntu, Windows, native FFI, RustSec passed; macOS cancelled and dependent Cargo.lock comparison failed closed. Updated documentation requires a fresh exact-head CI run.
+## Integrated PR evidence (2026-12-17)
+- [x] PR #137 merged as `fa6fa46baa603b986b82e1acdbfdab9f0a50b171` after all six checks passed on exact head `7f12969982fc` (Actions run 49796627394).
+- [x] PR #138 merged as `a329d82e46f420ec94d88c1de46bd2121c4f620c` after all six checks passed on exact head `241c3abad8d6fcd0ad3c29f15b833e90a77feba2` (Actions run 49870524058). Public C ABI null/capacity regression is integrated.
+- [ ] Post-merge `main` push CI [49940770470](https://github.com/koushik4475/apex-match/actions/runs/49940770470) on exact merge SHA `a329d82e46f420ec94d88c1de46bd2121c4f620c` failed closed: Ubuntu, Windows, native C/C++ FFI and RustSec passed; macOS was cancelled, causing dependent Cargo.lock comparison to fail. A targeted macOS rerun was accepted on 2026-12-17; final outcome remains unverified.
+- [ ] Diagnose repeated macOS cancellation using job and runner metadata before modifying CI policy. Do not weaken matrix or lockfile gate to manufacture a green run.
+- [ ] Confirm `main` branch protection: branch API reports `protected: false`; require authorized administration to establish enforceable required checks. This documentation change does not alter protection.
+
 
 ## Phase 1 exit (all required)
 - [ ] Audit FFI pointer ownership, lifetimes, aliasing, concurrency and invalid-handle contract; add focused native tests where executable, document caller preconditions for dangling pointers.
