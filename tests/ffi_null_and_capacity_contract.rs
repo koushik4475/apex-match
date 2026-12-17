@@ -349,3 +349,50 @@ fn missing_symbol_snapshot_does_not_change_existing_book() {
         apex_engine_destroy(engine);
     }
 }
+
+#[test]
+fn cancelling_unknown_order_preserves_resting_l2_book() {
+    let engine = apex_engine_create(16);
+    assert!(!engine.is_null());
+    let order = ApexOrderC {
+        order_id: 1401,
+        trader_id: 24,
+        symbol_id: 11,
+        side: 0,
+        order_type: 0,
+        tif: 0,
+        stp_mode: 0,
+        price: 800,
+        qty: 6,
+        timestamp_ns: 1,
+    };
+    unsafe {
+        assert_eq!(apex_engine_submit_order(engine, &order), 0);
+        let mut before = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, order.symbol_id, before.as_mut_ptr()),
+            0
+        );
+        let before = before.assume_init();
+
+        assert_eq!(apex_engine_cancel_order(engine, order.symbol_id, 1402), -2);
+
+        let mut after = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, order.symbol_id, after.as_mut_ptr()),
+            0
+        );
+        let after = after.assume_init();
+        assert_eq!(after.sequence, before.sequence);
+        assert_eq!(after.bid_count, before.bid_count);
+        assert_eq!(after.ask_count, before.ask_count);
+        assert_eq!(after.bids[0].price, before.bids[0].price);
+        assert_eq!(after.bids[0].qty, before.bids[0].qty);
+        assert_eq!(after.bids[0].order_count, before.bids[0].order_count);
+        assert_eq!(
+            apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+            0
+        );
+        apex_engine_destroy(engine);
+    }
+}
