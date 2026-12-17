@@ -51,3 +51,16 @@ fn oversized_ring_capacity_is_rejected_before_allocation() {
     assert!(apex_engine_create((1 << 20) + 1).is_null());
     assert!(apex_engine_create(usize::MAX).is_null());
 }
+
+#[test]
+fn zero_and_non_power_of_two_capacities_create_usable_handles() {
+    // Zero selects the documented default; odd capacities exercise rounding.
+    for capacity in [0, 3, 17] {
+        let engine = apex_engine_create(capacity);
+        assert!(!engine.is_null(), "capacity {capacity} should be accepted");
+        unsafe {
+            assert_eq!(apex_engine_poll(engine, 0), 0);
+            apex_engine_destroy(engine);
+        }
+    }
+}
