@@ -64,3 +64,37 @@ fn zero_and_non_power_of_two_capacities_create_usable_handles() {
         }
     }
 }
+
+#[test]
+fn invalid_order_discriminants_are_rejected_without_poisoning_handle() {
+    let engine = apex_engine_create(16);
+    assert!(!engine.is_null());
+    let valid = ApexOrderC {
+        order_id: 42,
+        trader_id: 7,
+        symbol_id: 1,
+        side: 0,
+        order_type: 0,
+        tif: 0,
+        stp_mode: 0,
+        price: 100,
+        qty: 1,
+        timestamp_ns: 1,
+    };
+    unsafe {
+        for invalid_field in 0..4 {
+            let mut order = ApexOrderC { ..valid };
+            match invalid_field {
+                0 => order.side = u8::MAX,
+                1 => order.order_type = u8::MAX,
+                2 => order.tif = u8::MAX,
+                _ => order.stp_mode = u8::MAX,
+            }
+            assert_eq!(apex_engine_submit_order(engine, &order), -1);
+        }
+        // Invalid enum bytes must not mutate the book or invalidate the handle.
+        assert_eq!(apex_engine_submit_order(engine, &valid), 0);
+        assert_eq!(apex_engine_cancel_order(engine, valid.symbol_id, valid.order_id), 0);
+        apex_engine_destroy(engine);
+    }
+}
