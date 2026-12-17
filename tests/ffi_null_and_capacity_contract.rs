@@ -238,7 +238,10 @@ fn null_order_and_snapshot_output_preserve_populated_book() {
         assert_eq!(after.bids[0].price, before.bids[0].price);
         assert_eq!(after.bids[0].qty, before.bids[0].qty);
         assert_eq!(after.bids[0].order_count, before.bids[0].order_count);
-        assert_eq!(apex_engine_cancel_order(engine, order.symbol_id, order.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(engine, order.symbol_id, order.order_id),
+            0
+        );
         apex_engine_destroy(engine);
     }
 }
