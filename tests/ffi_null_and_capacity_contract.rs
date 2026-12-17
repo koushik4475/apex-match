@@ -136,7 +136,9 @@ fn malformed_orders_preserve_existing_l2_book() {
         );
         let before = before.assume_init();
 
-        for field in 0..4 {
+        // Exercise both the first out-of-range byte and the maximum byte
+        // against an already-populated book, not just an empty engine.
+        for field in 0..8 {
             let mut invalid = ApexOrderC {
                 order_id: 100 + field,
                 trader_id: 5,
@@ -149,11 +151,16 @@ fn malformed_orders_preserve_existing_l2_book() {
                 qty: 9,
                 timestamp_ns: 2,
             };
-            match field {
-                0 => invalid.side = u8::MAX,
-                1 => invalid.order_type = u8::MAX,
-                2 => invalid.tif = u8::MAX,
-                _ => invalid.stp_mode = u8::MAX,
+            let value = if field < 4 {
+                [2, 5, 4, 4][field as usize]
+            } else {
+                u8::MAX
+            };
+            match field % 4 {
+                0 => invalid.side = value,
+                1 => invalid.order_type = value,
+                2 => invalid.tif = value,
+                _ => invalid.stp_mode = value,
             }
             assert_eq!(apex_engine_submit_order(engine, &invalid), -1);
         }
