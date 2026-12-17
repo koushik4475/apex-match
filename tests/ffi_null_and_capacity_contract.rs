@@ -94,7 +94,10 @@ fn invalid_order_discriminants_are_rejected_without_poisoning_handle() {
         }
         // Invalid enum bytes must not mutate the book or invalidate the handle.
         assert_eq!(apex_engine_submit_order(engine, &valid), 0);
-        assert_eq!(apex_engine_cancel_order(engine, valid.symbol_id, valid.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(engine, valid.symbol_id, valid.order_id),
+            0
+        );
         apex_engine_destroy(engine);
     }
 }
