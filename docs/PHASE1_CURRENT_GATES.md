@@ -25,6 +25,9 @@ This checkpoint supplements historical ROADMAP.md entries; old unchecked items a
 
 - [ ] PR #139 exact-head CI [50112350741](https://github.com/koushik4475/apex-match/actions/runs/50112350741) on `e2012d2d596b862a50c102eeeffbb418b68e37d5`: Ubuntu, Windows, native C/C++ FFI, and RustSec passed; macOS job `154512406492` was cancelled with no recorded steps; lockfile comparison job `154523471103` failed closed with `MATRIX_RESULT=abandoned` (confirmed in job logs). This is a matrix completion failure, not evidence of a Cargo.lock diff. Investigate macOS runner cancellation; do not weaken checks. This entry is historical after the next documentation commit; revalidate the new exact head.
 
+- [x] PR #139 head `123e8f09f8f9ed41e72b43224285ceb1e7000fb8` passed all six jobs on [Actions run 50125438435](https://github.com/koushik4475/apex-match/actions/runs/50125438435): Ubuntu, macOS, Windows, native C/C++ FFI, RustSec and canonical Cargo.lock comparison. This resolves the *specific* cross-platform CI gate for that SHA; earlier cancellations remain historical and their cause unconfirmed.
+- [ ] New regression commit `7f24ef10dd30c0dca608333b7b59ead144e6dee8` adds missing-symbol snapshot isolation coverage; require fresh exact-head CI before merge.
+
 ## Phase 1 exit (all required)
 - [ ] Audit FFI pointer ownership, lifetimes, aliasing, concurrency and invalid-handle contract; add focused native tests where executable, document caller preconditions for dangling pointers.
 - [ ] Audit allocation failure, panic/unwind boundaries and overflow in optimized builds; verify no Rust panic crosses C ABI.
