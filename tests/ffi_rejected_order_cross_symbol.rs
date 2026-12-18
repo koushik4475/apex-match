@@ -8,7 +8,10 @@ use std::mem::MaybeUninit;
 
 unsafe fn snapshot(engine: *mut std::ffi::c_void, symbol: u32) -> ApexL2SnapshotC {
     let mut out = MaybeUninit::<ApexL2SnapshotC>::uninit();
-    assert_eq!(apex_engine_get_l2_snapshot(engine, symbol, out.as_mut_ptr()), 0);
+    assert_eq!(
+        apex_engine_get_l2_snapshot(engine, symbol, out.as_mut_ptr()),
+        0
+    );
     out.assume_init()
 }
 
@@ -56,8 +59,14 @@ fn invalid_order_on_one_symbol_preserves_both_books() {
             assert_eq!(after.bids[0].qty, before.bids[0].qty);
             assert_eq!(after.bids[0].order_count, before.bids[0].order_count);
         }
-        assert_eq!(apex_engine_cancel_order(engine, first.symbol_id, first.order_id), 0);
-        assert_eq!(apex_engine_cancel_order(engine, second.symbol_id, second.order_id), 0);
+        assert_eq!(
+            apex_engine_cancel_order(engine, first.symbol_id, first.order_id),
+            0
+        );
+        assert_eq!(
+            apex_engine_cancel_order(engine, second.symbol_id, second.order_id),
+            0
+        );
         apex_engine_destroy(engine);
     }
 }
