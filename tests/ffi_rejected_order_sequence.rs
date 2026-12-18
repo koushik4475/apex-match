@@ -1,0 +1,61 @@
+//! Regression: rejected direct FFI submissions cannot advance observable L2 sequence.
+use apex_match::ffi::{
+    apex_engine_cancel_order, apex_engine_create, apex_engine_destroy,
+    apex_engine_get_l2_snapshot, apex_engine_submit_order, ApexL2SnapshotC, ApexOrderC,
+};
+use std::mem::MaybeUninit;
+
+#[test]
+fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
+    let engine = apex_engine_create(16);
+    assert!(!engine.is_null());
+    let resting = ApexOrderC {
+        order_id: 1601,
+        trader_id: 41,
+        symbol_id: 13,
+        side: 0,
+        order_type: 0,
+        tif: 0,
+        stp_mode: 0,
+        price: 1000,
+        qty: 7,
+        timestamp_ns: 1,
+    };
+    unsafe {
+        assert_eq!(apex_engine_submit_order(engine, &resting), 0);
+        let mut before = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, resting.symbol_id, before.as_mut_ptr()),
+            0
+        );
+        let before = before.assume_init();
+
+        // Duplicate ID is a book-level error, not merely an invalid C enum.
+        assert_eq!(apex_engine_submit_order(engine, &resting), -2);
+        // Zero quantity is rejected by risk or book validation.
+        let invalid = ApexOrderC {
+            order_id: 1602,
+            qty: 0,
+            ..resting
+        };
+        assert_ne!(apex_engine_submit_order(engine, &invalid), 0);
+
+        let mut after = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, resting.symbol_id, after.as_mut_ptr()),
+            0
+        );
+        let after = after.assume_init();
+        assert_eq!(after.sequence, before.sequence);
+        assert_eq!(after.bid_count, before.bid_count);
+        assert_eq!(after.ask_count, before.ask_count);
+        assert_eq!(after.bids[0].price, before.bids[0].price);
+        assert_eq!(after.bids[0].qty, before.bids[0].qty);
+        assert_eq!(after.bids[0].order_count, before.bids[0].order_count);
+        assert_eq!(
+            apex_engine_cancel_order(engine, resting.symbol_id, resting.order_id),
+            0
+        );
+        apex_engine_destroy(engine);
+    }
+}
