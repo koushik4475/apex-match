@@ -54,3 +54,8 @@ This checkpoint supplements historical ROADMAP.md entries; old unchecked items a
 - [ ] Phase 6: security, load, reproducible release, rollback, deployment smoke tests and v1.0.0 sign-off.
 
 Never claim a release or deployment from a green PR alone. No real-money routing or paid infrastructure.
+
+## 2026-12-18 exact-head CI revalidation
+- [x] PR #139 head `0a7bb6dede62a1773b84644c229fc96344f19767` completed all six jobs successfully after targeted macOS rerun in [Actions run 50216256100](https://github.com/koushik4475/apex-match/actions/runs/50216256100): macOS `154897702095`, Ubuntu `154897703313`, Windows `154897704004`, native C/C++ FFI `154897767300`, RustSec `154897768834`, Cargo.lock consistency `154898831440`. All recorded required steps succeeded, including release-profile tests, native smoke test, and lockfile comparison. Historical cancelled attempts do not invalidate this completed attempt.
+- [ ] This documentation update creates a new PR head; obtain fresh exact-head CI before merge. No submitted PR reviews at the time of inspection.
+- [ ] FFI code inspection: public raw-pointer functions document exclusive live handles, disjoint output buffers, and undefined behavior for forged/dangling handles. `catch_unwind` is present, but cannot recover from `panic=abort` or allocation aborts. These are documented limitations, not completed safety acceptance; independent review and native-contract tests remain required.
