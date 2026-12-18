@@ -424,7 +424,10 @@ fn repeated_cancel_does_not_advance_surviving_book_sequence() {
         assert_eq!(apex_engine_submit_order(engine, &surviving), 0);
         assert_eq!(apex_engine_cancel_order(engine, 12, first.order_id), 0);
         let mut before = MaybeUninit::<ApexL2SnapshotC>::uninit();
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 12, before.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 12, before.as_mut_ptr()),
+            0
+        );
         let before = before.assume_init();
         assert_eq!(before.bid_count, 1);
         assert_eq!(before.bids[0].price, surviving.price);
@@ -433,7 +436,10 @@ fn repeated_cancel_does_not_advance_surviving_book_sequence() {
         // The first cancellation succeeded; repeating it must be a pure rejection.
         assert_eq!(apex_engine_cancel_order(engine, 12, first.order_id), -2);
         let mut after = MaybeUninit::<ApexL2SnapshotC>::uninit();
-        assert_eq!(apex_engine_get_l2_snapshot(engine, 12, after.as_mut_ptr()), 0);
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, 12, after.as_mut_ptr()),
+            0
+        );
         let after = after.assume_init();
         assert_eq!(after.sequence, before.sequence);
         assert_eq!(after.bid_count, before.bid_count);
