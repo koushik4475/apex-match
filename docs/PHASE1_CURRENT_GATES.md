@@ -70,3 +70,8 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 - [x] Current PR branch includes zero-price and zero-quantity cross-symbol L2 isolation regressions in `tests/ffi_rejected_order_cross_symbol.rs`.
 - [ ] This documentation update changes the PR head: rerun all six jobs on the new exact SHA before considering merge.
 - [ ] PR #139 remains draft with zero submitted reviews. Obtain independent FFI safety, dependency-license and PR review; establish enforceable main required checks. Do not merge or sign off Phase 1 before those gates.
+
+## 2026-12-19 exact-head CI recovery
+- [x] PR #139 head `9b0f876953c9a74f7b113f216ba37ac569eb9da4` passed all six jobs after macOS retry in [Actions run 50359917521](https://github.com/koushik4475/apex-match/actions/runs/50359917521): Ubuntu `155468012442`, macOS `155467918718`, Windows `155467922350`, native C/C++ FFI `155467921618`, RustSec `155467920690`, and Cargo.lock comparison `155472411327`. Each job and its recorded required steps concluded success. This validates the duplicate-ID cross-symbol regression on that exact head.
+- [ ] Independent FFI ownership/panic/concurrency safety review, dependency-license review, and independent PR review remain required; no submitted reviews were present at inspection.
+- [ ] Enforce required checks on `main` through authorized administration; no protection bypass. This documentation commit requires fresh exact-head CI before merge.
