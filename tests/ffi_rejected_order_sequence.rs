@@ -48,6 +48,15 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
         };
         assert_eq!(apex_engine_submit_order(engine, &invalid_price), -2);
 
+        // Rejection on the ask side must likewise leave the resting bid intact.
+        let invalid_ask = ApexOrderC {
+            order_id: 1604,
+            side: 1,
+            price: 0,
+            ..resting
+        };
+        assert_eq!(apex_engine_submit_order(engine, &invalid_ask), -2);
+
         let mut after = MaybeUninit::<ApexL2SnapshotC>::uninit();
         assert_eq!(
             apex_engine_get_l2_snapshot(engine, resting.symbol_id, after.as_mut_ptr()),
@@ -85,6 +94,16 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
         assert_eq!(apex_engine_submit_order(engine, &corrected), 0);
         assert_eq!(
             apex_engine_cancel_order(engine, corrected.symbol_id, corrected.order_id),
+            0
+        );
+        // The rejected ask ID remains available for a valid non-crossing ask.
+        let corrected_ask = ApexOrderC {
+            price: 1001,
+            ..invalid_ask
+        };
+        assert_eq!(apex_engine_submit_order(engine, &corrected_ask), 0);
+        assert_eq!(
+            apex_engine_cancel_order(engine, corrected_ask.symbol_id, corrected_ask.order_id),
             0
         );
         assert_eq!(
