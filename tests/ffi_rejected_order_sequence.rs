@@ -40,6 +40,14 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
         };
         assert_ne!(apex_engine_submit_order(engine, &invalid), 0);
 
+        // A zero-priced limit order must be rejected before sequence mutation.
+        let invalid_price = ApexOrderC {
+            order_id: 1603,
+            price: 0,
+            ..resting
+        };
+        assert_eq!(apex_engine_submit_order(engine, &invalid_price), -2);
+
         let mut after = MaybeUninit::<ApexL2SnapshotC>::uninit();
         assert_eq!(
             apex_engine_get_l2_snapshot(engine, resting.symbol_id, after.as_mut_ptr()),
