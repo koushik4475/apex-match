@@ -34,6 +34,10 @@ This checkpoint supplements historical ROADMAP.md entries; old unchecked items a
 
 - [ ] 2026-12-18: [PR #139 run 50182293133](https://github.com/koushik4475/apex-match/actions/runs/50182293133) on `0e04e59d87d6a0eee51858d809e70e600933dafc` still failed closed after repeated macOS cancellation (latest job `154819782499`, no steps); Ubuntu, Windows, native FFI, RustSec passed, while the dependent Cargo.lock matrix gate failed. No actual lockfile mismatch demonstrated. New regression `repeated_cancel_does_not_advance_surviving_book_sequence` checks that retrying a successful cancellation leaves a separate resting order and observable L2 sequence intact. Revalidate on the new exact PR head; do not merge without all checks and remaining Phase 1 reviews.
 
+
+- [x] 2026-12-18: PR #139 exact head `72af3200104e500cd5b7841a5f7afa6dbf2699a3` passed **all six** jobs in [Actions run 50208684274](https://github.com/koushik4475/apex-match/actions/runs/50208684274): Ubuntu `154849260958`, macOS `154849260658`, Windows `154849260265`, native C/C++ FFI `154849260860`, RustSec `154849260776`, and canonical Cargo.lock comparison `154850794689`. Each job and its required acceptance steps concluded success. This validates the repeated-cancel regression at that exact SHA, but not future commits.
+- [ ] PR #139 has no submitted reviews as of this checkpoint. Complete FFI contract and license acceptance, enforce required checks on main, and revalidate the final exact head before marking ready or merging.
+
 ## Phase 1 exit (all required)
 - [ ] Audit FFI pointer ownership, lifetimes, aliasing, concurrency and invalid-handle contract; add focused native tests where executable, document caller preconditions for dangling pointers.
 - [ ] Audit allocation failure, panic/unwind boundaries and overflow in optimized builds; verify no Rust panic crosses C ABI.
