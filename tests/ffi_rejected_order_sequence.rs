@@ -60,6 +60,17 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
         assert_eq!(after.bids[0].price, before.bids[0].price);
         assert_eq!(after.bids[0].qty, before.bids[0].qty);
         assert_eq!(after.bids[0].order_count, before.bids[0].order_count);
+        // Rejected submissions must not poison ID tracking: the corrected
+        // order may reuse the rejected zero-price order ID.
+        let corrected = ApexOrderC {
+            price: 999,
+            ..invalid_price
+        };
+        assert_eq!(apex_engine_submit_order(engine, &corrected), 0);
+        assert_eq!(
+            apex_engine_cancel_order(engine, corrected.symbol_id, corrected.order_id),
+            0
+        );
         assert_eq!(
             apex_engine_cancel_order(engine, resting.symbol_id, resting.order_id),
             0
