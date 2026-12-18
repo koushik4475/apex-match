@@ -57,6 +57,17 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
         };
         assert_eq!(apex_engine_submit_order(engine, &invalid_ask), -2);
 
+        // Zero quantity on the ask side must also be rejected without
+        // mutating the surviving bid or reserving the rejected order ID.
+        let invalid_ask_quantity = ApexOrderC {
+            order_id: 1605,
+            side: 1,
+            price: 1001,
+            qty: 0,
+            ..resting
+        };
+        assert_ne!(apex_engine_submit_order(engine, &invalid_ask_quantity), 0);
+
         let mut after = MaybeUninit::<ApexL2SnapshotC>::uninit();
         assert_eq!(
             apex_engine_get_l2_snapshot(engine, resting.symbol_id, after.as_mut_ptr()),
@@ -94,6 +105,20 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
         assert_eq!(apex_engine_submit_order(engine, &corrected), 0);
         assert_eq!(
             apex_engine_cancel_order(engine, corrected.symbol_id, corrected.order_id),
+            0
+        );
+        // Retry the zero-quantity ask with a valid quantity and identical ID.
+        let corrected_ask_quantity = ApexOrderC {
+            qty: 2,
+            ..invalid_ask_quantity
+        };
+        assert_eq!(apex_engine_submit_order(engine, &corrected_ask_quantity), 0);
+        assert_eq!(
+            apex_engine_cancel_order(
+                engine,
+                corrected_ask_quantity.symbol_id,
+                corrected_ask_quantity.order_id
+            ),
             0
         );
         // The rejected ask ID remains available for a valid non-crossing ask.
