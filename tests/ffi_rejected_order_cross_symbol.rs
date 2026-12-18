@@ -6,7 +6,7 @@ use apex_match::ffi::{
 };
 use std::mem::MaybeUninit;
 
-unsafe fn snapshot(engine: *mut apex_match::ffi::ApexEngine, symbol: u32) -> ApexL2SnapshotC {
+unsafe fn snapshot(engine: *mut std::ffi::c_void, symbol: u32) -> ApexL2SnapshotC {
     let mut out = MaybeUninit::<ApexL2SnapshotC>::uninit();
     assert_eq!(apex_engine_get_l2_snapshot(engine, symbol, out.as_mut_ptr()), 0);
     out.assume_init()
