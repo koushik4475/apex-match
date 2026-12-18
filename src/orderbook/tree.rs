@@ -75,8 +75,6 @@ impl OrderBook {
 
     /// Match an incoming order against the resting orderbook
     pub fn match_order(&mut self, mut order: Order) -> Result<MatchResult, OrderBookError> {
-        self.sequence += 1;
-
         if order.original_qty == 0
             || order.leaves_qty != order.original_qty
             || order.filled_qty != 0
@@ -89,6 +87,9 @@ impl OrderBook {
         if self.tracker.contains(order.id) {
             return Err(OrderBookError::DuplicateOrderId(order.id));
         }
+
+        // Rejected malformed or duplicate orders must not advance L2 sequence.
+        self.sequence += 1;
 
         let mut result = MatchResult::default();
 
