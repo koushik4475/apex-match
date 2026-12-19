@@ -23,6 +23,18 @@ class ReviewTests(unittest.TestCase):
                 self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
                 self.assertFalse(result["approved"])
 
+    def test_empty_groups_and_operators_at_group_boundaries_require_review(self):
+        for expression in ("MIT OR ()", "( OR MIT)", "(AND MIT)", "(WITH MIT)", "(MIT OR)", "(MIT AND)", "(MIT WITH)", "MIT AND ( )"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_valid_parenthesized_spdx_expression_remains_unflagged(self):
+        result = review([{"name": "valid", "version": "1", "license": "(MIT OR Apache-2.0) AND BSD-3-Clause"}])
+        self.assertEqual(result["flagged"], [])
+        self.assertFalse(result["approved"])
+
     def test_license_file_requires_manual_review(self):
         result = review([{"name": "custom", "version": "2.0", "license": None, "license_file": "LICENSE"}])
         self.assertEqual(result["flagged"][0]["reasons"], ["license-file-requires-review"])
