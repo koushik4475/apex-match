@@ -49,7 +49,8 @@ def review(inventory):
         # A truncated SPDX expression is not a valid license declaration.
         # Keep it visible for manual review rather than silently treating it as standard.
         expression = (license_text or "").strip()
-        if "non-spdx-license-placeholder" not in reasons and (re.search(r"^(?:AND|OR|WITH)\b|\b(?:AND|OR|WITH)\s*$", expression, re.IGNORECASE)
+        if "non-spdx-license-placeholder" not in reasons and (re.search(r"[|&;]", expression)
+                or re.search(r"^(?:AND|OR|WITH)\b|\b(?:AND|OR|WITH)\s*$", expression, re.IGNORECASE)
                 or any(depth < 0 for depth in _parenthesis_depths(expression))
                 or expression.count("(") != expression.count(")")
                 or re.search(r"\(\s*\)|\(\s*(?:AND|OR|WITH)\b|\b(?:AND|OR|WITH)\s*\)", expression, re.IGNORECASE)
