@@ -30,7 +30,7 @@ def review(inventory):
         source = item.get("source")
         if source is not None and (not isinstance(source, str) or not source.strip()):
             raise ValueError("source must be nonempty text or null")
-        identity = (name, version, source)
+        identity = (name.strip(), version.strip(), source.strip() if source is not None else None)
         if identity in seen:
             raise ValueError(f"duplicate inventory identity: {name} {version}")
         seen.add(identity)
