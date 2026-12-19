@@ -85,3 +85,8 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 - [x] PR #139 previous exact head `4b58d0792a07ca09a199ea29f90a75f47fd4c1b1`: [Actions run #50498158594](https://github.com/koushik4475/apex-match/actions/runs/50498158594) passed all six jobs (Ubuntu, macOS, Windows, native FFI, RustSec, Cargo.lock comparison); Ubuntu logs inspected.
 - [ ] New exact head `55af99469176a15e6cd7a7ef0b39b24e3512ddea`: detect adjacent parenthesized SPDX groups without an operator, with three regression examples. CI not yet verified for this head; no merge until successful current-head checks and independent review.
 - [ ] Human dependency-license decisions, independent FFI safety review, independent PR review, and enforceable main required checks remain outstanding. All funds simulated.
+
+## 2026-12-20 exact-head CI and license parser checkpoint
+- [x] PR #139 previous exact head `9aa487e84d6216e71c086ec93cc4497ab0af4199` passed all six jobs in [Actions run 50529584059](https://github.com/koushik4475/apex-match/actions/runs/50529584059): Ubuntu, macOS, Windows, native C/C++ FFI, RustSec and Cargo.lock consistency. macOS logs show successful locked tests, Clippy and benchmark compilation.
+- [ ] New commits `4e34ef6e93c0a78bc018c622417e683db09e41a5` and `2af231d8d5873d51218581ac00575ba448036d7b` conservatively flag additional invalid SPDX punctuation and extend regression tests. Obtain full exact-head CI; the previous green run does not validate these changes.
+- [ ] PR #139 remains draft without independent reviews. Human license acceptance, FFI safety review, and enforceable required checks on main remain mandatory before merge. No release or deployment authorized.
