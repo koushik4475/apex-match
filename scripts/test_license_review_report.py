@@ -131,6 +131,16 @@ class ReviewTests(unittest.TestCase):
             with self.subTest(variant=variant), self.assertRaisesRegex(ValueError, "duplicate inventory identity"):
                 review([base, variant])
 
+    def test_missing_and_null_source_are_the_same_dependency_identity(self):
+        base = {"name": "same", "version": "1", "license": "MIT"}
+        with self.assertRaisesRegex(ValueError, "duplicate inventory identity"):
+            review([base, dict(base, source=None)])
+
+    def test_license_metadata_does_not_make_duplicate_identity_distinct(self):
+        base = {"name": "same", "version": "1", "source": "registry+one", "license": "MIT"}
+        with self.assertRaisesRegex(ValueError, "duplicate inventory identity"):
+            review([base, dict(base, license="Apache-2.0", license_file="LICENSE")])
+
     def test_same_name_version_different_sources_are_distinct(self):
         package = {"name": "same", "version": "1", "license": "MIT",
                    "license_file": None}
