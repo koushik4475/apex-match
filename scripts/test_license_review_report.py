@@ -139,6 +139,14 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(result["package_count"], 2)
         self.assertFalse(result["approved"])
 
+    def test_identity_control_and_format_characters_fail_closed(self):
+        base = {"name": "example", "version": "1.0", "source": "registry+example", "license": "MIT"}
+        for field, value in (("name", "exam\\u200bple"), ("name", "example\\n"),
+                             ("version", "1.0\\x00"), ("source", "registry+exam\\u2060ple")):
+            with self.subTest(field=field, value=repr(value)):
+                with self.assertRaisesRegex(ValueError, "control or format characters"):
+                    review([dict(base, **{field: value})])
+
     def test_invalid_source_fails_closed(self):
         for source in ("", 7, []):
             with self.subTest(source=source), self.assertRaises(ValueError):
