@@ -2,6 +2,17 @@
 import json
 import re
 import sys
+import unicodedata
+
+
+def _parenthesis_depths(expression):
+    depth = 0
+    for character in expression:
+        if character == "(":
+            depth += 1
+        elif character == ")":
+            depth -= 1
+        yield depth
 
 
 def review(inventory):
@@ -20,7 +31,7 @@ def review(inventory):
         source = item.get("source")
         if source is not None and (not isinstance(source, str) or not source.strip()):
             raise ValueError("source must be nonempty text or null")
-        identity = (name, version, source)
+        # Reject invisible/control characters in identity fields: they can make\n        # distinct dependencies look identical in a human-reviewed report.\n        if any(unicodedata.category(ch) in {"Cc", "Cf"} for value in (name, version, source or "") for ch in value):\n            raise ValueError("inventory identity contains control or format characters")\n        identity = (name.strip(), version.strip(), source.strip() if source is not None else None)
         if identity in seen:
             raise ValueError(f"duplicate inventory identity: {name} {version}")
         seen.add(identity)
@@ -36,6 +47,22 @@ def review(inventory):
             reasons.append("non-spdx-license-placeholder")
         if re.search(r"(?<![A-Za-z0-9-])(?:LicenseRef-[A-Za-z0-9.-]+|DocumentRef-[A-Za-z0-9.-]+:LicenseRef-[A-Za-z0-9.-]+)(?![A-Za-z0-9.-])", license_text or "", re.IGNORECASE):
             reasons.append("custom-spdx-license-reference-requires-review")
+        # A truncated SPDX expression is not a valid license declaration.
+        # Keep it visible for manual review rather than silently treating it as standard.
+        expression = (license_text or "").strip()
+        if "non-spdx-license-placeholder" not in reasons and (any(unicodedata.category(ch) == "Cf" or (ord(ch) < 32 and ch not in "\t\n\r") or ord(ch) == 127 for ch in expression)
+                or re.search(r"[^A-Za-z0-9.+():/\-\s]", expression)
+                or re.search(r"^(?:AND|OR|WITH)\b|\b(?:AND|OR|WITH)\s*$", expression, re.IGNORECASE)
+                or any(depth < 0 for depth in _parenthesis_depths(expression))
+                or expression.count("(") != expression.count(")")
+                or re.search(r"\(\s*\)|\(\s*(?:AND|OR|WITH)\b|\b(?:AND|OR|WITH)\s*\)", expression, re.IGNORECASE)
+                or re.search(r"\b(?:AND|OR|WITH)\s+(?:AND|OR|WITH)\b", expression, re.IGNORECASE)
+                or re.search(r"\)\s*\(", expression)
+                or re.search(r"\)\s+(?!(?:AND|OR|WITH)\b)[A-Za-z0-9]", expression, re.IGNORECASE)
+                or re.search(r"(?<![A-Za-z0-9.+-])(?!(?:AND|OR|WITH)\b)[A-Za-z0-9.+-]+\s+\(", expression, re.IGNORECASE)
+                or any(left.upper() not in {"AND", "OR", "WITH"} and right.upper() not in {"AND", "OR", "WITH"}
+                       for left, right in re.findall(r"(?<![A-Za-z0-9.+-])([A-Za-z0-9.+-]+)\s+([A-Za-z0-9.+-]+)(?![A-Za-z0-9.+-])", expression))):
+            reasons.append("malformed-license-expression-requires-review")
         if "/" in (license_text or ""):
             reasons.append("legacy-slash-license-expression")
         if (license_file or "").strip():

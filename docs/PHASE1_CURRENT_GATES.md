@@ -1,4 +1,4 @@
-# Phase 1 current exit gates (2026-12-16)
+# Phase 1 current exit gates (2026-12-17)
 
 This checkpoint supplements historical ROADMAP.md entries; old unchecked items are not necessarily still open. **Paper trading with simulated funds only.** No production deployment or v1.0.0 release is verified.
 
@@ -13,8 +13,30 @@ This checkpoint supplements historical ROADMAP.md entries; old unchecked items a
 - [x] Main push CI run [49763525822](https://github.com/koushik4475/apex-match/actions/runs/49763525822) passed all six jobs on exact SHA `12ee72905bddd0a56775d97f59223527eebcbd93` after the targeted macOS retry; Cargo.lock comparison passed.
 - [x] Reviewed [nightly health run 49765544942](https://github.com/koushik4475/apex-match/actions/runs/49765544942): it failed closed while default-branch CI was queued; subsequent main CI passed. The health workflow itself has not been revalidated after that success.
 
-## Current PR CI
-- [ ] PR #137 CI [49773685911](https://github.com/koushik4475/apex-match/actions/runs/49773685911) on head `672743bbe7664625fae6648725f94b50c737571c`: Ubuntu, Windows, native FFI, RustSec passed; macOS cancelled and dependent Cargo.lock comparison failed closed. Updated documentation requires a fresh exact-head CI run.
+## Integrated PR evidence (2026-12-17)
+- [x] PR #137 merged as `fa6fa46baa603b986b82e1acdbfdab9f0a50b171` after all six checks passed on exact head `7f12969982fc` (Actions run 49796627394).
+- [x] PR #138 merged as `a329d82e46f420ec94d88c1de46bd2121c4f620c` after all six checks passed on exact head `241c3abad8d6fcd0ad3c29f15b833e90a77feba2` (Actions run 49870524058). Public C ABI null/capacity regression is integrated.
+- [ ] Post-merge `main` push CI [49940770470](https://github.com/koushik4475/apex-match/actions/runs/49940770470) on exact merge SHA `a329d82e46f420ec94d88c1de46bd2121c4f620c` failed closed: Ubuntu, Windows, native C/C++ FFI and RustSec passed; macOS was cancelled, causing dependent Cargo.lock comparison to fail. A targeted macOS rerun was accepted on 2026-12-17; final outcome remains unverified.
+- [ ] PR #139 exact-head CI [49949745252](https://github.com/koushik4475/apex-match/actions/runs/49949745252) on `8509a0852e9e1aa84be6e5bf14492f45b3e1d71e`: Ubuntu, Windows, native FFI and RustSec passed; macOS job `153958345512` was cancelled and dependent lockfile comparison failed closed. Archived macOS logs returned `BlobNotFound` (HTTP 404); no source failure is established. Targeted rerun of that job was accepted on 2026-12-17; its outcome requires fresh verification.
+- [ ] PR #139 previous exact-head run [50087483940](https://github.com/koushik4475/apex-match/actions/runs/50087483940) on `2220706e7f6f326719784edf92a8a1872e1a072e`: Ubuntu, Windows, native FFI and RustSec passed; macOS job `154470750737` cancelled with no recorded steps and archived logs HTTP 404 `BlobNotFound`. Cargo.lock job `154482268578` failed closed with `MATRIX_RESULT=abandoned`. The previous SHA is superseded by new FFI cross-symbol regression commit `c0322cfe3269e9033c324fc6aeba5abf10fdf245`; fresh exact-head CI is mandatory.
+- [ ] Diagnose repeated macOS cancellation using job and runner metadata before modifying CI policy. Do not weaken matrix or lockfile gate to manufacture a green run.
+- [ ] Confirm `main` branch protection: branch API reports `protected: false`; require authorized administration to establish enforceable required checks. This documentation change does not alter protection.
+
+
+- [ ] PR #139 exact-head CI [50112350741](https://github.com/koushik4475/apex-match/actions/runs/50112350741) on `e2012d2d596b862a50c102eeeffbb418b68e37d5`: Ubuntu, Windows, native C/C++ FFI, and RustSec passed; macOS job `154512406492` was cancelled with no recorded steps; lockfile comparison job `154523471103` failed closed with `MATRIX_RESULT=abandoned` (confirmed in job logs). This is a matrix completion failure, not evidence of a Cargo.lock diff. Investigate macOS runner cancellation; do not weaken checks. This entry is historical after the next documentation commit; revalidate the new exact head.
+
+- [x] PR #139 head `123e8f09f8f9ed41e72b43224285ceb1e7000fb8` passed all six jobs on [Actions run 50125438435](https://github.com/koushik4475/apex-match/actions/runs/50125438435): Ubuntu, macOS, Windows, native C/C++ FFI, RustSec and canonical Cargo.lock comparison. This resolves the *specific* cross-platform CI gate for that SHA; earlier cancellations remain historical and their cause unconfirmed.
+- [ ] New regression commit `7f24ef10dd30c0dca608333b7b59ead144e6dee8` adds missing-symbol snapshot isolation coverage; require fresh exact-head CI before merge.
+
+- [x] PR #139 head `7d99d6a6ba72b1ccff8c98797b9b2db938fc0e05` passed all six checks on [Actions run 50149088640](https://github.com/koushik4475/apex-match/actions/runs/50149088640) after macOS retry: Ubuntu, macOS, Windows, native C/C++ FFI, RustSec, and canonical Cargo.lock comparison. This is exact-head historical evidence, not approval for subsequent commits.
+- [ ] New unknown-order cancellation L2 isolation regression `e07cdd0f8c4524206b3b3f7549e5a700adbc5706` requires fresh exact-head CI and review; no merge before acceptance.
+
+
+- [ ] 2026-12-18: [PR #139 run 50182293133](https://github.com/koushik4475/apex-match/actions/runs/50182293133) on `0e04e59d87d6a0eee51858d809e70e600933dafc` still failed closed after repeated macOS cancellation (latest job `154819782499`, no steps); Ubuntu, Windows, native FFI, RustSec passed, while the dependent Cargo.lock matrix gate failed. No actual lockfile mismatch demonstrated. New regression `repeated_cancel_does_not_advance_surviving_book_sequence` checks that retrying a successful cancellation leaves a separate resting order and observable L2 sequence intact. Revalidate on the new exact PR head; do not merge without all checks and remaining Phase 1 reviews.
+
+
+- [x] 2026-12-18: PR #139 exact head `72af3200104e500cd5b7841a5f7afa6dbf2699a3` passed **all six** jobs in [Actions run 50208684274](https://github.com/koushik4475/apex-match/actions/runs/50208684274): Ubuntu `154849260958`, macOS `154849260658`, Windows `154849260265`, native C/C++ FFI `154849260860`, RustSec `154849260776`, and canonical Cargo.lock comparison `154850794689`. Each job and its required acceptance steps concluded success. This validates the repeated-cancel regression at that exact SHA, but not future commits.
+- [ ] PR #139 has no submitted reviews as of this checkpoint. Complete FFI contract and license acceptance, enforce required checks on main, and revalidate the final exact head before marking ready or merging.
 
 ## Phase 1 exit (all required)
 - [ ] Audit FFI pointer ownership, lifetimes, aliasing, concurrency and invalid-handle contract; add focused native tests where executable, document caller preconditions for dangling pointers.
@@ -32,3 +54,39 @@ This checkpoint supplements historical ROADMAP.md entries; old unchecked items a
 - [ ] Phase 6: security, load, reproducible release, rollback, deployment smoke tests and v1.0.0 sign-off.
 
 Never claim a release or deployment from a green PR alone. No real-money routing or paid infrastructure.
+
+## 2026-12-18 exact-head CI revalidation
+- [x] PR #139 head `0a7bb6dede62a1773b84644c229fc96344f19767` completed all six jobs successfully after targeted macOS rerun in [Actions run 50216256100](https://github.com/koushik4475/apex-match/actions/runs/50216256100): macOS `154897702095`, Ubuntu `154897703313`, Windows `154897704004`, native C/C++ FFI `154897767300`, RustSec `154897768834`, Cargo.lock consistency `154898831440`. All recorded required steps succeeded, including release-profile tests, native smoke test, and lockfile comparison. Historical cancelled attempts do not invalidate this completed attempt.
+- [ ] This documentation update creates a new PR head; obtain fresh exact-head CI before merge. No submitted PR reviews at the time of inspection.
+- [ ] FFI code inspection: public raw-pointer functions document exclusive live handles, disjoint output buffers, and undefined behavior for forged/dangling handles. `catch_unwind` is present, but cannot recover from `panic=abort` or allocation aborts. These are documented limitations, not completed safety acceptance; independent review and native-contract tests remain required.
+
+## 2026-12-18 rejected-order sequence regression
+- [x] Exact head `c7654daccd0bbbe374198203b331530c2670c38a` passed all six jobs in [Actions run 50231341613](https://github.com/koushik4475/apex-match/actions/runs/50231341613), including Ubuntu, macOS, Windows, native FFI, RustSec and Cargo.lock comparison. This is historical evidence, not validation for the new changes.
+- [ ] New fix moves L2 sequence increment after malformed-quantity, invalid-price and duplicate-ID checks in `src/orderbook/tree.rs`. `tests/ffi_rejected_order_sequence.rs` asserts rejected duplicate and zero-quantity submissions do not change a surviving book's sequence/depth, and the original order remains cancellable. Obtain six successful CI jobs on the exact final head and review semantic compatibility before merge.
+- [ ] FFI safety, dependency-license review, independent review and enforceable main protection remain open; PR #139 stays draft.
+
+## 2026-12-18 CI recovery on exact PR head
+- [x] PR #139 exact head `428afc11e02bd296c3783249cba710e07d344351` completed [Actions run 50314961355](https://github.com/koushik4475/apex-match/actions/runs/50314961355) successfully after targeted macOS retry. All six jobs passed: Ubuntu `155240487129`, macOS `155240387733`, Windows `155240449331`, native C/C++ FFI `155240476063`, RustSec `155240388592`, and Cargo.lock comparison `155245917823`. Formatting, locked tests, release-profile tests, Clippy, native smoke and canonical lockfile steps passed. Earlier cancellations do not demonstrate a lockfile mismatch.
+- [x] Current PR branch includes zero-price and zero-quantity cross-symbol L2 isolation regressions in `tests/ffi_rejected_order_cross_symbol.rs`.
+- [ ] This documentation update changes the PR head: rerun all six jobs on the new exact SHA before considering merge.
+- [ ] PR #139 remains draft with zero submitted reviews. Obtain independent FFI safety, dependency-license and PR review; establish enforceable main required checks. Do not merge or sign off Phase 1 before those gates.
+
+## 2026-12-19 exact-head CI recovery
+- [x] PR #139 head `9b0f876953c9a74f7b113f216ba37ac569eb9da4` passed all six jobs after macOS retry in [Actions run 50359917521](https://github.com/koushik4475/apex-match/actions/runs/50359917521): Ubuntu `155468012442`, macOS `155467918718`, Windows `155467922350`, native C/C++ FFI `155467921618`, RustSec `155467920690`, and Cargo.lock comparison `155472411327`. Each job and its recorded required steps concluded success. This validates the duplicate-ID cross-symbol regression on that exact head.
+- [ ] Independent FFI ownership/panic/concurrency safety review, dependency-license review, and independent PR review remain required; no submitted reviews were present at inspection.
+- [ ] Enforce required checks on `main` through authorized administration; no protection bypass. This documentation commit requires fresh exact-head CI before merge.
+
+## 2026-12-19 final-head six-job CI evidence
+- [x] PR #139 exact head `173f3e8777bb3f333f65d8cbb8eaf69b87efc467` passed all six required jobs after the macOS retry in [Actions run 50400881943](https://github.com/koushik4475/apex-match/actions/runs/50400881943): macOS `155583313882`, Ubuntu `155583315168`, RustSec `155583316304`, native C/C++ FFI `155583347775`, Windows `155583380199`, and canonical Cargo.lock comparison `155584132878`. Required formatting, locked tests, release-profile tests, Clippy, native ABI smoke, and cross-platform lockfile comparison steps succeeded.
+- [ ] The successful CI run validates the above exact SHA only. This checklist update changes the head and requires fresh CI on its new SHA before merge.
+- [ ] Independent FFI contract, dependency-license and PR reviews remain outstanding (zero submitted PR reviews on inspection); enforceable required checks on `main` are not established. Keep PR #139 draft and unmerged. Do not mistake historical macOS cancellations for a demonstrated Cargo.lock mismatch.
+
+## 2026-12-19 latest validation checkpoint
+- [x] PR #139 previous exact head `4b58d0792a07ca09a199ea29f90a75f47fd4c1b1`: [Actions run #50498158594](https://github.com/koushik4475/apex-match/actions/runs/50498158594) passed all six jobs (Ubuntu, macOS, Windows, native FFI, RustSec, Cargo.lock comparison); Ubuntu logs inspected.
+- [ ] New exact head `55af99469176a15e6cd7a7ef0b39b24e3512ddea`: detect adjacent parenthesized SPDX groups without an operator, with three regression examples. CI not yet verified for this head; no merge until successful current-head checks and independent review.
+- [ ] Human dependency-license decisions, independent FFI safety review, independent PR review, and enforceable main required checks remain outstanding. All funds simulated.
+
+## 2026-12-20 exact-head CI and license parser checkpoint
+- [x] PR #139 previous exact head `9aa487e84d6216e71c086ec93cc4497ab0af4199` passed all six jobs in [Actions run 50529584059](https://github.com/koushik4475/apex-match/actions/runs/50529584059): Ubuntu, macOS, Windows, native C/C++ FFI, RustSec and Cargo.lock consistency. macOS logs show successful locked tests, Clippy and benchmark compilation.
+- [ ] New commits `4e34ef6e93c0a78bc018c622417e683db09e41a5` and `2af231d8d5873d51218581ac00575ba448036d7b` conservatively flag additional invalid SPDX punctuation and extend regression tests. Obtain full exact-head CI; the previous green run does not validate these changes.
+- [ ] PR #139 remains draft without independent reviews. Human license acceptance, FFI safety review, and enforceable required checks on main remain mandatory before merge. No release or deployment authorized.

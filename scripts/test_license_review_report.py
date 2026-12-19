@@ -9,6 +9,98 @@ class ReviewTests(unittest.TestCase):
         self.assertFalse(result["approved"])
         self.assertEqual(result["flagged"][0]["reasons"], ["legacy-slash-license-expression"])
 
+    def test_malformed_spdx_expression_requires_review(self):
+        for expression in ("MIT OR", "Apache-2.0 AND", "MIT WITH", "(MIT OR Apache-2.0", "MIT OR Apache-2.0)"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_balanced_but_misordered_parentheses_require_review(self):
+        for expression in ("MIT) OR (Apache-2.0", ")MIT(", "MIT OR )(Apache-2.0"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_empty_groups_and_operators_at_group_boundaries_require_review(self):
+        for expression in ("MIT OR ()", "( OR MIT)", "(AND MIT)", "(WITH MIT)", "(MIT OR)", "(MIT AND)", "(MIT WITH)", "MIT AND ( )"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_invisible_and_control_characters_require_manual_review(self):
+        for expression in ("MIT\u200bOR Apache-2.0", "MIT\u2060 OR Apache-2.0",
+                           "MIT\x00 OR Apache-2.0", "MIT\x7f OR Apache-2.0"):
+            with self.subTest(expression=repr(expression)):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_non_spdx_punctuation_requires_review(self):
+        for expression in ("MIT | Apache-2.0", "MIT && Apache-2.0", "MIT; Apache-2.0",
+                           "MIT, Apache-2.0", "MIT! Apache-2.0", "MIT#Apache-2.0", "MIT@Apache-2.0", "MIT?Apache-2.0", "MIT\\Apache-2.0", "MIT[Apache-2.0]", "MIT{Apache-2.0}", "MIT=Apache-2.0", "MIT%Apache-2.0", "MIT$Apache-2.0"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_leading_spdx_operators_require_review(self):
+        for expression in ("OR MIT", "AND Apache-2.0", "WITH Classpath-exception-2.0", "  OR MIT"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_consecutive_spdx_operators_require_review(self):
+        for expression in ("MIT OR AND Apache-2.0", "MIT AND OR Apache-2.0",
+                           "MIT WITH OR Classpath-exception-2.0", "(MIT OR OR Apache-2.0)"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_missing_spdx_operator_between_identifiers_requires_review(self):
+        for expression in ("MIT Apache-2.0", "MIT OR Apache-2.0 BSD-3-Clause", "(MIT Apache-2.0)"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_missing_operator_after_group_requires_review(self):
+        for expression in ("(MIT) Apache-2.0", "(MIT OR Apache-2.0) BSD-3-Clause"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_missing_operator_before_parenthesized_group_requires_review(self):
+        for expression in ("MIT (Apache-2.0)", "MIT OR Apache-2.0 (BSD-3-Clause)"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_adjacent_parenthesized_groups_require_operator(self):
+        for expression in ("(MIT)(Apache-2.0)", "(MIT) (Apache-2.0)", "(MIT OR BSD-3-Clause)\t(Apache-2.0)"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_valid_operator_before_group_remains_unflagged(self):
+        for expression in ("MIT OR (Apache-2.0)", "(MIT) AND (Apache-2.0)"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "valid", "version": "1", "license": expression}])
+                self.assertEqual(result["flagged"], [])
+                self.assertFalse(result["approved"])
+
+    def test_valid_parenthesized_spdx_expression_remains_unflagged(self):
+        result = review([{"name": "valid", "version": "1", "license": "(MIT OR Apache-2.0) AND BSD-3-Clause"}])
+        self.assertEqual(result["flagged"], [])
+        self.assertFalse(result["approved"])
+
     def test_license_file_requires_manual_review(self):
         result = review([{"name": "custom", "version": "2.0", "license": None, "license_file": "LICENSE"}])
         self.assertEqual(result["flagged"][0]["reasons"], ["license-file-requires-review"])
@@ -28,6 +120,17 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate inventory identity"):
             review([package, dict(package)])
 
+    def test_whitespace_variants_cannot_bypass_duplicate_identity_check(self):
+        base = {"name": "same", "version": "1", "source": "registry+one", "license": "MIT"}
+        variants = [
+            dict(base, name=" same "),
+            dict(base, version=" 1 "),
+            dict(base, source=" registry+one "),
+        ]
+        for variant in variants:
+            with self.subTest(variant=variant), self.assertRaisesRegex(ValueError, "duplicate inventory identity"):
+                review([base, variant])
+
     def test_same_name_version_different_sources_are_distinct(self):
         package = {"name": "same", "version": "1", "license": "MIT",
                    "license_file": None}
@@ -35,6 +138,14 @@ class ReviewTests(unittest.TestCase):
                          dict(package, source="registry+two")])
         self.assertEqual(result["package_count"], 2)
         self.assertFalse(result["approved"])
+
+    def test_identity_control_and_format_characters_fail_closed(self):
+        base = {"name": "example", "version": "1.0", "source": "registry+example", "license": "MIT"}
+        for field, value in (("name", "exam\u200bple"), ("name", "example\n"),
+                             ("version", "1.0\x00"), ("source", "registry+exam\u2060ple")):
+            with self.subTest(field=field, value=repr(value)):
+                with self.assertRaisesRegex(ValueError, "control or format characters"):
+                    review([dict(base, **{field: value})])
 
     def test_invalid_source_fails_closed(self):
         for source in ("", 7, []):
