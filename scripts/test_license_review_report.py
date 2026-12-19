@@ -66,6 +66,13 @@ class ReviewTests(unittest.TestCase):
                 self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
                 self.assertFalse(result["approved"])
 
+    def test_adjacent_parenthesized_groups_require_operator(self):
+        for expression in ("(MIT)(Apache-2.0)", "(MIT) (Apache-2.0)", "(MIT OR BSD-3-Clause)\t(Apache-2.0)"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
     def test_valid_operator_before_group_remains_unflagged(self):
         for expression in ("MIT OR (Apache-2.0)", "(MIT) AND (Apache-2.0)"):
             with self.subTest(expression=expression):
