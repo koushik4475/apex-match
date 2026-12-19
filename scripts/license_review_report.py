@@ -36,6 +36,11 @@ def review(inventory):
             reasons.append("non-spdx-license-placeholder")
         if re.search(r"(?<![A-Za-z0-9-])(?:LicenseRef-[A-Za-z0-9.-]+|DocumentRef-[A-Za-z0-9.-]+:LicenseRef-[A-Za-z0-9.-]+)(?![A-Za-z0-9.-])", license_text or "", re.IGNORECASE):
             reasons.append("custom-spdx-license-reference-requires-review")
+        # A truncated SPDX expression is not a valid license declaration.
+        # Keep it visible for manual review rather than silently treating it as standard.
+        expression = (license_text or "").strip()
+        if re.search(r"(?:^|\\s)(?:AND|OR|WITH)\\s*$", expression, re.IGNORECASE) or expression.count("(") != expression.count(")"):
+            reasons.append("malformed-license-expression-requires-review")
         if "/" in (license_text or ""):
             reasons.append("legacy-slash-license-expression")
         if (license_file or "").strip():
