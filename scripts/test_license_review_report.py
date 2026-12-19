@@ -104,6 +104,17 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate inventory identity"):
             review([package, dict(package)])
 
+    def test_whitespace_variants_cannot_bypass_duplicate_identity_check(self):
+        base = {"name": "same", "version": "1", "source": "registry+one", "license": "MIT"}
+        variants = [
+            dict(base, name=" same "),
+            dict(base, version=" 1 "),
+            dict(base, source=" registry+one "),
+        ]
+        for variant in variants:
+            with self.subTest(variant=variant), self.assertRaisesRegex(ValueError, "duplicate inventory identity"):
+                review([base, variant])
+
     def test_same_name_version_different_sources_are_distinct(self):
         package = {"name": "same", "version": "1", "license": "MIT",
                    "license_file": None}
