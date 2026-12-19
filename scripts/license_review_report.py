@@ -53,7 +53,9 @@ def review(inventory):
                 or any(depth < 0 for depth in _parenthesis_depths(expression))
                 or expression.count("(") != expression.count(")")
                 or re.search(r"\(\s*\)|\(\s*(?:AND|OR|WITH)\b|\b(?:AND|OR|WITH)\s*\)", expression, re.IGNORECASE)
-                or re.search(r"\b(?:AND|OR|WITH)\s+(?:AND|OR|WITH)\b", expression, re.IGNORECASE)):
+                or re.search(r"\b(?:AND|OR|WITH)\s+(?:AND|OR|WITH)\b", expression, re.IGNORECASE)
+                or any(left.upper() not in {"AND", "OR", "WITH"} and right.upper() not in {"AND", "OR", "WITH"}
+                       for left, right in re.findall(r"(?<![A-Za-z0-9.+-])([A-Za-z0-9.+-]+)\s+([A-Za-z0-9.+-]+)(?![A-Za-z0-9.+-])", expression))):
             reasons.append("malformed-license-expression-requires-review")
         if "/" in (license_text or ""):
             reasons.append("legacy-slash-license-expression")
