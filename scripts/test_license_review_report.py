@@ -30,6 +30,13 @@ class ReviewTests(unittest.TestCase):
                 self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
                 self.assertFalse(result["approved"])
 
+    def test_non_spdx_punctuation_requires_review(self):
+        for expression in ("MIT | Apache-2.0", "MIT && Apache-2.0", "MIT; Apache-2.0"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "broken", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
     def test_leading_spdx_operators_require_review(self):
         for expression in ("OR MIT", "AND Apache-2.0", "WITH Classpath-exception-2.0", "  OR MIT"):
             with self.subTest(expression=expression):
