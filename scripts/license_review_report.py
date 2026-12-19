@@ -54,6 +54,7 @@ def review(inventory):
                 or expression.count("(") != expression.count(")")
                 or re.search(r"\(\s*\)|\(\s*(?:AND|OR|WITH)\b|\b(?:AND|OR|WITH)\s*\)", expression, re.IGNORECASE)
                 or re.search(r"\b(?:AND|OR|WITH)\s+(?:AND|OR|WITH)\b", expression, re.IGNORECASE)
+                or re.search(r"\)\s*\(", expression)
                 or re.search(r"\)\s+(?!(?:AND|OR|WITH)\b)[A-Za-z0-9]", expression, re.IGNORECASE)
                 or re.search(r"(?<![A-Za-z0-9.+-])(?!(?:AND|OR|WITH)\b)[A-Za-z0-9.+-]+\s+\(", expression, re.IGNORECASE)
                 or any(left.upper() not in {"AND", "OR", "WITH"} and right.upper() not in {"AND", "OR", "WITH"}
