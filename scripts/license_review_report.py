@@ -4,6 +4,16 @@ import re
 import sys
 
 
+def _parenthesis_depths(expression):
+    depth = 0
+    for character in expression:
+        if character == "(":
+            depth += 1
+        elif character == ")":
+            depth -= 1
+        yield depth
+
+
 def review(inventory):
     if not isinstance(inventory, list):
         raise ValueError("inventory must be a list")
@@ -39,7 +49,9 @@ def review(inventory):
         # A truncated SPDX expression is not a valid license declaration.
         # Keep it visible for manual review rather than silently treating it as standard.
         expression = (license_text or "").strip()
-        if re.search(r"(?:^|\s)(?:AND|OR|WITH)\s*$", expression, re.IGNORECASE) or expression.count("(") != expression.count(")"):
+        if (re.search(r"(?:^|\s)(?:AND|OR|WITH)\s*$", expression, re.IGNORECASE)
+                or any(depth < 0 for depth in _parenthesis_depths(expression))
+                or expression.count("(") != expression.count(")")):
             reasons.append("malformed-license-expression-requires-review")
         if "/" in (license_text or ""):
             reasons.append("legacy-slash-license-expression")
