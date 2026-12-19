@@ -2,6 +2,7 @@
 import json
 import re
 import sys
+import unicodedata
 
 
 def _parenthesis_depths(expression):
@@ -49,7 +50,8 @@ def review(inventory):
         # A truncated SPDX expression is not a valid license declaration.
         # Keep it visible for manual review rather than silently treating it as standard.
         expression = (license_text or "").strip()
-        if "non-spdx-license-placeholder" not in reasons and (re.search(r"[|&;]", expression)
+        if "non-spdx-license-placeholder" not in reasons and (any(unicodedata.category(ch) == "Cf" or (ord(ch) < 32 and ch not in "\\t\\n\\r") or ord(ch) == 127 for ch in expression)
+                or re.search(r"[|&;]", expression)
                 or re.search(r"^(?:AND|OR|WITH)\b|\b(?:AND|OR|WITH)\s*$", expression, re.IGNORECASE)
                 or any(depth < 0 for depth in _parenthesis_depths(expression))
                 or expression.count("(") != expression.count(")")
