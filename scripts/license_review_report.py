@@ -62,6 +62,7 @@ def review(inventory):
                 or re.search(r"\(\s*\)|\(\s*(?:AND|OR|WITH)\b|\b(?:AND|OR|WITH)\s*\)", expression, re.IGNORECASE)
                 or re.search(r"\b(?:AND|OR|WITH)\s+(?:AND|OR|WITH)\b", expression, re.IGNORECASE)
                 or re.search(r"\bWITH\s+[A-Za-z0-9.+-]+\s+WITH\b", expression, re.IGNORECASE)
+                or re.search(r"\b(?:AND|OR|WITH)\(", expression, re.IGNORECASE)
                 or re.search(r"\bWITH\s+\(", expression, re.IGNORECASE)
                 or re.search(r"\)\s+WITH\b", expression, re.IGNORECASE)
                 or re.search(r"\)\s*\(", expression)
