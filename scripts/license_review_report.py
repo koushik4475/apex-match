@@ -35,7 +35,7 @@ def review(inventory):
         # distinct dependencies look identical in a human-reviewed report.
         if any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"} or (ch.isspace() and ch not in " \t") for value in (name, version, source or "") for ch in value):
             raise ValueError("inventory identity contains unsafe whitespace, control or format characters")
-        identity = (name.strip(), version.strip(), source.strip() if source is not None else None)
+        # Canonicalize Unicode before duplicate detection: visually identical NFC/NFD\n        # dependency identities must not appear as separate inventory entries.\n        identity = tuple(unicodedata.normalize("NFC", value) if value is not None else None\n                         for value in (name.strip(), version.strip(), source.strip() if source is not None else None))
         if identity in seen:
             raise ValueError(f"duplicate inventory identity: {name} {version}")
         seen.add(identity)
