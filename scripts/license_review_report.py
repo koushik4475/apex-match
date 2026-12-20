@@ -44,6 +44,8 @@ def review(inventory):
             raise ValueError("license must be text or null")
         if license_file is not None and not isinstance(license_file, str):
             raise ValueError("license_file must be text or null")
+        if license_file is not None and not license_file.strip():
+            raise ValueError("license_file must be a nonempty path or null")
         # License-file paths are review evidence: invisible characters can hide
         # different paths behind visually identical inventory entries.
         if license_file is not None and any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"} or (ch.isspace() and ch != " ") for ch in license_file):
