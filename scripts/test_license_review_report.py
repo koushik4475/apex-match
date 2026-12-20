@@ -143,6 +143,15 @@ class ReviewTests(unittest.TestCase):
                               result["flagged"][0]["reasons"])
                 self.assertFalse(result["approved"])
 
+    def test_operator_requires_separator_before_open_group(self):
+        for expression in ("MIT OR(Apache-2.0)", "MIT AND(BSD-3-Clause)",
+                           "MIT WITH(Classpath-exception-2.0)"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "invalid", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review",
+                              result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
     def test_valid_operator_before_group_remains_unflagged(self):
         for expression in ("MIT OR (Apache-2.0)", "(MIT) AND (Apache-2.0)"):
             with self.subTest(expression=expression):
