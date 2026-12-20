@@ -16,6 +16,21 @@ class ReviewTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
                     load_inventory(io.StringIO(document))
 
+    def test_unicode_normalized_duplicate_json_keys_fail_closed(self):
+        # NFC and NFD spellings must not hide conflicting JSON evidence.
+        for document in (
+            '[{"m\\u00e9ta":"one","me\\u0301ta":"two"}]',
+            '[{"metadata":{"m\\u00e9ta":1,"me\\u0301ta":2}}]',
+        ):
+            with self.subTest(document=document):
+                with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
+                    load_inventory(io.StringIO(document))
+
+    def test_distinct_unicode_json_keys_remain_valid(self):
+        parsed = load_inventory(io.StringIO(
+            '[{"m\\u00e9ta":1,"meta":2}]'))
+        self.assertEqual(len(parsed[0]), 2)
+
     def test_nested_duplicate_json_fields_fail_closed(self):
         # object_pairs_hook must reject ambiguity at every nesting depth,
         # even before the top-level inventory schema is validated.
