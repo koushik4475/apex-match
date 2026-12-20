@@ -146,3 +146,8 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 - [x] PR #139 prior exact head `f83318c22d46ef6a6caeb086196c370b1ecd540a` passed all six jobs in [Actions run 50655942181](https://github.com/koushik4475/apex-match/actions/runs/50655942181); Ubuntu job logs show successful Clippy and benchmark compilation. This is historical evidence only.
 - [ ] New parser hardening rejects nonstandard `NaN`, `Infinity`, and `-Infinity` JSON constants instead of accepting Python decoder extensions; regression tests cover inventory fields. Verify six-job CI on the new exact head before merge.
 - [ ] Independent FFI review, human dependency-license approval, independent PR review, and enforceable required checks on `main` remain outstanding. Do not merge or release based on parser tests alone.
+
+## 2026-12-21 nested JSON evidence integrity regression
+- [x] Previous exact head `2f45fd22d62fc9e994fe5e5bc53a40d5a2af80d6` passed all six CI jobs in [Actions run #50663290554](https://github.com/koushik4475/apex-match/actions/runs/50663290554). Ubuntu job logs confirm Clippy and benchmark compilation.
+- [ ] Commit `dcf6849611ee57f1fc979d0fe6a32f895db53a39` adds nested-object and nested-array regression coverage for duplicate JSON keys and non-finite JSON constants, ensuring the decoder fails closed at every depth. Re-run the complete six-job matrix on the new exact head.
+- [ ] Independent FFI ownership/safety review, human dependency-license acceptance, independent PR review, and enforceable required checks on `main` remain outstanding. Keep PR #139 draft and unmerged. Simulated funds only.
