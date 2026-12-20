@@ -176,8 +176,8 @@ class ReviewTests(unittest.TestCase):
 
     def test_ascii_tab_and_carriage_return_in_dependency_identity_fail_closed(self):
         base = {"name": "example", "version": "1.0", "source": "registry+example", "license": "MIT"}
-        for field, value in (("name", "exam\\tple"), ("version", "1.0\\r"),
-                             ("source", "registry+exam\\tple"), ("source", "registry+example\\r")):
+        for field, value in (("name", "exam\tple"), ("version", "1.0\r"),
+                             ("source", "registry+exam\tple"), ("source", "registry+example\r")):
             with self.subTest(field=field, value=repr(value)):
                 with self.assertRaisesRegex(ValueError, "control or format characters"):
                     review([dict(base, **{field: value})])
