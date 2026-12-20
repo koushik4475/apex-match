@@ -362,5 +362,22 @@ class ReviewTests(unittest.TestCase):
         self.assertFalse(result["approved"])
 
 
+    def test_low_surrogate_and_surrogate_pair_fail_closed(self):
+        # Both lone low surrogates and escaped UTF-16 pairs can survive JSON
+        # decoding as surrogate code points; neither is safe inventory evidence.
+        base = {"name": "example", "version": "1", "source": "registry+example",
+                "license": "MIT"}
+        for malformed in ("bad\udc00value", "bad\ud83d\ude00value"):
+            for field in ("name", "version", "source", "license_file"):
+                with self.subTest(value=repr(malformed), field=field):
+                    with self.assertRaises(ValueError):
+                        review([dict(base, **{field: malformed})])
+            with self.subTest(value=repr(malformed), field="license"):
+                result = review([dict(base, license="MIT" + malformed)])
+                self.assertIn("malformed-license-expression-requires-review",
+                              result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+
 if __name__ == "__main__":
     unittest.main()
