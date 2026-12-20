@@ -26,6 +26,18 @@ class ReviewTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
                     load_inventory(io.StringIO(document))
 
+    def test_unsafe_json_object_keys_fail_closed_at_any_depth(self):
+        # Unknown metadata keys must not conceal evidence through invisible
+        # controls, formatting characters or malformed surrogate code points.
+        for escaped in ("\\u200b", "\\u0000", "\\ud800", "\\u2028"):
+            for document in (
+                '[{"name":"pkg","version":"1","meta' + escaped + 'data":1}]',
+                '[{"name":"pkg","version":"1","metadata":[{"ke' + escaped + 'y":1}]}]',
+            ):
+                with self.subTest(escaped=escaped, document=document):
+                    with self.assertRaisesRegex(ValueError, "unsafe JSON object key"):
+                        load_inventory(io.StringIO(document))
+
     def test_distinct_unicode_json_keys_remain_valid(self):
         parsed = load_inventory(io.StringIO(
             '[{"m\\u00e9ta":1,"meta":2}]'))
