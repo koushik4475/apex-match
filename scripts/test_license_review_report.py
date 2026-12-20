@@ -38,6 +38,15 @@ class ReviewTests(unittest.TestCase):
                 self.assertIn("malformed-license-expression-requires-review", result["flagged"][0]["reasons"])
                 self.assertFalse(result["approved"])
 
+    def test_ascii_whitespace_controls_in_spdx_expression_require_review(self):
+        for expression in ("MIT\\tOR Apache-2.0", "MIT OR\\nApache-2.0",
+                           "MIT\\rOR Apache-2.0"):
+            with self.subTest(expression=repr(expression)):
+                result = review([{"name": "control", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review",
+                              result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
     def test_unicode_whitespace_in_spdx_expression_requires_review(self):
         for expression in ("MIT\u00a0OR Apache-2.0", "MIT\u2028OR Apache-2.0",
                            "MIT\u2029OR Apache-2.0", "MIT\u0085OR Apache-2.0"):
