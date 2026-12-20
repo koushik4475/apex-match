@@ -1,5 +1,6 @@
 """Summarize Cargo license inventory for human review; never grant license approval."""
 import json
+import math
 import re
 import sys
 import unicodedata
@@ -110,10 +111,19 @@ def _reject_nonfinite_json_constant(value):
     raise ValueError(f"non-finite JSON constant: {value}")
 
 
+def _reject_nonfinite_json_float(value):
+    """Reject finite-looking JSON numbers that overflow Python float range."""
+    parsed = float(value)
+    if not math.isfinite(parsed):
+        raise ValueError(f"non-finite JSON number: {value}")
+    return parsed
+
+
 def load_inventory(stream):
     """Parse an inventory without silently overwriting repeated JSON fields."""
     return json.load(stream, object_pairs_hook=_reject_duplicate_json_keys,
-                     parse_constant=_reject_nonfinite_json_constant)
+                     parse_constant=_reject_nonfinite_json_constant,
+                     parse_float=_reject_nonfinite_json_float)
 
 
 def main():
