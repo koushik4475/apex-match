@@ -1,6 +1,7 @@
 """Summarize Cargo license inventory for human review; never grant license approval."""
 import json
 import math
+from decimal import Decimal
 import re
 import sys
 import unicodedata
@@ -120,6 +121,9 @@ def _reject_nonfinite_json_float(value):
     parsed = float(value)
     if not math.isfinite(parsed):
         raise ValueError(f"non-finite JSON number: {value}")
+    # Do not silently turn nonzero inventory evidence into zero on underflow.
+    if parsed == 0.0 and not Decimal(value).is_zero():
+        raise ValueError(f"underflowed JSON number: {value}")
     return parsed
 
 
