@@ -130,3 +130,8 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 - [x] PR #139 head `1fd6fcda48b7f734cb4072dbcb513f2b9898c5e7` passed all six jobs on [Actions run 50630902214](https://github.com/koushik4475/apex-match/actions/runs/50630902214): Ubuntu, macOS, Windows, native FFI, RustSec and Cargo.lock comparison. Ubuntu logs confirmed Clippy and benchmark compilation. This success is historical after the next commits.
 - [ ] Commit `133223a52d128ac0ea7ca7102ce62595a2f00f3e` rejects blank non-null `license_file` evidence even when SPDX text is valid; commit `67d95ca081e6bee630aa89f09ac8402337d77c8a` adds regression tests for empty/whitespace-only paths. Require fresh exact-head six-job CI before merge.
 - [ ] Independent FFI safety review, human license-inventory acceptance, independent PR review, and enforceable required checks on `main` remain outstanding. Keep PR #139 draft; simulated funds only.
+
+## 2026-12-20 canonical Unicode inventory identity regression
+- [x] [PR #139 previous exact-head CI run #50636925960](https://github.com/koushik4475/apex-match/actions/runs/50636925960) passed all six jobs on `ccf11e49b8767ea340342b6b745b610c8b849358`; Ubuntu job logs inspected.
+- [ ] New commits `fbede8366923143e5d1155782bacd017e25f4eab` and `96aec8b77ea19411452c537b8efbd627a78f404c` normalize inventory identity fields to NFC for duplicate detection and test NFC/NFD variants. Require fresh exact-head CI before acceptance.
+- [ ] Independent FFI safety and dependency-license review, independent PR review, and enforceable required checks on main remain mandatory. Do not merge or release based on historical CI.
