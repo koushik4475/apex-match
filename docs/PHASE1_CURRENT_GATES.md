@@ -115,3 +115,8 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 - [x] PR #139 exact previous head `aa53802856727a20731e41184f0f057bc34d88b7` passed all six jobs in [Actions run 50601684502](https://github.com/koushik4475/apex-match/actions/runs/50601684502): Ubuntu, macOS, Windows, native C/C++ FFI, RustSec and Cargo.lock comparison. Ubuntu logs and job steps inspected.
 - [ ] New commits `7076693e8e5d90d7a418f6757782a0b461c2b07e` and `3a45a578bbcc4693b77b16dab115196059ab288f` reject SPDX operators joined directly to an opening group and add focused regression coverage. Require fresh six-job CI on the latest exact head and independent review before merge.
 - [ ] Phase 1 still requires independent FFI safety and human license review plus enforceable main required checks. PR #139 remains draft. No release or deployment is claimed.
+
+## 2026-12-20 latest checkpoint
+- [x] PR #139 previous exact head `54735407a4ffda0b50a77fbc2c4667188391b025` passed all six GitHub Actions jobs in [run 50607389862](https://github.com/koushik4475/apex-match/actions/runs/50607389862), including Ubuntu, macOS, Windows, native C/C++ FFI, RustSec and Cargo.lock consistency. Ubuntu job logs were inspected.
+- [ ] Commits `9f3e9fda959db44211787dbb4673b248efe1e5ea` and `0cead2d0f2fc5130be53ebd43a1b1a567f7164e0` reject invisible Unicode/control characters in license-file paths and add regression tests. Obtain fresh exact-head CI; these commits are not yet validated by Actions.
+- [ ] Independent FFI and dependency-license acceptance, independent PR review and enforceable required checks on `main` remain mandatory. PR #139 must stay draft and unmerged until these gates are met.
