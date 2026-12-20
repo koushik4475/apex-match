@@ -98,6 +98,10 @@ def _reject_duplicate_json_keys(pairs):
     result = {}
     seen_keys = set()
     for key, value in pairs:
+        # Even unknown metadata keys are evidence; reject invisible or malformed names.
+        if any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"}
+               or (ch.isspace() and ch != " ") for ch in key):
+            raise ValueError("unsafe JSON object key")
         canonical_key = unicodedata.normalize("NFC", key)
         if canonical_key in seen_keys:
             raise ValueError(f"duplicate JSON object key: {key}")
