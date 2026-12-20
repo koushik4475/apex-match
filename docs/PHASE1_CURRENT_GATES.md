@@ -141,3 +141,8 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 - [x] Reject duplicate keys in raw JSON inventory objects before `review()`: repeated `name`, `license` or `source` fields must not silently overwrite earlier evidence. Add regression cases and a valid-input control.
 - [ ] Revalidate the latest exact PR head after these changes with all six jobs; independently review the code and FFI/license evidence before merge.
 - [ ] Main required-check protection and human license approval remain outstanding. Paper trading only; no release or deployment.
+
+## 2026-12-20 non-finite JSON inventory integrity checkpoint
+- [x] PR #139 prior exact head `f83318c22d46ef6a6caeb086196c370b1ecd540a` passed all six jobs in [Actions run 50655942181](https://github.com/koushik4475/apex-match/actions/runs/50655942181); Ubuntu job logs show successful Clippy and benchmark compilation. This is historical evidence only.
+- [ ] New parser hardening rejects nonstandard `NaN`, `Infinity`, and `-Infinity` JSON constants instead of accepting Python decoder extensions; regression tests cover inventory fields. Verify six-job CI on the new exact head before merge.
+- [ ] Independent FFI review, human dependency-license approval, independent PR review, and enforceable required checks on `main` remain outstanding. Do not merge or release based on parser tests alone.
