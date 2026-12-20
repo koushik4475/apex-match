@@ -125,6 +125,15 @@ class ReviewTests(unittest.TestCase):
                               result["flagged"][0]["reasons"])
                 self.assertFalse(result["approved"])
 
+    def test_chained_with_exceptions_require_review(self):
+        for expression in ("GPL-2.0-only WITH Classpath-exception-2.0 WITH LLVM-exception",
+                           "(GPL-2.0-only WITH Classpath-exception-2.0 WITH LLVM-exception)"):
+            with self.subTest(expression=expression):
+                result = review([{"name": "invalid", "version": "1", "license": expression}])
+                self.assertIn("malformed-license-expression-requires-review",
+                              result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
     def test_with_exception_cannot_apply_to_parenthesized_group(self):
         for expression in ("(MIT) WITH Classpath-exception-2.0",
                            "(GPL-2.0-only OR MIT) WITH Classpath-exception-2.0"):
