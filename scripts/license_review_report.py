@@ -102,9 +102,15 @@ def _reject_duplicate_json_keys(pairs):
     return result
 
 
+def _reject_nonfinite_json_constant(value):
+    """Reject NaN and Infinity, which Python accepts but JSON forbids."""
+    raise ValueError(f"non-finite JSON constant: {value}")
+
+
 def load_inventory(stream):
     """Parse an inventory without silently overwriting repeated JSON fields."""
-    return json.load(stream, object_pairs_hook=_reject_duplicate_json_keys)
+    return json.load(stream, object_pairs_hook=_reject_duplicate_json_keys,
+                     parse_constant=_reject_nonfinite_json_constant)
 
 
 def main():
