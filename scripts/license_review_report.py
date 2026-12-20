@@ -92,11 +92,26 @@ def review(inventory):
     return {"package_count": len(inventory), "flagged": sorted(flagged, key=lambda x: (x["name"], x["version"], x["source"] or "")), "approved": False}
 
 
+def _reject_duplicate_json_keys(pairs):
+    """Reject ambiguous JSON objects before inventory validation."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON object key: {key}")
+        result[key] = value
+    return result
+
+
+def load_inventory(stream):
+    """Parse an inventory without silently overwriting repeated JSON fields."""
+    return json.load(stream, object_pairs_hook=_reject_duplicate_json_keys)
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit("usage: python scripts/license_review_report.py inventory.json")
     with open(sys.argv[1], encoding="utf-8") as file:
-        report = review(json.load(file))
+        report = review(load_inventory(file))
     json.dump(report, sys.stdout, indent=2, sort_keys=True)
     sys.stdout.write("\n")
 
