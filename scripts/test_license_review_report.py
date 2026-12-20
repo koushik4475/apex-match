@@ -332,6 +332,13 @@ class ReviewTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "license_file contains unsafe whitespace"):
                     review([{"name": "example", "version": "1", "license": None, "license_file": path}])
 
+    def test_blank_license_file_path_fails_closed_even_with_valid_spdx(self):
+        for path in ("", " ", "   "):
+            with self.subTest(path=repr(path)):
+                with self.assertRaisesRegex(ValueError, "license_file must be a nonempty path"):
+                    review([{"name": "example", "version": "1", "license": "MIT",
+                             "license_file": path}])
+
     def test_normal_license_file_path_still_requires_human_review(self):
         result = review([{"name": "example", "version": "1", "license_file": "licenses/MIT LICENSE"}])
         self.assertEqual(result["flagged"][0]["reasons"], ["license-file-requires-review"])
