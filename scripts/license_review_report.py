@@ -44,6 +44,10 @@ def review(inventory):
             raise ValueError("license must be text or null")
         if license_file is not None and not isinstance(license_file, str):
             raise ValueError("license_file must be text or null")
+        # License-file paths are review evidence: invisible characters can hide
+        # different paths behind visually identical inventory entries.
+        if license_file is not None and any(unicodedata.category(ch) in {"Cc", "Cf", "Zl", "Zp"} or (ch.isspace() and ch != " ") for ch in license_file):
+            raise ValueError("license_file contains unsafe whitespace, control or format characters")
         reasons = []
         if not (license_text or "").strip() and not (license_file or "").strip():
             reasons.append("missing-license-metadata")
