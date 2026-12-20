@@ -100,3 +100,8 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 - [x] PR #139 previous exact head `fca040fc14eb9a5636d8cf9b607e95693829e3bc` passed all six jobs in [Actions run 50553428383](https://github.com/koushik4475/apex-match/actions/runs/50553428383): Ubuntu, macOS, Windows, C/C++ FFI, RustSec and Cargo.lock. Ubuntu logs show tests, Clippy and benchmark compilation succeeded.
 - [ ] New commits `1c44d48e1d035f37f8489945576e2a2d11b5e41f` and `a6cab5c0fb381ea6ca077b9d86e1e018b937200e` reject ambiguous Unicode whitespace in package identity fields and add regression tests. Require new exact-head CI before merge; earlier success is not transferable.
 - [ ] Still require independent FFI contract review, human license approval, independent PR review and enforceable required checks on main. Remain draft; no bypass, deployment or real-money functionality.
+
+## 2026-12-20 CI and identity-regression checkpoint
+- [x] PR #139 exact head `ab570ca71c8bdd472162608ed95ea31bcce1e722` passed all six jobs in [Actions run 50569813668](https://github.com/koushik4475/apex-match/actions/runs/50569813668): Ubuntu, macOS, Windows, native C/C++ FFI, RustSec, and Cargo.lock comparison. Ubuntu job `156038874924` logs confirm locked tests, release-profile regressions, Clippy, and benchmark compilation.
+- [ ] New regression on head `75760f6a63262e471796f06a2450ef4be2770529` verifies tab and carriage-return characters cannot disguise dependency identity fields. This head requires fresh six-job CI; previous success is not transferable.
+- [ ] PR #139 remains draft, without submitted independent reviews. FFI contract review, human dependency-license acceptance, and enforceable main required checks remain open. Do not merge until all gates pass.
