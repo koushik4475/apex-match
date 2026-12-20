@@ -16,6 +16,24 @@ class ReviewTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
                     load_inventory(io.StringIO(document))
 
+    def test_nested_duplicate_json_fields_fail_closed(self):
+        # object_pairs_hook must reject ambiguity at every nesting depth,
+        # even before the top-level inventory schema is validated.
+        for document in (
+            '[{"name":"pkg","version":"1","metadata":{"license":"MIT","license":"GPL-3.0"}}]',
+            '[{"name":"pkg","version":"1","metadata":[{"source":"one","source":"two"}]}]',
+        ):
+            with self.subTest(document=document):
+                with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
+                    load_inventory(io.StringIO(document))
+
+    def test_nested_nonfinite_json_constants_fail_closed(self):
+        for constant in ("NaN", "Infinity", "-Infinity"):
+            document = '[{"name":"pkg","version":"1","metadata":{"score":' + constant + '}}]'
+            with self.subTest(constant=constant):
+                with self.assertRaisesRegex(ValueError, "non-finite JSON constant"):
+                    load_inventory(io.StringIO(document))
+
     def test_nonfinite_json_constants_fail_closed(self):
         # Python json.load accepts these nonstandard JSON tokens by default.
         for constant in ("NaN", "Infinity", "-Infinity"):
