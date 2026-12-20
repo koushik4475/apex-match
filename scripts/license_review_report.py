@@ -95,9 +95,12 @@ def review(inventory):
 def _reject_duplicate_json_keys(pairs):
     """Reject ambiguous JSON objects before inventory validation."""
     result = {}
+    seen_keys = set()
     for key, value in pairs:
-        if key in result:
+        canonical_key = unicodedata.normalize("NFC", key)
+        if canonical_key in seen_keys:
             raise ValueError(f"duplicate JSON object key: {key}")
+        seen_keys.add(canonical_key)
         result[key] = value
     return result
 
