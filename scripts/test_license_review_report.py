@@ -1,9 +1,29 @@
 """Regression tests for conservative license inventory review report."""
+import io
 import unittest
-from license_review_report import review
+from license_review_report import load_inventory, review
 
 
 class ReviewTests(unittest.TestCase):
+    def test_json_duplicate_fields_fail_closed(self):
+        # json.load normally keeps the last duplicate, hiding earlier evidence.
+        for document in (
+            '[{"name":"pkg","name":"other","version":"1","license":"MIT"}]',
+            '[{"name":"pkg","version":"1","license":"MIT","license":"NOASSERTION"}]',
+            '[{"name":"pkg","version":"1","source":null,"source":"registry+other"}]',
+        ):
+            with self.subTest(document=document):
+                with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
+                    load_inventory(io.StringIO(document))
+
+    def test_unique_json_fields_preserve_normal_review(self):
+        inventory = load_inventory(io.StringIO(
+            '[{"name":"pkg","version":"1","license":"MIT"}]'))
+        result = review(inventory)
+        self.assertEqual(result["package_count"], 1)
+        self.assertEqual(result["flagged"], [])
+        self.assertFalse(result["approved"])
+
     def test_legacy_slash_is_flagged_without_approval(self):
         result = review([{"name": "legacy", "version": "1.0", "license": "MIT/Apache-2.0", "license_file": None}])
         self.assertFalse(result["approved"])
