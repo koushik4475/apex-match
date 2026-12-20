@@ -39,8 +39,8 @@ class ReviewTests(unittest.TestCase):
                 self.assertFalse(result["approved"])
 
     def test_ascii_whitespace_controls_in_spdx_expression_require_review(self):
-        for expression in ("MIT\\tOR Apache-2.0", "MIT OR\\nApache-2.0",
-                           "MIT\\rOR Apache-2.0"):
+        for expression in ("MIT\tOR Apache-2.0", "MIT OR\nApache-2.0",
+                           "MIT\rOR Apache-2.0"):
             with self.subTest(expression=repr(expression)):
                 result = review([{"name": "control", "version": "1", "license": expression}])
                 self.assertIn("malformed-license-expression-requires-review",
