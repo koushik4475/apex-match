@@ -160,3 +160,8 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 - [x] [Actions run 50675370747](https://github.com/koushik4475/apex-match/actions/runs/50675370747) passed all six jobs on exact prior head `85d4eb2acf432cf1ada096b236ac8645d6cf29a4`; Ubuntu job logs confirmed benchmark compilation.
 - [ ] New commits `ff5f83484baf2c34e28e3fab2e4aa6b389c51d97` and `e07dba882d9def10622285b05098e5a6c2ff9e7b` reject JSON exponent-overflow floats (e.g. `1e999`) that Python otherwise silently converts to infinity, with nested-object/array regressions and a finite-number control. Await six-job CI on final documentation head.
 - [ ] Still require independent FFI safety and dependency-license human reviews, independent PR approval and enforceable `main` required checks. Remain draft and unmerged; simulated funds only.
+
+## 2026-12-21 JSON numeric underflow checkpoint
+- [x] Previous PR #139 head `7e113a32ed324dba150fb968f5953f32d99376d1` passed six jobs in [Actions run 50687802151](https://github.com/koushik4475/apex-match/actions/runs/50687802151); Ubuntu job logs inspected.
+- [ ] Commit `70cbee0c15d152295b07e0d5dfaaf7f5e88fe240` rejects nonzero JSON numeric values silently underflowing to floating-point zero; commit `1d403b2e1db0f8b3a520c9764a04c741b4f1b0fe` adds nested-object/array regressions and exact-zero control. Require fresh six-job CI on the final exact head.
+- [ ] Independent FFI safety review, human dependency-license acceptance, independent PR review, and enforceable required checks on `main` remain outstanding. Keep PR #139 draft/unmerged; simulated funds only.
