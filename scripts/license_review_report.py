@@ -54,7 +54,7 @@ def review(inventory):
         # A truncated SPDX expression is not a valid license declaration.
         # Keep it visible for manual review rather than silently treating it as standard.
         expression = (license_text or "").strip()
-        if "non-spdx-license-placeholder" not in reasons and (any(unicodedata.category(ch) == "Cf" or (ord(ch) < 32 and ch not in "\t\n\r") or ord(ch) == 127 for ch in expression)
+        if "non-spdx-license-placeholder" not in reasons and (any(unicodedata.category(ch) in {"Cc", "Cf", "Zl", "Zp"} or (ch.isspace() and ch not in " \t") for ch in expression)
                 or re.search(r"[^A-Za-z0-9.+():/\-\s]", expression)
                 or re.search(r"^(?:AND|OR|WITH)\b|\b(?:AND|OR|WITH)\s*$", expression, re.IGNORECASE)
                 or any(depth < 0 for depth in _parenthesis_depths(expression))
