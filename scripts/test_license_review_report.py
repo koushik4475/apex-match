@@ -326,6 +326,17 @@ class ReviewTests(unittest.TestCase):
             with self.subTest(item=item), self.assertRaises(ValueError):
                 review([item])
 
+    def test_invisible_license_file_path_characters_fail_closed(self):
+        for path in ("LICENSE\u200b", "COPYING\u2028", "licenses/\tMIT", "LICENSE\x00"):
+            with self.subTest(path=repr(path)):
+                with self.assertRaisesRegex(ValueError, "license_file contains unsafe whitespace"):
+                    review([{"name": "example", "version": "1", "license": None, "license_file": path}])
+
+    def test_normal_license_file_path_still_requires_human_review(self):
+        result = review([{"name": "example", "version": "1", "license_file": "licenses/MIT LICENSE"}])
+        self.assertEqual(result["flagged"][0]["reasons"], ["license-file-requires-review"])
+        self.assertFalse(result["approved"])
+
     def test_empty_inventory_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "inventory must not be empty"):
             review([])
