@@ -183,6 +183,18 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate inventory identity"):
             review([package, dict(package)])
 
+    def test_unicode_normalization_cannot_bypass_duplicate_identity_check(self):
+        # NFC and NFD spellings are canonically equivalent but byte-distinct.
+        for field in ("name", "version", "source"):
+            with self.subTest(field=field):
+                base = {"name": "café", "version": "rév1", "source": "régistry",
+                        "license": "MIT"}
+                variant = dict(base)
+                import unicodedata
+                variant[field] = unicodedata.normalize("NFD", base[field])
+                with self.assertRaisesRegex(ValueError, "duplicate inventory identity"):
+                    review([base, variant])
+
     def test_whitespace_variants_cannot_bypass_duplicate_identity_check(self):
         base = {"name": "same", "version": "1", "source": "registry+one", "license": "MIT"}
         variants = [
