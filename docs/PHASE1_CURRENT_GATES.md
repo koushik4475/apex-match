@@ -135,3 +135,9 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 - [x] [PR #139 previous exact-head CI run #50636925960](https://github.com/koushik4475/apex-match/actions/runs/50636925960) passed all six jobs on `ccf11e49b8767ea340342b6b745b610c8b849358`; Ubuntu job logs inspected.
 - [ ] New commits `fbede8366923143e5d1155782bacd017e25f4eab` and `96aec8b77ea19411452c537b8efbd627a78f404c` normalize inventory identity fields to NFC for duplicate detection and test NFC/NFD variants. Require fresh exact-head CI before acceptance.
 - [ ] Independent FFI safety and dependency-license review, independent PR review, and enforceable required checks on main remain mandatory. Do not merge or release based on historical CI.
+
+## 2026-12-20 license inventory JSON integrity checkpoint
+- [x] Previous exact PR head `000d8ad8da33eaf2e4406b6b2baa514d35db2cd2`: [Actions #50649543219](https://github.com/koushik4475/apex-match/actions/runs/50649543219) completed successfully with all six jobs (Ubuntu, macOS, Windows, native FFI, RustSec, Cargo.lock consistency).
+- [x] Reject duplicate keys in raw JSON inventory objects before `review()`: repeated `name`, `license` or `source` fields must not silently overwrite earlier evidence. Add regression cases and a valid-input control.
+- [ ] Revalidate the latest exact PR head after these changes with all six jobs; independently review the code and FFI/license evidence before merge.
+- [ ] Main required-check protection and human license approval remain outstanding. Paper trading only; no release or deployment.
