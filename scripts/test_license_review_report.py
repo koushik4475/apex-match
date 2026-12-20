@@ -16,6 +16,18 @@ class ReviewTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
                     load_inventory(io.StringIO(document))
 
+    def test_nonfinite_json_constants_fail_closed(self):
+        # Python json.load accepts these nonstandard JSON tokens by default.
+        for constant in ("NaN", "Infinity", "-Infinity"):
+            for field in ("license", "version", "source"):
+                document = '[{"name":"pkg","version":"1","license":"MIT","source":null}]'
+                document = document.replace('"' + field + '":"MIT"' if field == "license" else
+                                            '"' + field + '":"1"' if field == "version" else
+                                            '"source":null', '"' + field + '":' + constant)
+                with self.subTest(constant=constant, field=field):
+                    with self.assertRaisesRegex(ValueError, "non-finite JSON constant"):
+                        load_inventory(io.StringIO(document))
+
     def test_unique_json_fields_preserve_normal_review(self):
         inventory = load_inventory(io.StringIO(
             '[{"name":"pkg","version":"1","license":"MIT"}]'))
