@@ -31,9 +31,9 @@ def review(inventory):
         source = item.get("source")
         if source is not None and (not isinstance(source, str) or not source.strip()):
             raise ValueError("source must be nonempty text or null")
-        # Reject invisible/control characters in identity fields: they can make
+        # Reject invisible/control and invalid surrogate characters in identity fields: they can make
         # distinct dependencies look identical in a human-reviewed report.
-        if any(unicodedata.category(ch) in {"Cc", "Cf", "Zl", "Zp"} or (ch.isspace() and ch not in " \t") for value in (name, version, source or "") for ch in value):
+        if any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"} or (ch.isspace() and ch not in " \t") for value in (name, version, source or "") for ch in value):
             raise ValueError("inventory identity contains unsafe whitespace, control or format characters")
         identity = (name.strip(), version.strip(), source.strip() if source is not None else None)
         if identity in seen:
@@ -46,7 +46,7 @@ def review(inventory):
             raise ValueError("license_file must be text or null")
         # License-file paths are review evidence: invisible characters can hide
         # different paths behind visually identical inventory entries.
-        if license_file is not None and any(unicodedata.category(ch) in {"Cc", "Cf", "Zl", "Zp"} or (ch.isspace() and ch != " ") for ch in license_file):
+        if license_file is not None and any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"} or (ch.isspace() and ch != " ") for ch in license_file):
             raise ValueError("license_file contains unsafe whitespace, control or format characters")
         reasons = []
         if not (license_text or "").strip() and not (license_file or "").strip():
@@ -58,7 +58,7 @@ def review(inventory):
         # A truncated SPDX expression is not a valid license declaration.
         # Keep it visible for manual review rather than silently treating it as standard.
         expression = (license_text or "").strip()
-        if "non-spdx-license-placeholder" not in reasons and (any(unicodedata.category(ch) in {"Cc", "Cf", "Zl", "Zp"} or (ch.isspace() and ch != " ") for ch in expression)
+        if "non-spdx-license-placeholder" not in reasons and (any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"} or (ch.isspace() and ch != " ") for ch in expression)
                 or re.search(r"[^A-Za-z0-9.+():/\-\s]", expression)
                 or re.search(r"^(?:AND|OR|WITH)\b|\b(?:AND|OR|WITH)\s*$", expression, re.IGNORECASE)
                 or any(depth < 0 for depth in _parenthesis_depths(expression))
