@@ -33,8 +33,8 @@ def review(inventory):
             raise ValueError("source must be nonempty text or null")
         # Reject invisible/control characters in identity fields: they can make
         # distinct dependencies look identical in a human-reviewed report.
-        if any(unicodedata.category(ch) in {"Cc", "Cf"} for value in (name, version, source or "") for ch in value):
-            raise ValueError("inventory identity contains control or format characters")
+        if any(unicodedata.category(ch) in {"Cc", "Cf", "Zl", "Zp"} or (ch.isspace() and ch not in " \t") for value in (name, version, source or "") for ch in value):
+            raise ValueError("inventory identity contains unsafe whitespace, control or format characters")
         identity = (name.strip(), version.strip(), source.strip() if source is not None else None)
         if identity in seen:
             raise ValueError(f"duplicate inventory identity: {name} {version}")
