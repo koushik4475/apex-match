@@ -42,6 +42,23 @@ class ReviewTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
                     load_inventory(io.StringIO(document))
 
+    def test_numeric_exponent_overflow_fails_closed_at_any_depth(self):
+        # json.load normally converts 1e999 into float('inf') without parse_constant.
+        for number in ("1e999", "-1e999", "9.99e9999"):
+            for document in (
+                '[{"name":"pkg","version":"1","metadata":{"score":' + number + '}}]',
+                '[{"name":"pkg","version":"1","metadata":[' + number + ']}]',
+            ):
+                with self.subTest(number=number, document=document):
+                    with self.assertRaisesRegex(ValueError, "non-finite JSON number"):
+                        load_inventory(io.StringIO(document))
+
+    def test_finite_json_floats_still_parse(self):
+        parsed = load_inventory(io.StringIO(
+            '[{"name":"pkg","version":"1","metadata":{"score":1.25e2}}]'))
+        self.assertEqual(parsed[0]["metadata"]["score"], 125.0)
+        self.assertFalse(review(parsed)["approved"])
+
     def test_nested_nonfinite_json_constants_fail_closed(self):
         for constant in ("NaN", "Infinity", "-Infinity"):
             document = '[{"name":"pkg","version":"1","metadata":{"score":' + constant + '}}]'
