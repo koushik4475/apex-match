@@ -155,3 +155,8 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 ## 2026-12-21 audit checkpoint
 - [x] PR #139 prior head `e8052dd0e203e7523f231c918813d4ddd1057036` passed all six jobs in [Actions run 50669091729](https://github.com/koushik4475/apex-match/actions/runs/50669091729); Ubuntu job logs inspected. Historical evidence only.
 - [ ] Commits `41c252568fd7c19c7353c6cce9d44599169cc98d` and `79ae4d27417685430237ec45209e8ab68a8d3617` reject canonically equivalent JSON object keys and add nested regression tests. Require fresh six-job CI on final head, human license acceptance, independent FFI review, independent PR review and required branch checks before merge.
+
+## 2026-12-21 numeric JSON overflow regression
+- [x] [Actions run 50675370747](https://github.com/koushik4475/apex-match/actions/runs/50675370747) passed all six jobs on exact prior head `85d4eb2acf432cf1ada096b236ac8645d6cf29a4`; Ubuntu job logs confirmed benchmark compilation.
+- [ ] New commits `ff5f83484baf2c34e28e3fab2e4aa6b389c51d97` and `e07dba882d9def10622285b05098e5a6c2ff9e7b` reject JSON exponent-overflow floats (e.g. `1e999`) that Python otherwise silently converts to infinity, with nested-object/array regressions and a finite-number control. Await six-job CI on final documentation head.
+- [ ] Still require independent FFI safety and dependency-license human reviews, independent PR approval and enforceable `main` required checks. Remain draft and unmerged; simulated funds only.
