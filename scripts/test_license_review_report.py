@@ -65,6 +65,23 @@ class ReviewTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "non-finite JSON number"):
                         load_inventory(io.StringIO(document))
 
+    def test_nonzero_json_float_underflow_fails_closed_at_any_depth(self):
+        # Python float parsing silently rounds these nonzero numbers to 0.0.
+        for number in ("1e-9999", "-1e-9999", "9.99e-9999"):
+            for document in (
+                '[{"name":"pkg","version":"1","metadata":{"score":' + number + '}}]',
+                '[{"name":"pkg","version":"1","metadata":[' + number + ']}]',
+            ):
+                with self.subTest(number=number, document=document):
+                    with self.assertRaisesRegex(ValueError, "underflowed JSON number"):
+                        load_inventory(io.StringIO(document))
+
+    def test_exact_zero_json_float_remains_valid(self):
+        parsed = load_inventory(io.StringIO(
+            '[{"name":"pkg","version":"1","metadata":{"score":0e-9999}}]'))
+        self.assertEqual(parsed[0]["metadata"]["score"], 0.0)
+        self.assertFalse(review(parsed)["approved"])
+
     def test_finite_json_floats_still_parse(self):
         parsed = load_inventory(io.StringIO(
             '[{"name":"pkg","version":"1","metadata":{"score":1.25e2}}]'))
