@@ -347,5 +347,20 @@ class ReviewTests(unittest.TestCase):
                 review(data)
 
 
+    def test_invalid_unicode_surrogates_fail_closed(self):
+        # JSON parsers can represent lone UTF-16 surrogates as Python strings.
+        # They must not enter identity/path evidence or SPDX expressions.
+        base = {"name": "example", "version": "1", "source": "registry+example",
+                "license": "MIT", "license_file": None}
+        for field in ("name", "version", "source", "license_file"):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(ValueError, "unsafe whitespace|malformed|control or format"):
+                    review([dict(base, **{field: "bad\\ud800value"})])
+        result = review([dict(base, license="MIT\\ud800 OR Apache-2.0")])
+        self.assertIn("malformed-license-expression-requires-review",
+                      result["flagged"][0]["reasons"])
+        self.assertFalse(result["approved"])
+
+
 if __name__ == "__main__":
     unittest.main()
