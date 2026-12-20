@@ -159,8 +159,8 @@ class ReviewTests(unittest.TestCase):
 
     def test_ambiguous_unicode_identity_whitespace_fails_closed(self):
         base = {"name": "example", "version": "1.0", "source": "registry+example", "license": "MIT"}
-        for field, value in (("name", "exam\\u00a0ple"), ("version", "1.0\\u2028"),
-                             ("source", "registry+exam\\u2029ple"), ("name", "example\\u0085")):
+        for field, value in (("name", "exam\u00a0ple"), ("version", "1.0\u2028"),
+                             ("source", "registry+exam\u2029ple"), ("name", "example\u0085")):
             with self.subTest(field=field, value=repr(value)):
                 with self.assertRaisesRegex(ValueError, "unsafe whitespace"):
                     review([dict(base, **{field: value})])
