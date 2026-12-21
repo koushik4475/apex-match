@@ -72,6 +72,9 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
             ..resting
         };
         assert_ne!(apex_engine_submit_order(engine, &invalid_ask_quantity), 0);
+        // Repeating an invalid ask quantity must not reserve the ID or
+        // mutate the surviving bid before its corrected retry.
+        assert_ne!(apex_engine_submit_order(engine, &invalid_ask_quantity), 0);
 
         let mut after = MaybeUninit::<ApexL2SnapshotC>::uninit();
         assert_eq!(
