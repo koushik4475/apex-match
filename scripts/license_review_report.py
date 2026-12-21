@@ -34,7 +34,7 @@ def review(inventory):
         if source is not None and (not isinstance(source, str) or not source.strip()):
             raise ValueError("source must be nonempty text or null")
         # Report unsafe control/Unicode characters before ordinary surrounding padding.
-        if any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"} or (ch.isspace() and ch not in " \\t") for value in (name, version, source or "") for ch in value):
+        if any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"} or (ch.isspace() and ch not in " \t") for value in (name, version, source or "") for ch in value):
             raise ValueError("inventory identity contains unsafe whitespace, control or format characters")
         if name != name.strip() or version != version.strip() or (isinstance(source, str) and source != source.strip()):
             raise ValueError("inventory identity contains padded fields")
