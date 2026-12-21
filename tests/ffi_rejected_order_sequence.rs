@@ -153,6 +153,25 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
         let final_snapshot = final_snapshot.assume_init();
         assert_eq!(final_snapshot.bid_count, 0);
         assert_eq!(final_snapshot.ask_count, 0);
+        // Cancelling an already-cancelled order must fail without creating
+        // liquidity or advancing the observable book sequence.
+        assert_ne!(
+            apex_engine_cancel_order(engine, resting.symbol_id, resting.order_id),
+            0
+        );
+        let mut after_duplicate_cancel = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(
+                engine,
+                resting.symbol_id,
+                after_duplicate_cancel.as_mut_ptr()
+            ),
+            0
+        );
+        let after_duplicate_cancel = after_duplicate_cancel.assume_init();
+        assert_eq!(after_duplicate_cancel.sequence, final_snapshot.sequence);
+        assert_eq!(after_duplicate_cancel.bid_count, 0);
+        assert_eq!(after_duplicate_cancel.ask_count, 0);
         apex_engine_destroy(engine);
     }
 }
