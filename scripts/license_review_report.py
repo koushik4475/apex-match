@@ -30,19 +30,14 @@ def review(inventory):
         name, version = item.get("name"), item.get("version")
         if not isinstance(name, str) or not name.strip() or not isinstance(version, str) or not version.strip():
             raise ValueError("inventory entry requires name and version")
-        # A single padded identity is ambiguous even without a duplicate entry:
-        # reject it instead of silently normalizing it only for duplicate checks.
-        if name != name.strip() or version != version.strip():
-            raise ValueError("inventory identity contains padded fields")
         source = item.get("source")
         if source is not None and (not isinstance(source, str) or not source.strip()):
             raise ValueError("source must be nonempty text or null")
-        if isinstance(source, str) and source != source.strip():
-            raise ValueError("inventory identity contains padded fields")
-        # Reject invisible/control and invalid surrogate characters in identity fields: they can make
-        # distinct dependencies look identical in a human-reviewed report.
-        if any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"} or (ch.isspace() and ch not in " \t") for value in (name, version, source or "") for ch in value):
+        # Report unsafe control/Unicode characters before ordinary surrounding padding.
+        if any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"} or (ch.isspace() and ch not in " \\t") for value in (name, version, source or "") for ch in value):
             raise ValueError("inventory identity contains unsafe whitespace, control or format characters")
+        if name != name.strip() or version != version.strip() or (isinstance(source, str) and source != source.strip()):
+            raise ValueError("inventory identity contains padded fields")
         # Canonicalize Unicode before duplicate detection: visually identical NFC/NFD
         # dependency identities must not appear as separate inventory entries.
         identity = tuple(
