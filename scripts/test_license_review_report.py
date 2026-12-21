@@ -492,6 +492,14 @@ class ReviewTests(unittest.TestCase):
                     review([{"name": "example", "version": "1", "license": "MIT",
                              "license_file": path}])
 
+    def test_padded_license_file_path_fails_closed(self):
+        # Preserve exact path evidence rather than silently normalizing it.
+        for path in (" LICENSE", "LICENSE ", " licenses/MIT LICENSE "):
+            with self.subTest(path=repr(path)):
+                with self.assertRaisesRegex(ValueError, "license_file contains padded path"):
+                    review([{"name": "example", "version": "1", "license": "MIT",
+                             "license_file": path}])
+
     def test_normal_license_file_path_still_requires_human_review(self):
         result = review([{"name": "example", "version": "1", "license_file": "licenses/MIT LICENSE"}])
         self.assertEqual(result["flagged"][0]["reasons"], ["license-file-requires-review"])
