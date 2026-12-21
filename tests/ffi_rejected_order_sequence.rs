@@ -90,10 +90,7 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
         assert_eq!(after.bids[0].order_count, before.bids[0].order_count);
         // Cancelling an unknown ID while the bid is still live must not
         // change its observable sequence, price, quantity, or order count.
-        assert_ne!(
-            apex_engine_cancel_order(engine, resting.symbol_id, 1699),
-            0
-        );
+        assert_ne!(apex_engine_cancel_order(engine, resting.symbol_id, 1699), 0);
         let mut after_unknown_cancel = MaybeUninit::<ApexL2SnapshotC>::uninit();
         assert_eq!(
             apex_engine_get_l2_snapshot(
