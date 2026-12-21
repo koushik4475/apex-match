@@ -118,11 +118,7 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
         );
         let mut after_wrong_symbol = MaybeUninit::<ApexL2SnapshotC>::uninit();
         assert_eq!(
-            apex_engine_get_l2_snapshot(
-                engine,
-                resting.symbol_id,
-                after_wrong_symbol.as_mut_ptr()
-            ),
+            apex_engine_get_l2_snapshot(engine, resting.symbol_id, after_wrong_symbol.as_mut_ptr()),
             0
         );
         let after_wrong_symbol = after_wrong_symbol.assume_init();
