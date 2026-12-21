@@ -47,6 +47,9 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
             ..resting
         };
         assert_eq!(apex_engine_submit_order(engine, &invalid_price), -2);
+        // Repeating the same invalid submission must neither consume its ID
+        // nor mutate the book before the corrected retry below.
+        assert_eq!(apex_engine_submit_order(engine, &invalid_price), -2);
 
         // Rejection on the ask side must likewise leave the resting bid intact.
         let invalid_ask = ApexOrderC {
