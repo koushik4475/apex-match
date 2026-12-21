@@ -88,6 +88,31 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
         assert_eq!(after.bids[0].price, before.bids[0].price);
         assert_eq!(after.bids[0].qty, before.bids[0].qty);
         assert_eq!(after.bids[0].order_count, before.bids[0].order_count);
+        // Cancelling an unknown ID while the bid is still live must not
+        // change its observable sequence, price, quantity, or order count.
+        assert_ne!(
+            apex_engine_cancel_order(engine, resting.symbol_id, 1699),
+            0
+        );
+        let mut after_unknown_cancel = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(
+                engine,
+                resting.symbol_id,
+                after_unknown_cancel.as_mut_ptr()
+            ),
+            0
+        );
+        let after_unknown_cancel = after_unknown_cancel.assume_init();
+        assert_eq!(after_unknown_cancel.sequence, before.sequence);
+        assert_eq!(after_unknown_cancel.bid_count, before.bid_count);
+        assert_eq!(after_unknown_cancel.ask_count, before.ask_count);
+        assert_eq!(after_unknown_cancel.bids[0].price, before.bids[0].price);
+        assert_eq!(after_unknown_cancel.bids[0].qty, before.bids[0].qty);
+        assert_eq!(
+            after_unknown_cancel.bids[0].order_count,
+            before.bids[0].order_count
+        );
         // Risk-rejected zero quantity must not consume its order ID either.
         // Retry with valid quantity on the same ID and confirm lifecycle cleanup.
         let corrected_quantity = ApexOrderC {
