@@ -317,6 +317,25 @@ class ReviewTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "duplicate inventory identity"):
                     review([base, variant])
 
+    def test_single_padded_identity_fails_closed(self):
+        # No second package is needed: the report must not display ambiguous evidence.
+        base = {"name": "example", "version": "1.0", "source": "registry+example",
+                "license": "MIT"}
+        for field, padded in (("name", " example"), ("name", "example "),
+                              ("version", " 1.0"), ("version", "1.0 "),
+                              ("source", " registry+example"),
+                              ("source", "registry+example ")):
+            with self.subTest(field=field, padded=repr(padded)):
+                with self.assertRaisesRegex(ValueError, "padded fields"):
+                    review([dict(base, **{field: padded})])
+
+    def test_normal_identity_remains_accepted(self):
+        result = review([{"name": "example", "version": "1.0",
+                          "source": "registry+example", "license": "MIT"}])
+        self.assertEqual(result["package_count"], 1)
+        self.assertEqual(result["flagged"], [])
+        self.assertFalse(result["approved"])
+
     def test_whitespace_variants_cannot_bypass_duplicate_identity_check(self):
         base = {"name": "same", "version": "1", "source": "registry+one", "license": "MIT"}
         variants = [
