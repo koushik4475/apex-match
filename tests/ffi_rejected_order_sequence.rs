@@ -143,6 +143,16 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
             apex_engine_cancel_order(engine, resting.symbol_id, resting.order_id),
             0
         );
+        // All successfully retried orders and the original resting bid have
+        // been cancelled. No rejected submission may leave ghost liquidity.
+        let mut final_snapshot = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(engine, resting.symbol_id, final_snapshot.as_mut_ptr()),
+            0
+        );
+        let final_snapshot = final_snapshot.assume_init();
+        assert_eq!(final_snapshot.bid_count, 0);
+        assert_eq!(final_snapshot.ask_count, 0);
         apex_engine_destroy(engine);
     }
 }
