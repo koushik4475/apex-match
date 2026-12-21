@@ -185,3 +185,10 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 - [x] Previous PR #139 exact head `6443f48c8e38baa79c49a8f4316aa2214e35f14d` passed six jobs in [Actions run #50714390100](https://github.com/koushik4475/apex-match/actions/runs/50714390100); Ubuntu job logs show successful tests, Clippy and benchmark compilation.
 - [ ] New focused regression rejects leading/trailing whitespace in `license_file` paths without rejecting embedded spaces. Unsafe-character diagnostics retain precedence. Changes: `2ab28dea`, `0aa060cc`, `4b80e86b`. Require six-job CI on the exact new head before merge.
 - [ ] Human dependency-license acceptance, independent FFI contract and PR reviews, and enforceable required checks on `main` remain outstanding. No release or deployment authorized.
+
+## 2026-12-21 exact-head CI acceptance checkpoint
+- [x] PR #139 head `751f770d4dd8619bc535f74a1d3041bd945dade6` passed all six jobs on [Actions run 50820931350](https://github.com/koushik4475/apex-match/actions/runs/50820931350): Ubuntu, macOS, Windows, native C/C++ FFI, RustSec and canonical Cargo.lock comparison. Ubuntu logs confirm benchmark compilation. This validates this exact SHA only.
+- [ ] Independent FFI ownership, lifetime, aliasing, invalid-pointer, concurrency and panic-boundary safety review remains required.
+- [ ] Human approval of resolved dependency-license inventory and independent PR review remain required; automated RustSec success is not license approval.
+- [ ] Enforceable required checks and main branch protection still require authorized verification/configuration. Keep PR #139 draft until all gates are met.
+- [ ] This documentation update itself creates a new head and requires fresh six-job CI before merge. Do not treat the prior successful run as validation of the new head.
