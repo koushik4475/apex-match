@@ -110,6 +110,31 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
             after_unknown_cancel.bids[0].order_count,
             before.bids[0].order_count
         );
+        // Wrong-symbol cancellation must not remove the live bid or mutate
+        // its observable L2 sequence, even when the order ID exists elsewhere.
+        assert_ne!(
+            apex_engine_cancel_order(engine, resting.symbol_id + 1, resting.order_id),
+            0
+        );
+        let mut after_wrong_symbol = MaybeUninit::<ApexL2SnapshotC>::uninit();
+        assert_eq!(
+            apex_engine_get_l2_snapshot(
+                engine,
+                resting.symbol_id,
+                after_wrong_symbol.as_mut_ptr()
+            ),
+            0
+        );
+        let after_wrong_symbol = after_wrong_symbol.assume_init();
+        assert_eq!(after_wrong_symbol.sequence, before.sequence);
+        assert_eq!(after_wrong_symbol.bid_count, before.bid_count);
+        assert_eq!(after_wrong_symbol.ask_count, before.ask_count);
+        assert_eq!(after_wrong_symbol.bids[0].price, before.bids[0].price);
+        assert_eq!(after_wrong_symbol.bids[0].qty, before.bids[0].qty);
+        assert_eq!(
+            after_wrong_symbol.bids[0].order_count,
+            before.bids[0].order_count
+        );
         // Risk-rejected zero quantity must not consume its order ID either.
         // Retry with valid quantity on the same ID and confirm lifecycle cleanup.
         let corrected_quantity = ApexOrderC {
