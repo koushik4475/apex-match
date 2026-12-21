@@ -59,6 +59,8 @@ fn rejected_duplicate_and_invalid_orders_preserve_l2_sequence() {
             ..resting
         };
         assert_eq!(apex_engine_submit_order(engine, &invalid_ask), -2);
+        // Repeated invalid asks must not consume the ID or mutate the bid.
+        assert_eq!(apex_engine_submit_order(engine, &invalid_ask), -2);
 
         // Zero quantity on the ask side must also be rejected without
         // mutating the surviving bid or reserving the rejected order ID.
