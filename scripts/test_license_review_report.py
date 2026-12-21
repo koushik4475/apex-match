@@ -290,6 +290,23 @@ class ReviewTests(unittest.TestCase):
         result = review([{"name": "custom", "version": "2.0", "license": None, "license_file": "LICENSE"}])
         self.assertEqual(result["flagged"][0]["reasons"], ["license-file-requires-review"])
 
+    def test_untrusted_license_file_paths_require_review(self):
+        # Do not accept paths that escape the inventory root as resolved evidence.
+        for path in ("../LICENSE", "licenses/../LICENSE", r"licenses\\..\\LICENSE",
+                     "/etc/passwd", r"C:\\vendor\\LICENSE", r"\\\\server\\share\\LICENSE"):
+            with self.subTest(path=path):
+                result = review([{"name": "pkg", "version": "1", "license_file": path}])
+                self.assertIn("license-file-path-requires-review",
+                              result["flagged"][0]["reasons"])
+                self.assertFalse(result["approved"])
+
+    def test_relative_license_file_path_stays_reviewable(self):
+        result = review([{"name": "pkg", "version": "1",
+                          "license_file": "licenses/vendor LICENSE.txt"}])
+        self.assertEqual(result["flagged"][0]["reasons"],
+                         ["license-file-requires-review"])
+        self.assertFalse(result["approved"])
+
     def test_standard_expression_is_not_automatically_approved(self):
         result = review([{"name": "standard", "version": "1.0", "license": "MIT OR Apache-2.0", "license_file": None}])
         self.assertEqual(result["flagged"], [])
