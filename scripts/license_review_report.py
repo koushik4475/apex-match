@@ -103,6 +103,10 @@ def _reject_duplicate_json_keys(pairs):
         if any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"}
                or (ch.isspace() and ch != " ") for ch in key):
             raise ValueError("unsafe JSON object key")
+        # Leading/trailing spaces or empty keys can disguise standard inventory
+        # fields as unknown metadata and evade required-field validation.
+        if not key or key != key.strip():
+            raise ValueError("blank or padded JSON object key")
         canonical_key = unicodedata.normalize("NFC", key)
         if canonical_key in seen_keys:
             raise ValueError(f"duplicate JSON object key: {key}")
