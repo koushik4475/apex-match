@@ -90,6 +90,11 @@ def review(inventory):
             reasons.append("malformed-license-expression-requires-review")
         if "/" in (license_text or ""):
             reasons.append("legacy-slash-license-expression")
+        # A path outside the inventory root cannot be treated as verified license evidence.
+        # Flag rather than resolve or read it: this report must never access arbitrary files.
+        if license_file and (license_file.startswith(("/", "\\\\")) or re.match(r"^[A-Za-z]:[\\\\/]", license_file)
+                             or ".." in re.split(r"[/\\\\]", license_file)):
+            reasons.append("license-file-path-requires-review")
         if (license_file or "").strip():
             reasons.append("license-file-requires-review")
         if reasons:
