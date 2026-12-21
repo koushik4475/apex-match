@@ -344,7 +344,7 @@ class ReviewTests(unittest.TestCase):
             dict(base, source=" registry+one "),
         ]
         for variant in variants:
-            with self.subTest(variant=variant), self.assertRaisesRegex(ValueError, "duplicate inventory identity"):
+            with self.subTest(variant=variant), self.assertRaisesRegex(ValueError, "padded fields"):
                 review([base, variant])
 
     def test_missing_and_null_source_are_the_same_dependency_identity(self):
