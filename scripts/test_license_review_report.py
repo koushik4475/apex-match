@@ -38,6 +38,17 @@ class ReviewTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "unsafe JSON object key"):
                         load_inventory(io.StringIO(document))
 
+    def test_blank_and_padded_json_keys_fail_closed_at_any_depth(self):
+        # Unknown keys must not disguise required fields through padding.
+        for key in ('""', '" name"', '"name "', '"\\u0020license"', '"\\tversion"'):
+            for document in (
+                '[{' + key + ':"hidden","name":"pkg","version":"1"}]',
+                '[{"name":"pkg","version":"1","metadata":[{' + key + ':1}]}]',
+            ):
+                with self.subTest(key=key, document=document):
+                    with self.assertRaisesRegex(ValueError, "blank or padded JSON object key"):
+                        load_inventory(io.StringIO(document))
+
     def test_distinct_unicode_json_keys_remain_valid(self):
         parsed = load_inventory(io.StringIO(
             '[{"m\\u00e9ta":1,"meta":2}]'))
