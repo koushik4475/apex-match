@@ -180,3 +180,8 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 - [x] Inspected PR #139 exact head `d15d932ddb3213b73acd7b63236584ef2f41df51`: [Actions run #50707362469](https://github.com/koushik4475/apex-match/actions/runs/50707362469) failed Ubuntu license-report tests (8 assertion failures); macOS, Windows, native FFI and RustSec passed; dependent Cargo.lock acceptance failed closed. This was **not** evidence of a Cargo.lock mismatch.
 - [x] Reordered dependency identity validation to preserve unsafe Unicode/control-character diagnostics ahead of padding checks; updated whitespace-duplicate regression to expect fail-closed padded-identity rejection. Corrected Python tab-character classification in a follow-up commit.
 - [ ] Run full six-job CI on the latest PR head, inspect logs and review correctness before merge. No independent FFI/license approval or main required-check protection is established. PR #139 remains draft and unmerged.
+
+## 2026-12-21 license-file evidence validation
+- [x] Previous PR #139 exact head `6443f48c8e38baa79c49a8f4316aa2214e35f14d` passed six jobs in [Actions run #50714390100](https://github.com/koushik4475/apex-match/actions/runs/50714390100); Ubuntu job logs show successful tests, Clippy and benchmark compilation.
+- [ ] New focused regression rejects leading/trailing whitespace in `license_file` paths without rejecting embedded spaces. Unsafe-character diagnostics retain precedence. Changes: `2ab28dea`, `0aa060cc`, `4b80e86b`. Require six-job CI on the exact new head before merge.
+- [ ] Human dependency-license acceptance, independent FFI contract and PR reviews, and enforceable required checks on `main` remain outstanding. No release or deployment authorized.
