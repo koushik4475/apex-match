@@ -192,3 +192,11 @@ Never claim a release or deployment from a green PR alone. No real-money routing
 - [ ] Human approval of resolved dependency-license inventory and independent PR review remain required; automated RustSec success is not license approval.
 - [ ] Enforceable required checks and main branch protection still require authorized verification/configuration. Keep PR #139 draft until all gates are met.
 - [ ] This documentation update itself creates a new head and requires fresh six-job CI before merge. Do not treat the prior successful run as validation of the new head.
+
+
+## 2026-12-30 current authenticated verification
+- [x] Re-read default branch: `main` is `a329d82e46f420ec94d88c1de46bd2121c4f620c`. PR #139 remains the only open PR, draft, head `611739f0e3d5db431f959c5b7c6019354188278d`, base `a329d82e46f420ec94d88c1de46bd2121c4f620c`. The PR description's older head reference is stale and must not be used as current evidence.
+- [x] Re-read exact-head PR Actions run [50924135947](https://github.com/koushik4475/apex-match/actions/runs/50924135947): Ubuntu, Windows, native C/C++ FFI and RustSec succeeded; macOS job `162820801501` concluded `cancelled`; Cargo.lock comparison job `162829521477` failed. Archived logs for these two jobs returned HTTP 404 `BlobNotFound`, so the macOS cancellation cause and lockfile comparison detail cannot be recovered from those archived logs. The lockfile failure is not evidence of a content mismatch; the job is matrix-gated.
+- [x] Inspected nightly health run [52444695529](https://github.com/koushik4475/apex-match/actions/runs/52444695529) on main. Its log confirms the monitor failed because workflow ID `388163874` had no successful latest default-branch run; it does not identify the underlying CI run's cause. The monitor correctly fails closed rather than reporting health.
+- [ ] Obtain a fresh successful full six-job run on the exact current PR head. Do not infer success from earlier SHAs or rerun acceptance.
+- [ ] Resolve FFI independent review, human dependency-license approval, independent PR review and enforceable main required checks. Branch-protection administration has not been independently verified; do not bypass it.
