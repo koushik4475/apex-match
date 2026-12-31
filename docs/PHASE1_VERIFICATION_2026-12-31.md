@@ -43,3 +43,16 @@ Do not merge PR #139 or mark Phase 1 complete until all applicable acceptance ga
 - [ ] Phase 6 — threat model, security regression, stress/soak tests, reproducible packaging, rollback, deployment smoke tests, and v1.0.0 acceptance.
 
 No release or deployment may be claimed without exact-commit CI, review, reproducible artifacts, deployment evidence, and acceptance sign-off.
+
+## 2027-01-01 exact-head revalidation
+
+- [x] PR #139 candidate cf8c2c17ab35296787a620881164b0804d96cd9e completed all six jobs successfully in [Actions run 53048118834](https://github.com/koushik4475/apex-match/actions/runs/53048118834). GitHub's commit-workflow-runs endpoint associates this run with that exact head.
+- [x] Ubuntu job 164263608353, Windows job 164263608311, macOS job 164263608345, native C/C++ FFI job 164263608016, RustSec job 164263608427, and lockfile comparison job 164269603447 all concluded success.
+- [x] All three platforms completed formatting, Cargo check, tests, dependency source-integrity and license-inventory generator tests, release-profile regressions, Clippy and benchmark compilation. Native C/C++ ABI smoke and assertion-enabled checks passed. The three-platform lockfile comparison passed.
+- [ ] RustSec still reports three allowed yanked warnings: serde 1.0.229, serde_core 1.0.229 and serde_derive 1.0.229. The exact RustSec log shows 88 crate dependencies scanned and no vulnerability failure, but yanked-version hygiene remains unresolved. Regenerate the lockfile with Cargo and validate a new exact head; never hand-edit checksums.
+- [ ] No independent reviews or review threads are recorded on PR #139.
+- [ ] Branch protection and required-check enforcement remain an administrative acceptance item; do not bypass them.
+- [ ] The 30-day artifact-retention change remains on PR #139 and is not integrated into main. A successful PR run does not constitute post-merge main validation.
+- [ ] Phase 1 remains open; Phases 2–6 and v1.0.0 release/deployment are not verified.
+
+This checkpoint supersedes earlier statements that the cf8c2c17ab35296787a620881164b0804d96cd9e candidate still needed exact-head CI. It does not supersede unresolved review, dependency, governance or integration gates. Any subsequent commit requires new exact-head CI.
