@@ -235,29 +235,50 @@ jobs:
       # Independent advisory coverage: the existing source-integrity and license
       # checks do not query the RustSec vulnerability database.
       - name: Install cargo-audit
+        id: install_audit
         run: cargo install cargo-audit --version 0.22.0 --locked
 
       - name: Audit canonical dependency resolution against RustSec
         run: cargo audit --file Cargo.lock
 
-      # Produce a Cargo-resolved candidate for review; never replace the
-      # tracked lockfile or convert a failed security gate into success.
-      - name: Generate candidate patched lockfile after advisory failure
-        if: failure()
-        id: candidate
+      # Yanked warnings are allowed by cargo-audit, so failure()-only candidate
+      # generation never ran for the current lockfile. Generate a separate,
+      # Cargo-resolved candidate on every successful tool installation. This
+      # workspace-only candidate does not replace the tracked canonical lockfile.
+      - name: Generate and audit non-yanked Serde lockfile candidate
+        if: always() && steps.install_audit.outcome == 'success'
+        id: serde_candidate
         shell: bash
         run: |
-          cargo update -p serde_json --precise 1.0.157
-          cargo update -p pin-project-lite
+          cargo update -p serde --precise 1.0.230
           cargo metadata --locked --format-version 1 --no-deps > /dev/null
-          git diff -- Cargo.lock
-          test -n "$(git diff -- Cargo.lock)"
+          cargo tree --locked -i serde@1.0.230
+          cargo audit --file Cargo.lock
+          python3 - <<'PY'
+          import tomllib
+          from pathlib import Path
 
-      - name: Upload Cargo-generated lockfile candidate
-        if: failure() && steps.candidate.outcome == 'success'
-        uses: actions/upload-artifact@v4
+          lock = tomllib.loads(Path("Cargo.lock").read_text(encoding="utf-8"))
+          expected = {"serde", "serde_core", "serde_derive"}
+          found = {
+              package["name"]: package["version"]
+              for package in lock["package"]
+              if package["name"] in expected
+          }
+          if set(found) != expected:
+              raise SystemExit(f"unexpected Serde package set: {found}")
+          if any(version != "1.0.230" for version in found.values()):
+              raise SystemExit(f"candidate did not align Serde family: {found}")
+          print(f"verified non-yanked Serde candidate: {found}")
+          PY
+          git diff --check -- Cargo.lock
+          git diff -- Cargo.lock
+
+      - name: Upload Cargo-generated Serde candidate
+        if: steps.serde_candidate.outcome == 'success'
+        uses: actions/upload-artifact@v5
         with:
-          name: cargo-lock-security-candidate
+          name: cargo-lock-serde-1.0.230-candidate
           path: Cargo.lock
           if-no-files-found: error
           retention-days: 7
