@@ -56,3 +56,15 @@ No release or deployment may be claimed without exact-commit CI, review, reprodu
 - [ ] Phase 1 remains open; Phases 2–6 and v1.0.0 release/deployment are not verified.
 
 This checkpoint supersedes earlier statements that the cf8c2c17ab35296787a620881164b0804d96cd9e candidate still needed exact-head CI. It does not supersede unresolved review, dependency, governance or integration gates. Any subsequent commit requires new exact-head CI.
+
+## 2027-01-01 05:53 IST exact-head verification
+
+- [x] GitHub associates PR #139 head `7330ba35dcdac77978dcb1fdc3ad295c42776364` with successful Actions run [53054903161](https://github.com/koushik4475/apex-match/actions/runs/53054903161) (run number 557).
+- [x] Latest-attempt jobs all concluded success: Ubuntu `164285803070`, Windows `164285803166`, macOS `164285802877`, native C/C++ FFI `164285803000`, RustSec `164285802800`, lockfile comparison `164287127885`.
+- [x] Raw RustSec log scanned 88 crate dependencies. It reported no vulnerability failure, but still reports three allowed yanked warnings: `serde 1.0.229`, `serde_core 1.0.229`, and `serde_derive 1.0.229`. The dependency hygiene gate remains open.
+- [x] Raw lockfile comparison log downloaded Ubuntu, Windows and macOS artifacts; all three produced SHA-256 `f93af9182f0dc6704a985baf94a35aca320e2d02be2d3c27801e9839da4dceb6`; 15 checker tests passed.
+- [x] Main push run `49940770470` remains successful on main `a329d82e46f420ec94d88c1de46bd2121c4f620c`; this is not post-merge validation of PR #139.
+- [ ] Cargo-generated non-yanked Serde resolution and full exact-head validation remain outstanding. Do not hand-edit Cargo.lock.
+- [ ] Independent FFI review, human license approval, independent PR review, authorized branch protection, and integration/post-merge validation of 30-day artifact retention remain outstanding.
+
+This section supersedes the earlier note that commit `7330ba35dcdac77978dcb1fdc3ad295c42776364` had no exact-head workflow result. It does not close any of the unchecked acceptance gates.
